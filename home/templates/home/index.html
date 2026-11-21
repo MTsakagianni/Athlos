@@ -1,10 +1,35 @@
 {% extends "layout.html" %}
+{% load static %}
 
 {% block title %}Home | ATHLOS{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'home/css/home.css' %}">
+{% endblock %}
 {% block content %}
 <section class="container py-5" aria-labelledby="welcome-title">
-    <h1 id="welcome-title">The Strong Stuff.</h1>
-    <p>Supplements, equipment and support for your next personal challenge.</p>
+    <div class="row">
+        <div class="col-lg-8">
+            
+            <p class="home-hero__eyebrow text-uppercase fw-bold">
+                The Strong Stuff.
+            </p>
+
+            <h1 id="welcome-title" class="display-3 fw-bold">
+                What’s your next ATHLOS?
+            </h1>
+
+            <p class="lead">
+                Your first pull-up. Your first 5K.
+                Your next adventure.
+            </p>
+
+            <p>
+                Discover supplements, training equipment and
+                coach-designed paths to help you work towards
+                your own personal challenge.
+            </p>
+        </div>
+    </div>
 </section>
 {% endblock %}

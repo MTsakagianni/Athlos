@@ -1,0 +1,5 @@
+/* Visual accents specific to the home page. */
+.home-hero__eyebrow {
+    color: var(--athlos-lime);
+    letter-spacing: 0.12em;
+}
