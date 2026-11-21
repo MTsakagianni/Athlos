@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -8,6 +9,7 @@
     <meta name="author" content="ATHLOS">
 
     <title>{% block title %}ATHLOS | The Strong Stuff.{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <main id="main-content">

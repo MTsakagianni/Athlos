@@ -1,0 +1,21 @@
+/* Shared colours and typography for ATHLOS. */
+:root {
+    --athlos-dark: #151719;
+    --athlos-light: #f5f5f5;
+    --athlos-lime: #c7ff00;
+    --athlos-pink: #ff3b93;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--athlos-dark);
+    color: var(--athlos-light);
+    line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.15;
+}
