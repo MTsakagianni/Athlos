@@ -1,24 +1,28 @@
-/* Shared colours for ATHLOS. */
+/* Shared colours and typography for ATHLOS. */
 :root {
-    --athlos-dark: #151719;
-    --athlos-light: #f5f5f5;
-    --athlos-lime: #c7ff00;
-    --athlos-pink: #ff3b93;
+    --athlos-background: #f7f6f2;
+    --athlos-text: #111318;
+    --athlos-blue: #244bff;
+    --athlos-pink: #ff388b;
+    --athlos-border: #d8d7d2;
+
+    --font-body: "Inter", sans-serif;
+    --font-heading: "Barlow Condensed", sans-serif;
 }
 
-/* Shared typography and page layout. */
+/* Shared page layout. */
 body {
     margin: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    font-family: Arial, sans-serif;
-    background-color: var(--athlos-dark);
-    color: var(--athlos-light);
+    font-family: var(--font-body);
+    background-color: var(--athlos-background);
+    color: var(--athlos-text);
     line-height: 1.6;
 }
 
-/* Fill available space so the footer stays at the bottom. */
+/* Keep the footer at the bottom on short pages. */
 main {
     flex: 1;
 }
@@ -26,9 +30,104 @@ main {
 h1,
 h2,
 h3 {
-    line-height: 1.15;
+    font-family: var(--font-heading);
+    line-height: 1.05;
 }
 
+/* Shared navigation. */
+.site-header {
+    background-color: var(--athlos-background);
+    border-bottom: 1px solid var(--athlos-border);
+}
+
+.site-header .navbar {
+    --bs-navbar-color: var(--athlos-text);
+    --bs-navbar-hover-color: var(--athlos-blue);
+    --bs-navbar-active-color: var(--athlos-blue);
+    --bs-navbar-brand-color: var(--athlos-text);
+    --bs-navbar-brand-hover-color: var(--athlos-blue);
+
+    padding-block: 1rem;
+}
+
+.site-header .navbar-brand {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.04em;
+}
+
+.site-header .nav-link {
+    font-weight: 600;
+}
+
+/* Shared footer. */
 .site-footer {
-    border-top: 1px solid var(--athlos-lime);
+    background-color: var(--athlos-blue);
+    color: #fff;
+    border-top: 0;
+}
+
+/* Shared action links. */
+.athlos-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 0.9rem 1.25rem;
+    background-color: var(--athlos-blue);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.athlos-button:hover {
+    background-color: #1737c7;
+    color: #fff;
+}
+
+.athlos-text-link {
+    color: var(--athlos-text);
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+}
+
+.athlos-text-link:hover {
+    color: var(--athlos-blue);
+}
+
+.athlos-button:focus-visible,
+.athlos-text-link:focus-visible {
+    outline: 3px solid var(--athlos-text);
+    outline-offset: 4px;
+}
+
+/* Leave room for the sticky header when following anchors. */
+section[id] {
+    scroll-margin-top: 7rem;
+}
+
+/* Alternative button for the training experience. */
+.athlos-button--outline {
+    background-color: transparent;
+    color: var(--athlos-blue);
+    box-shadow: inset 0 0 0 2px var(--athlos-blue);
+}
+
+.athlos-button--outline:hover {
+    background-color: var(--athlos-blue);
+    color: #fff;
+}
+
+/* Shared brand image. */
+.site-logo {
+    display: block;
+    width: clamp(11.5rem, 16vw, 14rem);
+    max-width: 100%;
+    height: auto;
+}
+
+.site-header__inner {
+    padding-inline: clamp(1.5rem, 3vw, 4rem);
 }
