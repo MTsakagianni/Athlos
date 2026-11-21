@@ -1,4 +1,4 @@
-/* Shared colours and typography for ATHLOS. */
+/* Shared colours for ATHLOS. */
 :root {
     --athlos-dark: #151719;
     --athlos-light: #f5f5f5;
@@ -6,16 +6,29 @@
     --athlos-pink: #ff3b93;
 }
 
+/* Shared typography and page layout. */
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     font-family: Arial, sans-serif;
     background-color: var(--athlos-dark);
     color: var(--athlos-light);
     line-height: 1.6;
 }
 
+/* Fill available space so the footer stays at the bottom. */
+main {
+    flex: 1;
+}
+
 h1,
 h2,
 h3 {
     line-height: 1.15;
+}
+
+.site-footer {
+    border-top: 1px solid var(--athlos-lime);
 }

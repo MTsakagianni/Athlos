@@ -1,0 +1,20 @@
+<header class="sticky-top">
+    <nav class="navbar navbar-dark bg-dark" aria-label="Main navigation">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'home:index' %}">
+                ATHLOS
+            </a>
+
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home:index' %}"
+                       {% if request.resolver_match.view_name == "home:index" %}
+                           aria-current="page"
+                       {% endif %}>
+                        Home
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</header>
