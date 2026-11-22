@@ -513,3 +513,23 @@ section[id] {
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+/* Header favourites link. */
+.site-header .site-navigation__favourites {
+    color: var(--athlos-pink);
+}
+
+.site-header .site-navigation__favourites:hover {
+    color: #bc1654;
+}
+
+/* Keep four utility icons and the menu comfortable on phones. */
+@media (max-width: 575.98px) {
+    .site-header .site-logo {
+        width: clamp(6rem, 24vw, 7rem);
+    }
+
+    .site-header .site-navigation__icon {
+        width: 2rem;
+    }
+}

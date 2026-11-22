@@ -84,6 +84,21 @@ document.addEventListener("submit", async (event) => {
                 saved
             );
 
+            // Remove an unsaved card from the favourites page.
+            const favouritesPage = container.closest(".favourites-page");
+
+            if (favouritesPage && !result.is_favourite) {
+                container.remove();
+
+                const emptyMessage = favouritesPage.querySelector(
+                    "[data-favourites-empty]"
+                );
+
+                emptyMessage.hidden = Boolean(
+                    favouritesPage.querySelector(".product-card")
+                );
+            }
+
             // Keep the saved state correct when switching colours.
             container.querySelectorAll("[data-card-variant] option").forEach(
                 (option) => {

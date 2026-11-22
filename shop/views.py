@@ -5,7 +5,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import ProductFilterForm
-from .models import Category, Product
+from .models import Category, Product, ProductVariant
 from django.http import JsonResponse
 
 from math import ceil
@@ -271,3 +271,101 @@ def toggle_favourite(request, product_id):
         return redirect(next_url)
 
     return redirect("shop:product_list")
+
+def favourite_list(request):
+    favourite_keys = request.session.get("favourite_items", [])
+
+    product_ids = []
+    variant_ids = []
+
+    for key in favourite_keys:
+        prefix, separator, item_id = key.partition("_")
+
+        if not separator or not item_id.isdecimal():
+            continue
+
+        if prefix == "product":
+            product_ids.append(int(item_id))
+        elif prefix == "variant":
+            variant_ids.append(int(item_id))
+
+    products = (
+        Product.objects
+        .filter(pk__in=product_ids, is_active=True)
+        .select_related("brand")
+        .prefetch_related("images", "variants")
+    )
+
+    variants = (
+        ProductVariant.objects
+        .filter(
+            pk__in=variant_ids,
+            is_active=True,
+            product__is_active=True,
+        )
+        .select_related("product", "product__brand")
+        .prefetch_related("product__images")
+    )
+
+    products_by_id = {
+        product.pk: product
+        for product in products
+    }
+
+    variants_by_id = {
+        variant.pk: variant
+        for variant in variants
+    }
+
+    rows = []
+
+    for key in favourite_keys:
+        prefix, separator, item_id = key.partition("_")
+
+        if not separator or not item_id.isdecimal():
+            continue
+
+        variant = None
+
+        if prefix == "variant":
+            variant = variants_by_id.get(int(item_id))
+
+            if variant is None:
+                continue
+
+            product = variant.product
+            stock = variant.stock
+        elif prefix == "product":
+            product = products_by_id.get(int(item_id))
+
+            if product is None or product.variants.all():
+                continue
+
+            stock = product.stock
+        else:
+            continue
+
+        image = next(iter(product.images.all()), None)
+        image_url = image.image.url if image else ""
+        image_alt = image.alt_text if image else product.name
+
+        if variant is not None and variant.image:
+            image_url = variant.image.url
+            image_alt = (
+                variant.alt_text
+                or f"{product.name} — {variant.name}"
+            )
+
+        rows.append({
+            "product": product,
+            "variant": variant,
+            "stock": stock,
+            "image_url": image_url,
+            "image_alt": image_alt,
+        })
+
+    return render(
+        request,
+        "shop/favourites.html",
+        {"rows": rows},
+    )

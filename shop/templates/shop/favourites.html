@@ -1,0 +1,123 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Favourites | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">
+<script src="{% static 'shop/js/shop-actions.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<p id="shop-action-status" class="visually-hidden" role="status"></p>
+
+<section class="shop-catalogue favourites-page" aria-labelledby="favourites-title">
+    <header class="shop-catalogue__header">
+        <p class="shop-catalogue__eyebrow">Your strong favourites.</p>
+        <h1 id="favourites-title">Favourites</h1>
+        <p>Your saved picks, ready when you are.</p>
+    </header>
+
+    {% if messages %}
+    <div class="shop-feedback">
+        {% for message in messages %}
+        <p role="status">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="shop-grid">
+        {% for row in rows %}
+        <article class="product-card">
+            <div class="product-card__media">
+                <a class="product-card__image-link" href="{% url 'shop:product_detail' row.product.slug %}?variant={{ row.variant.sku|default:''|urlencode }}">
+                    {% if row.image_url %}
+                    <img
+                        src="{{ row.image_url }}"
+                        alt="{{ row.image_alt }}"
+                        width="600"
+                        height="600"
+                        loading="lazy">
+                    {% else %}
+                    <span class="product-card__placeholder">
+                        Image coming soon
+                    </span>
+                    {% endif %}
+                </a>
+            </div>
+
+            <div class="product-card__content">
+                <p class="product-card__brand">{{ row.product.brand.name }}</p>
+
+                <h2>
+                    <a href="{% url 'shop:product_detail' row.product.slug %}?variant={{ row.variant.sku|default:''|urlencode }}">
+                        {{ row.product.name }}
+                    </a>
+                </h2>
+
+                {% if row.variant %}
+                <p class="product-card__category">
+                    {{ row.variant.name }}
+                </p>
+                {% endif %}
+
+                <p class="product-card__price">
+                    €{{ row.product.price|floatformat:2 }}
+                </p>
+
+                {% if row.stock > 0 %}
+                <p class="product-card__stock">In stock</p>
+                {% else %}
+                <p class="product-card__stock">Out of stock</p>
+                {% endif %}
+
+                <div class="product-card__buy-area">
+                    <div class="product-card__actions">
+                        {% include "includes/favourite_form.html" with product=row.product favourite_variant=row.variant is_favourite=True %}
+
+                        <form
+                            class="product-card__purchase"
+                            method="post"
+                            action="{% url 'cart:add' row.product.pk %}">
+                            {% csrf_token %}
+
+                            <input type="hidden" name="quantity" value="1">
+                            <input type="hidden" name="variant_sku" value="{{ row.variant.sku|default:'' }}">
+                            <input type="hidden" name="return_to" value="favourites">
+
+                            {% if row.stock > 0 %}
+                            <button class="action-icon-button action-icon-button--cart" type="submit">
+                                {% include "includes/action_icon.html" with icon="cart" %}
+                                <span class="visually-hidden">Add {{ row.product.name }} {{ row.variant.name|default:'' }} to cart</span>
+                            </button>
+                            {% else %}
+                            <button class="action-icon-button action-icon-button--cart" type="submit" disabled>
+                                {% include "includes/action_icon.html" with icon="cart" %}
+                                <span class="visually-hidden">Add {{ row.product.name }} {{ row.variant.name|default:'' }} to cart</span>
+                            </button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+
+    {% if rows %}
+    <p class="favourites-empty" data-favourites-empty hidden>
+        No favourites yet. Tap a pink heart to save something you like.
+    </p>
+    {% else %}
+    <p class="favourites-empty" data-favourites-empty>
+        No favourites yet. Tap a pink heart to save something you like.
+    </p>
+    {% endif %}
+
+    <div class="shopping-link-row">
+        <a class="athlos-text-link" href="{% url 'shop:product_list' %}">
+            Continue shopping
+        </a>
+    </div>
+</section>
+{% endblock %}

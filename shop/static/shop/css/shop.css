@@ -752,3 +752,24 @@
     color: #a31340;
     font-size: 0.875rem;
 }
+
+.favourites-empty {
+    margin-top: 1.5rem;
+}
+
+.favourites-empty[hidden] {
+    display: none;
+}
+
+.favourites-page .product-card__actions .action-icon-button {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.65rem;
+}
+
+.favourites-page .product-card__image-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

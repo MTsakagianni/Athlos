@@ -69,6 +69,9 @@ def cart_add(request, product_id):
     if error_message:
         messages.error(request, error_message)
 
+    if request.POST.get("return_to") == "favourites":
+        return redirect("shop:favourites")
+
     if request.POST.get("return_to") == "shop":
         return redirect("shop:product_list")
 
