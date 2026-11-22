@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Shop | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="shop-catalogue" aria-labelledby="shop-title">
+    <header class="shop-catalogue__header">
+        <p class="shop-catalogue__eyebrow">The Strong Stuff.</p>
+        <h1 id="shop-title">Shop all products</h1>
+        <p>
+            Sports nutrition, training equipment and ATHLOS Originals.
+            Find your next training essential.
+        </p>
+    </header>
+
+    <div class="shop-grid">
+        {% for product in products %}
+        <article class="product-card">
+            <div class="product-card__media">
+                {% with image=product.images.all.0 %}
+                {% if image %}
+                <img
+                    src="{{ image.image.url }}"
+                    alt="{{ image.alt_text }}"
+                    width="600"
+                    height="600"
+                    loading="lazy">
+                {% else %}
+                <p class="product-card__placeholder">
+                    Image coming soon
+                </p>
+                {% endif %}
+                {% endwith %}
+            </div>
+
+            <div class="product-card__content">
+                <p class="product-card__brand">{{ product.brand.name }}</p>
+                <h2>{{ product.name }}</h2>
+                <p class="product-card__category">{{ product.category.name }}</p>
+                <p class="product-card__price">€{{ product.price|floatformat:2 }}</p>
+
+                {% if product.stock > 0 %}
+                <p class="product-card__stock">In stock</p>
+                {% else %}
+                <p class="product-card__stock">Out of stock</p>
+                {% endif %}
+            </div>
+        </article>
+        {% empty %}
+        <p>No products available yet. Check back soon.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
