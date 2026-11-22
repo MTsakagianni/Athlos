@@ -1,4 +1,4 @@
-/* Shared colours and typography for ATHLOS. */
+/* Shared colours and typography. */
 :root {
     --athlos-background: #f7f6f2;
     --athlos-text: #111318;
@@ -12,17 +12,16 @@
 
 /* Shared page layout. */
 body {
-    margin: 0;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
     font-family: var(--font-body);
     background-color: var(--athlos-background);
     color: var(--athlos-text);
     line-height: 1.6;
 }
 
-/* Keep the footer at the bottom on short pages. */
 main {
     flex: 1;
 }
@@ -34,7 +33,7 @@ h3 {
     line-height: 1.05;
 }
 
-/* Shared navigation. */
+/* Shared header and brand image. */
 .site-header {
     background-color: var(--athlos-background);
     border-bottom: 1px solid var(--athlos-border);
@@ -50,23 +49,142 @@ h3 {
     padding-block: 1rem;
 }
 
-.site-header .navbar-brand {
-    font-family: var(--font-heading);
-    font-size: 2rem;
-    font-weight: 800;
-    font-style: italic;
-    letter-spacing: -0.04em;
+.site-header__inner {
+    padding-inline: clamp(1.5rem, 3vw, 4rem);
+}
+
+.site-logo {
+    display: block;
+    width: clamp(11.5rem, 16vw, 14rem);
+    max-width: 100%;
+    height: auto;
+}
+
+/* Main navigation. */
+.site-header .navbar-collapse {
+    padding-top: 1rem;
+}
+
+.site-navigation {
+    gap: 0.25rem;
 }
 
 .site-header .nav-link {
+    font-size: 0.9375rem;
     font-weight: 600;
 }
 
-/* Shared footer. */
-.site-footer {
+.site-header .site-navigation > .nav-item > .nav-link {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.site-header .nav-link[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--athlos-pink);
+    text-underline-offset: 0.4rem;
+    text-decoration-thickness: 2px;
+}
+
+/* Shop dropdown. */
+.site-header .dropdown-menu {
+    padding: 0.5rem;
+    border: 1px solid var(--athlos-border);
+    border-radius: 0;
+    background-color: var(--athlos-background);
+}
+
+.site-header .dropdown-item {
+    padding: 0.65rem 0.75rem;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.site-header .dropdown-item:hover,
+.site-header .dropdown-item:focus {
     background-color: var(--athlos-blue);
     color: #fff;
-    border-top: 0;
+}
+
+/* Search, account and cart icons. */
+.site-header .site-navigation__utilities {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--athlos-border);
+}
+
+.site-header .site-navigation__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+}
+
+.site-navigation__icon svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+/* Mobile menu button. */
+.site-header .navbar-toggler {
+    padding: 0.5rem;
+    color: var(--athlos-text);
+    border: 1px solid var(--athlos-border);
+    border-radius: 0;
+}
+
+.site-header .navbar-toggler:focus {
+    box-shadow: none;
+}
+
+.site-header .navbar-toggler:focus-visible {
+    outline: 2px solid var(--athlos-blue);
+    outline-offset: 4px;
+}
+
+/* Keyboard focus for navigation links and buttons. */
+.site-header .nav-link:focus-visible,
+.site-header .dropdown-item:focus-visible,
+.site-header .navbar-brand:focus-visible {
+    outline: 2px solid var(--athlos-blue);
+    outline-offset: 4px;
+}
+
+/* Desktop navigation. */
+@media (min-width: 992px) {
+   .site-header .navbar-brand {
+    margin-right: 2rem;
+}
+    
+
+    .site-header .navbar-collapse {
+        justify-content: flex-end;
+        gap: 2.5rem;
+        padding-top: 0;
+    }
+
+    .site-header .site-navigation {
+        margin: 0;
+        gap: 1rem;
+    }
+
+    .site-header .site-navigation__utilities {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        gap: 0.25rem;
+    }
 }
 
 /* Shared action links. */
@@ -84,6 +202,17 @@ h3 {
 
 .athlos-button:hover {
     background-color: #1737c7;
+    color: #fff;
+}
+
+.athlos-button--outline {
+    background-color: transparent;
+    color: var(--athlos-blue);
+    box-shadow: inset 0 0 0 2px var(--athlos-blue);
+}
+
+.athlos-button--outline:hover {
+    background-color: var(--athlos-blue);
     color: #fff;
 }
 
@@ -108,26 +237,60 @@ section[id] {
     scroll-margin-top: 7rem;
 }
 
-/* Alternative button for the training experience. */
-.athlos-button--outline {
-    background-color: transparent;
-    color: var(--athlos-blue);
-    box-shadow: inset 0 0 0 2px var(--athlos-blue);
-}
-
-.athlos-button--outline:hover {
+/* Compact shared footer. */
+.site-footer {
+    padding: 1.25rem clamp(1.5rem, 3vw, 4rem);
     background-color: var(--athlos-blue);
     color: #fff;
+    border: 0;
 }
 
-/* Shared brand image. */
-.site-logo {
+.site-footer__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.site-footer__logo {
     display: block;
-    width: clamp(11.5rem, 16vw, 14rem);
+    width: 11rem;
     max-width: 100%;
     height: auto;
 }
 
-.site-header__inner {
-    padding-inline: clamp(1.5rem, 3vw, 4rem);
+.site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-footer__links a {
+    font-size: 0.875rem;
+}
+
+.site-footer__links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.site-footer a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+.site-footer__copyright {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(255 255 255 / 30%);
+    font-size: 0.75rem;
 }

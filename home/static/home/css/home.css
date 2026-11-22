@@ -5,13 +5,14 @@
 }
 
 .home-hero__content {
+    min-width: 0;
     padding: 2.5rem 1.5rem;
 }
 
 .home-hero__eyebrow {
     margin-bottom: 1.5rem;
     font-family: var(--font-heading);
-    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-size: 2rem;
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: 0.03em;
@@ -29,20 +30,23 @@
 
 .home-hero__title {
     margin-bottom: 1.5rem;
-    font-size: clamp(3.5rem, 8vw, 5rem);
+    font-size: clamp(2.75rem, 4vw, 4rem);
     font-weight: 700;
-    line-height: 0.98;
+    line-height: 1.05;
     text-transform: uppercase;
 }
 
-.home-hero__title span {
-    display: block;
+.home-hero__description {
+    margin-bottom: 1rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
-.home-hero__description {
+.home-hero__details {
     margin-bottom: 0;
-    font-size: 1.125rem;
-    line-height: 1.6;
+    font-size: 1.0625rem;
+    line-height: 1.7;
 }
 
 /* Display the complete landscape image. */
@@ -50,24 +54,6 @@
     display: block;
     width: 100%;
     height: auto;
-}
-
-/* Desktop hero proportions. */
-@media (min-width: 992px) {
-    .home-hero {
-        grid-template-columns: 34% 66%;
-    }
-
-    .home-hero__content {
-        width: auto;
-        max-width: none;
-        margin: 0;
-        padding: 2rem clamp(1.5rem, 3vw, 4rem);
-    }
-
-    .home-hero__title {
-        font-size: clamp(3.75rem, 5.2vw, 6rem);
-    }
 }
 
 /* Hero actions wrap naturally on smaller screens. */
@@ -108,12 +94,10 @@
     margin-bottom: 0;
 }
 
-/* Introduce the personal training experience. */
+/* My ATHLOS introduction. */
 .home-athlos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.5rem 3rem;
+    display: grid;
+    gap: 1.5rem;
     padding: 2.5rem clamp(1.5rem, 3vw, 4rem);
 }
 
@@ -121,13 +105,39 @@
     margin: 0;
     font-size: 3rem;
     font-weight: 700;
+    line-height: 1.05;
     text-transform: uppercase;
 }
 
-.home-athlos>p {
-    margin: 0;
+.home-athlos__content {
+    min-width: 0;
+    max-width: 48rem;
 }
 
+.home-athlos__lead {
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.home-athlos__description {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+
+
+@media (min-width: 992px) {
+    .home-athlos {
+        grid-template-columns: 12rem minmax(0, 48rem);
+        align-items: start;
+        gap: 3rem;
+    }
+}
+
+/* Tablet category layout. */
 @media (min-width: 768px) {
     .home-essentials__grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -137,4 +147,23 @@
         padding-left: 1.5rem;
         border-left: 1px solid var(--athlos-border);
     }
+}
+
+/* Desktop hero proportions. */
+@media (min-width: 992px) {
+    .home-hero {
+        grid-template-columns: 34% 66%;
+    }
+
+    .home-hero__content {
+        padding: 2rem clamp(1.5rem, 3vw, 4rem);
+    }
+}
+
+.home-hero__details+.home-hero__details {
+    margin-top: 1rem;
+}
+
+.home-essentials__item {
+    scroll-margin-top: 8rem;
 }

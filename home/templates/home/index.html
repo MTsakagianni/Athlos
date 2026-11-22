@@ -10,26 +10,38 @@
 {% block content %}
 <section class="home-hero" aria-labelledby="welcome-title">
     <div class="home-hero__content">
-        <p class="home-hero__eyebrow">The Strong Stuff.</p>
+        <p class="home-hero__eyebrow">
+            The Strong Stuff.
+        </p>
 
         <h1 id="welcome-title" class="home-hero__title">
-            <span>You live in</span>
-            <span>this body.</span>
-            <span>See what</span>
-            <span>it can do.</span>
+            You live in this body. See what it can do.
         </h1>
 
         <p class="home-hero__description">
-            Build strength that lasts.<br>
-            Go places you couldn’t before.
+            The best in sports nutrition.
+            Equipment built for serious training.
         </p>
+
+        <p class="home-hero__details">
+            The latest releases and everyday essentials, carefully
+            selected from leading brands — at prices that work
+            as hard as you do.
+        </p>
+
+        <p class="home-hero__details">
+            From supplements and vitamins to strength equipment
+            and outdoor training gear, find your trusted favourites
+            and discover what’s next.
+        </p>
+
         <div class="home-hero__actions">
             <a class="athlos-button" href="#shop-essentials">
-                Shop essentials
+                Shop all products
             </a>
 
             <a class="athlos-button athlos-button--outline" href="#my-athlos">
-                Find your ATHLOS
+                Explore My ATHLOS
             </a>
         </div>
     </div>
@@ -41,26 +53,44 @@
 </section>
 <section id="shop-essentials" class="home-essentials" aria-labelledby="essentials-title">
     <h2 id="essentials-title" class="visually-hidden">
-        Training essentials
+        Shop by category
     </h2>
 
     <div class="home-essentials__grid">
-        <div class="home-essentials__item">
+        <div id="sports-nutrition" class="home-essentials__item">
             <p class="home-essentials__number">01</p>
-            <h3>Fuel your training</h3>
-            <p>Supplements</p>
+            <h3>Sports nutrition</h3>
+            <p>
+                Your favourite brands. Your next great find.
+                Explore proteins, creatine, pre-workouts, hydration,
+                vitamins and everyday supplements — including dedicated
+                For Her and For Him collections. Trusted favourites
+                and the latest releases, at competitive prices.
+            </p>
         </div>
 
-        <div class="home-essentials__item">
+        <div id="training-equipment" class="home-essentials__item">
             <p class="home-essentials__number">02</p>
-            <h3>Build your strength</h3>
-            <p>Equipment</p>
+            <h3>Training equipment</h3>
+            <p>
+                Make room for stronger sessions. Discover free weights,
+                kettlebells, resistance bands, pull-up bars, rings and
+                suspension trainers. From your first home setup to
+                your next equipment upgrade, find the gear for your
+                gym, home and outdoor training.
+            </p>
         </div>
 
-        <div class="home-essentials__item">
+        <div id="athlos-originals" class="home-essentials__item">
             <p class="home-essentials__number">03</p>
-            <h3>Take it outside</h3>
-            <p>Indoor strength. Outdoor possibilities.</p>
+            <h3>ATHLOS Originals</h3>
+            <p>
+                The Strong Stuff, made yours. Shop ATHLOS shakers,
+                bottles, towels and training accessories featuring
+                our original designs. Give your everyday kit
+                its own identity — in the gym and everywhere
+                you take it.
+            </p>
         </div>
     </div>
 </section>
@@ -68,10 +98,21 @@
 <section id="my-athlos" class="home-athlos" aria-labelledby="my-athlos-title">
     <h2 id="my-athlos-title">My ATHLOS</h2>
 
-    <p>
-        Some days, you set a personal best.<br>
-        Some days, you show up.<br>
-        Both count.
-    </p>
+    <div class="home-athlos__content">
+        <p class="home-athlos__lead">
+            Your ambition. A plan to match.
+        </p>
+
+        <p class="home-athlos__description">
+            Discover training plans created by coaches,
+            matched to your goals, experience and available
+            equipment. Build strength, improve your running
+            or prepare for your next outdoor challenge —
+            with a clear path forward and a place to track
+            your progress.
+        </p>
+
+
+    </div>
 </section>
 {% endblock %}

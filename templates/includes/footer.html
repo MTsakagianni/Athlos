@@ -1,8 +1,37 @@
-<footer class="site-footer py-4">
-    <div class="container">
-        <p class="fw-bold mb-1">ATHLOS — The Strong Stuff.</p>
-        <p class="small mb-0">
-            &copy; {% now "Y" %} ATHLOS. Academic demonstration project.
-        </p>
+{% load static %}
+
+<footer class="site-footer">
+    <div class="site-footer__main">
+        <a href="{% url 'home:index' %}">
+            <img
+                class="site-footer__logo"
+                src="{% static 'images/athlos-inscription-white.svg' %}"
+                width="308"
+                height="88"
+                alt="ATHLOS — The Strong Stuff. — Home">
+        </a>
+
+        <nav aria-label="Footer navigation">
+            <ul class="site-footer__links">
+                <li>
+                    <a href="{% url 'home:index' %}">Home</a>
+                </li>
+                <li>
+                    <a href="{% url 'home:index' %}#shop-essentials">
+                        Shop essentials
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'home:index' %}#my-athlos">
+                        My ATHLOS
+                    </a>
+                </li>
+            </ul>
+        </nav>
     </div>
+
+    <p class="site-footer__copyright">
+        &copy; {% now "Y" %} ATHLOS.
+        Academic demonstration project.
+    </p>
 </footer>
