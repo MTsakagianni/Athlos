@@ -1,0 +1,62 @@
+from django import forms
+
+from .models import Brand
+
+
+class ProductFilterForm(forms.Form):
+    q = forms.CharField(
+        required=False,
+        label="Search by product name or brand",
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Try shaker or ATHLOS",
+                "type": "search",
+            }
+        ),
+    )
+
+    brand = forms.ModelChoiceField(
+        queryset=Brand.objects.all(),
+        required=False,
+        empty_label="All brands",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    min_price = forms.DecimalField(
+        required=False,
+        min_value=0,
+        max_digits=10,
+        decimal_places=2,
+        label="Minimum price (€)",
+        widget=forms.NumberInput(
+            attrs={"class": "form-control", "step": "0.01"}
+        ),
+    )
+
+    max_price = forms.DecimalField(
+        required=False,
+        min_value=0,
+        max_digits=10,
+        decimal_places=2,
+        label="Maximum price (€)",
+        widget=forms.NumberInput(
+            attrs={"class": "form-control", "step": "0.01"}
+        ),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        min_price = cleaned_data.get("min_price")
+        max_price = cleaned_data.get("max_price")
+
+        if (
+            min_price is not None
+            and max_price is not None
+            and min_price > max_price
+        ):
+            raise forms.ValidationError(
+                "Minimum price cannot exceed maximum price."
+            )
+
+        return cleaned_data
