@@ -87,3 +87,34 @@ class ProductImage(models.Model):
 
     def __str__(self):
         return f"{self.product.name} — image {self.position}"
+
+class ProductVariant(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="variants",
+    )
+
+    name = models.CharField(max_length=100)
+    sku = models.CharField(max_length=50, unique=True)
+    stock = models.PositiveIntegerField(default=0)
+
+    image = models.ImageField(
+        upload_to="products/variants/",
+        blank=True,
+    )
+
+    alt_text = models.CharField(max_length=200, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "name"],
+                name="shop_unique_product_variant_name",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.product.name} — {self.name}"        

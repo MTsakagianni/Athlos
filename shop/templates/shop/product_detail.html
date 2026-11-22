@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }} | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">
+<script src="{% static 'shop/js/product-detail.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="product-detail" aria-labelledby="product-title">
+    <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'shop:product_list' %}">Shop</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'shop:product_list' %}?category={{ product.category.slug }}">
+            {{ product.category.name }}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ product.name }}</span>
+    </nav>
+
+    <div class="product-detail__layout">
+        <div class="product-detail__gallery">
+            {% if image_url %}
+            <img
+                id="product-image"
+                src="{{ image_url }}"
+                alt="{{ image_alt }}"
+                width="800"
+                height="800">
+            {% else %}
+            <img
+                id="product-image"
+                alt="{{ image_alt }}"
+                width="800"
+                height="800"
+                hidden>
+            {% endif %}
+
+            {% if image_url %}
+            <div id="product-placeholder" class="product-detail__placeholder" hidden>
+                Image coming soon
+            </div>
+            {% else %}
+            <div id="product-placeholder" class="product-detail__placeholder">
+                Image coming soon
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="product-detail__content">
+            <p class="product-card__brand">{{ product.brand.name }}</p>
+
+            <h1 id="product-title">{{ product.name }}</h1>
+
+            <p class="product-detail__price">
+                €{{ product.price|floatformat:2 }}
+            </p>
+
+            {% if variants %}
+            <div class="product-options">
+                <p id="colour-label" class="product-options__label">
+                    Colour:
+                    <span id="selected-colour">{{ selected_variant.name }}</span>
+                </p>
+
+                <div class="product-options__list" aria-labelledby="colour-label">
+                    {% for variant in variants %}
+                    <a
+                        class="product-options__choice"
+                        href="{% url 'shop:product_detail' product.slug %}?variant={{ variant.sku|urlencode }}"
+                        data-variant
+                        data-name="{{ variant.name }}"
+                        data-stock="{{ variant.stock }}"
+                        data-fallback-image="{{ image_url }}"
+                        data-fallback-alt="{{ image_alt }}"
+                        {% if variant.image %}
+                        data-image="{{ variant.image.url }}"
+                        {% else %}
+                        data-image=""
+                        {% endif %}
+                        data-alt="{{ variant.alt_text|default:product.name }}"
+                        {% if variant == selected_variant %}
+                        aria-current="true"
+                        {% endif %}>
+                        {{ variant.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <p id="product-stock" class="product-detail__stock" role="status">
+                {% if stock > 0 %}
+                    In stock
+                {% else %}
+                    Out of stock
+                {% endif %}
+            </p>
+
+            <div class="product-detail__description">
+                {{ product.description|linebreaks }}
+            </div>
+
+            <a class="athlos-text-link" href="{% url 'shop:product_list' %}">
+                Continue shopping
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

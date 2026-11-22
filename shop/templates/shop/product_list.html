@@ -129,7 +129,11 @@
 
             <div class="product-card__content">
                 <p class="product-card__brand">{{ product.brand.name }}</p>
-                <h2>{{ product.name }}</h2>
+                <h2>
+                    <a href="{% url 'shop:product_detail' product.slug %}">
+                        {{ product.name }}
+                    </a>
+                </h2>
                 <p class="product-card__category">{{ product.category.name }}</p>
                 <p class="product-card__price">€{{ product.price|floatformat:2 }}</p>
 
