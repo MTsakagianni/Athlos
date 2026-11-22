@@ -11,12 +11,106 @@
 <section class="shop-catalogue" aria-labelledby="shop-title">
     <header class="shop-catalogue__header">
         <p class="shop-catalogue__eyebrow">The Strong Stuff.</p>
-        <h1 id="shop-title">Shop all products</h1>
+
+        <h1 id="shop-title">
+            {% if selected_category %}
+            {{ selected_category.name }}
+            {% else %}
+            Shop all products
+            {% endif %}
+        </h1>
+
         <p>
             Sports nutrition, training equipment and ATHLOS Originals.
             Find your next training essential.
         </p>
     </header>
+
+    <nav class="shop-categories" aria-label="Product categories">
+        {% if not selected_category %}
+        <a href="{% url 'shop:product_list' %}?{{ filter_query }}" aria-current="page">
+            All products
+        </a>
+        {% else %}
+        <a href="{% url 'shop:product_list' %}?{{ filter_query }}">
+            All products
+        </a>
+        {% endif %}
+
+        {% for category in categories %}
+        {% if selected_category == category %}
+        <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}" aria-current="page">
+            {{ category.name }}
+        </a>
+        {% else %}
+        <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}">
+            {{ category.name }}
+        </a>
+        {% endif %}
+        {% endfor %}
+    </nav>
+
+    <form class="shop-filters" method="get" action="{% url 'shop:product_list' %}">
+        {% if selected_category %}
+        <input type="hidden" name="category" value="{{ selected_category.slug }}">
+        {% endif %}
+
+        {% if filter_form.errors %}
+        <div class="shop-filters__errors" role="alert">
+            <p>Please correct the filters below.</p>
+            {{ filter_form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="shop-filters__grid">
+            <div class="shop-filters__field">
+                {{ filter_form.q.label_tag }}
+                {{ filter_form.q }}
+                {{ filter_form.q.errors }}
+            </div>
+
+            <div class="shop-filters__field">
+                {{ filter_form.brand.label_tag }}
+                {{ filter_form.brand }}
+                {{ filter_form.brand.errors }}
+            </div>
+
+            <div class="shop-filters__field">
+                {{ filter_form.min_price.label_tag }}
+                {{ filter_form.min_price }}
+                {{ filter_form.min_price.errors }}
+            </div>
+
+            <div class="shop-filters__field">
+                {{ filter_form.max_price.label_tag }}
+                {{ filter_form.max_price }}
+                {{ filter_form.max_price.errors }}
+            </div>
+        </div>
+
+        <div class="shop-filters__actions">
+            <button class="athlos-button" type="submit">
+                Apply filters
+            </button>
+
+            <a href="{% url 'shop:product_list' %}?category={{ selected_category.slug|default:'' }}">
+                Clear filters
+            </a>
+        </div>
+    </form>
+
+    <div class="shop-results">
+        {% if filter_form.errors %}
+        <p>Correct the filters and apply them again to see results.</p>
+        {% else %}
+        <p>
+            {{ product_count }} product{{ product_count|pluralize }}
+            {% if search_query %}
+            matching “{{ search_query }}”
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
 
     <div class="shop-grid">
         {% for product in products %}
@@ -24,12 +118,7 @@
             <div class="product-card__media">
                 {% with image=product.images.all.0 %}
                 {% if image %}
-                <img
-                    src="{{ image.image.url }}"
-                    alt="{{ image.alt_text }}"
-                    width="600"
-                    height="600"
-                    loading="lazy">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" width="600" height="600" loading="lazy">
                 {% else %}
                 <p class="product-card__placeholder">
                     Image coming soon
@@ -52,7 +141,7 @@
             </div>
         </article>
         {% empty %}
-        <p>No products available yet. Check back soon.</p>
+        <p>No products found. Try another search or category.</p>
         {% endfor %}
     </div>
 </section>
