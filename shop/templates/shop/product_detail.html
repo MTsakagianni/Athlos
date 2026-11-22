@@ -6,9 +6,11 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">
 <script src="{% static 'shop/js/product-detail.js' %}" defer></script>
+<script src="{% static 'shop/js/shop-actions.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
+<p id="shop-action-status" class="visually-hidden" role="status"></p>
 <section class="product-detail" aria-labelledby="product-title">
     <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
         <a href="{% url 'shop:product_list' %}">Shop</a>
@@ -58,6 +60,10 @@
                 €{{ product.price|floatformat:2 }}
             </p>
 
+            <div class="product-detail__description">
+                {{ product.description|linebreaks }}
+            </div>
+
             {% if variants %}
             <div class="product-options">
                 <p id="colour-label" class="product-options__label">
@@ -71,19 +77,13 @@
                         class="product-options__choice"
                         href="{% url 'shop:product_detail' product.slug %}?variant={{ variant.sku|urlencode }}"
                         data-variant
+                        data-sku="{{ variant.sku }}"
                         data-name="{{ variant.name }}"
                         data-stock="{{ variant.stock }}"
-                        data-fallback-image="{{ image_url }}"
-                        data-fallback-alt="{{ image_alt }}"
-                        {% if variant.image %}
-                        data-image="{{ variant.image.url }}"
-                        {% else %}
-                        data-image=""
-                        {% endif %}
-                        data-alt="{{ variant.alt_text|default:product.name }}"
-                        {% if variant == selected_variant %}
-                        aria-current="true"
-                        {% endif %}>
+                        data-image="{{ variant.display_image_url }}"
+                        data-alt="{{ variant.display_alt }}"
+                        data-favourite="{{ variant.is_favourite|yesno:'true,false' }}"
+                        aria-current="{{ variant.is_selected|yesno:'true,false' }}">
                         {{ variant.name }}
                     </a>
                     {% endfor %}
@@ -99,13 +99,70 @@
                 {% endif %}
             </p>
 
-            <div class="product-detail__description">
-                {{ product.description|linebreaks }}
+            {% if messages %}
+            <div class="product-feedback">
+                {% for message in messages %}
+                <p role="status">{{ message }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="product-purchase-row">
+                <form
+                    class="product-purchase"
+                    id="product-purchase-form"
+                    method="post"
+                    action="{% url 'cart:add' product.pk %}">
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        id="cart-variant"
+                        name="variant_sku"
+                        value="{{ selected_variant.sku|default:'' }}">
+
+                    <div class="product-purchase__quantity">
+                        <label for="cart-quantity">Quantity</label>
+
+                        {% if stock > 99 %}
+                        <input class="form-control" type="number" id="cart-quantity" name="quantity" value="1" min="1" max="99" step="1" required>
+                        {% elif stock > 0 %}
+                        <input class="form-control" type="number" id="cart-quantity" name="quantity" value="1" min="1" max="{{ stock }}" step="1" required>
+                        {% else %}
+                        <input class="form-control" type="number" id="cart-quantity" name="quantity" value="1" min="1" max="1" step="1" disabled>
+                        {% endif %}
+                    </div>
+                </form>
+
+                {% include "includes/favourite_form.html" with product=product favourite_variant=selected_variant is_favourite=is_favourite %}
+
+                {% if stock > 0 %}
+                <button
+                    class="action-icon-button action-icon-button--cart"
+                    id="add-to-cart"
+                    type="submit"
+                    form="product-purchase-form">
+                    {% include "includes/action_icon.html" with icon="cart" %}
+                    <span class="visually-hidden">Add to cart</span>
+                </button>
+                {% else %}
+                <button
+                    class="action-icon-button action-icon-button--cart"
+                    id="add-to-cart"
+                    type="submit"
+                    form="product-purchase-form"
+                    disabled>
+                    {% include "includes/action_icon.html" with icon="cart" %}
+                    <span class="visually-hidden">Add to cart</span>
+                </button>
+                {% endif %}
             </div>
 
-            <a class="athlos-text-link" href="{% url 'shop:product_list' %}">
-                Continue shopping
-            </a>
+            <div class="shopping-link-row">
+                <a class="athlos-text-link" href="{% url 'shop:product_list' %}">
+                    Continue shopping
+                </a>
+            </div>
         </div>
     </div>
 </section>

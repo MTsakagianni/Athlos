@@ -23,25 +23,32 @@ class ProductFilterForm(forms.Form):
         widget=forms.Select(attrs={"class": "form-select"}),
     )
 
-    min_price = forms.DecimalField(
+    min_price = forms.IntegerField(
         required=False,
         min_value=0,
-        max_digits=10,
-        decimal_places=2,
-        label="Minimum price (€)",
+        max_value=100000000,
+        label="Minimum price in euros",
         widget=forms.NumberInput(
-            attrs={"class": "form-control", "step": "0.01"}
+            attrs={
+                "class": "form-control",
+                "step": "1",
+                "inputmode": "numeric",
+                "placeholder": "0",
+            }
         ),
     )
 
-    max_price = forms.DecimalField(
+    max_price = forms.IntegerField(
         required=False,
         min_value=0,
-        max_digits=10,
-        decimal_places=2,
-        label="Maximum price (€)",
+        max_value=100000000,
+        label="Maximum price in euros",
         widget=forms.NumberInput(
-            attrs={"class": "form-control", "step": "0.01"}
+            attrs={
+                "class": "form-control",
+                "step": "1",
+                "inputmode": "numeric",
+            }
         ),
     )
 

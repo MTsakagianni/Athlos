@@ -1,0 +1,149 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Your cart | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'cart/css/cart.css' %}">
+<script src="{% static 'cart/js/cart.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="cart-page" aria-labelledby="cart-title">
+    <h1 id="cart-title">Your cart</h1>
+
+    <p class="cart-inline-error" role="alert" hidden></p>
+
+{% if can_undo %}
+<div class="cart-undo" role="status">
+    <span>Item removed.</span>
+
+    <form method="post" action="{% url 'cart:undo' %}">
+        {% csrf_token %}
+        <button type="submit">Undo</button>
+    </form>
+</div>
+{% endif %}
+
+    {% if messages %}
+    <div class="cart-feedback">
+        {% for message in messages %}
+        <p role="status">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if rows %}
+    <div class="cart-layout">
+        <div class="cart-items">
+            {% for row in rows %}
+            <article class="cart-item">
+                <div class="cart-item__image">
+                    {% if row.image_url %}
+                    <img
+                        src="{{ row.image_url }}"
+                        alt="{{ row.image_alt }}"
+                        width="200"
+                        height="200"
+                        loading="lazy">
+                    {% else %}
+                    <span>Image coming soon</span>
+                    {% endif %}
+                </div>
+
+                <div class="cart-item__details">
+                    <h2>
+                        <a href="{% url 'shop:product_detail' row.product.slug %}?variant={{ row.variant.sku|default:''|urlencode }}">
+                            {{ row.product.name }}
+                        </a>
+                    </h2>
+
+                    {% if row.variant %}
+                    <p>Colour: {{ row.variant.name }}</p>
+                    {% endif %}
+
+                    <p>Unit price: €{{ row.unit_price|floatformat:2 }}</p>
+
+                    <form
+                        class="cart-quantity"
+                        method="post"
+                        action="{% url 'cart:update' row.key %}">
+                        {% csrf_token %}
+
+                        <label for="quantity-{{ row.key }}">Quantity</label>
+
+                        <div class="cart-quantity__controls">
+                            <input
+                                class="form-control"
+                                type="number"
+                                id="quantity-{{ row.key }}"
+                                name="quantity"
+                                value="{{ row.quantity }}"
+                                min="1"
+                                max="{{ row.max_quantity }}"
+                                step="1"
+                                required>
+
+                            <noscript>
+    <button class="cart-update-button" type="submit">
+        Update
+    </button>
+</noscript>
+                        </div>
+                    </form>
+
+                    {% if not row.is_available %}
+                    <p class="cart-item__warning">
+                        The selected quantity is no longer available.
+                        Available stock: {{ row.stock }}.
+                    </p>
+                    {% endif %}
+
+                    <div class="cart-item__actions">
+                        {% include "includes/favourite_form.html" with product=row.product favourite_variant=row.variant is_favourite=row.is_favourite %}
+                        <form
+                            method="post"
+                            action="{% url 'cart:remove' row.key %}">
+                            {% csrf_token %}
+
+                            <button
+                                class="action-icon-button"
+                                type="submit"
+                                aria-label="Remove {{ row.product.name }} {{ row.variant.name|default:'' }} from cart">
+                                {% include "includes/action_icon.html" with icon="trash" %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="cart-item__total">
+                    €{{ row.line_total|floatformat:2 }}
+                </p>
+            </article>
+            {% endfor %}
+        </div>
+
+        <aside class="cart-summary" aria-labelledby="summary-title">
+            <h2 id="summary-title">Order summary</h2>
+
+            <div class="cart-summary__total">
+                <span>Subtotal</span>
+                <strong>€{{ cart_total|floatformat:2 }}</strong>
+            </div>
+
+            <div class="shopping-link-row">
+    <a class="athlos-text-link" href="{% url 'shop:product_list' %}">
+        Continue shopping
+    </a>
+</div>
+        </aside>
+    </div>
+    {% else %}
+    <p>Your cart is empty. Find your next training essential.</p>
+
+    <a class="athlos-button" href="{% url 'shop:product_list' %}">
+        Explore the shop
+    </a>
+    {% endif %}
+</section>
+{% endblock %}

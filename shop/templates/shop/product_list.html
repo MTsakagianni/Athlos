@@ -5,18 +5,23 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">
+<script src="{% static 'shop/js/catalogue.js' %}" defer></script>
+<script src="{% static 'shop/js/shop-actions.js' %}" defer></script>
+<script src="{% static 'shop/js/price-filter.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
+<p id="shop-action-status" class="visually-hidden" role="status"></p>
+
 <section class="shop-catalogue" aria-labelledby="shop-title">
     <header class="shop-catalogue__header">
         <p class="shop-catalogue__eyebrow">The Strong Stuff.</p>
 
         <h1 id="shop-title">
             {% if selected_category %}
-            {{ selected_category.name }}
+                {{ selected_category.name }}
             {% else %}
-            Shop all products
+                Shop all products
             {% endif %}
         </h1>
 
@@ -38,15 +43,15 @@
         {% endif %}
 
         {% for category in categories %}
-        {% if selected_category == category %}
-        <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}" aria-current="page">
-            {{ category.name }}
-        </a>
-        {% else %}
-        <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}">
-            {{ category.name }}
-        </a>
-        {% endif %}
+            {% if selected_category == category %}
+            <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}" aria-current="page">
+                {{ category.name }}
+            </a>
+            {% else %}
+            <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}">
+                {{ category.name }}
+            </a>
+            {% endif %}
         {% endfor %}
     </nav>
 
@@ -75,17 +80,66 @@
                 {{ filter_form.brand.errors }}
             </div>
 
-            <div class="shop-filters__field">
-                {{ filter_form.min_price.label_tag }}
-                {{ filter_form.min_price }}
-                {{ filter_form.min_price.errors }}
-            </div>
+            <fieldset class="price-filter" data-price-filter data-ceiling="{{ price_ceiling }}">
+                <legend>Price range</legend>
 
-            <div class="shop-filters__field">
-                {{ filter_form.max_price.label_tag }}
-                {{ filter_form.max_price }}
-                {{ filter_form.max_price.errors }}
-            </div>
+                <div class="price-filter__fields">
+                    <div>
+                        <label class="visually-hidden" for="id_min_price">
+                            Minimum price in euros
+                        </label>
+
+                        <div class="price-filter__box">
+                            <span aria-hidden="true">From</span>
+                            {{ filter_form.min_price }}
+                            <span aria-hidden="true">€</span>
+                        </div>
+
+                        {{ filter_form.min_price.errors }}
+                    </div>
+
+                    <div>
+                        <label class="visually-hidden" for="id_max_price">
+                            Maximum price in euros
+                        </label>
+
+                        <div class="price-filter__box">
+                            <span aria-hidden="true">To</span>
+                            {{ filter_form.max_price }}
+                            <span aria-hidden="true">€</span>
+                        </div>
+
+                        {{ filter_form.max_price.errors }}
+                    </div>
+                </div>
+
+                <div class="price-slider" data-price-slider hidden>
+                    <div class="price-slider__track" aria-hidden="true"></div>
+                    <div class="price-slider__fill" data-price-fill aria-hidden="true"></div>
+
+                    <label class="visually-hidden" for="price-range-min">
+                        Minimum price slider
+                    </label>
+                    <input
+                        type="range"
+                        id="price-range-min"
+                        min="0"
+                        max="{{ price_ceiling }}"
+                        step="1"
+                        value="0">
+
+                    <label class="visually-hidden" for="price-range-max">
+                        Maximum price slider
+                    </label>
+                    <input
+                        type="range"
+                        id="price-range-max"
+                        min="0"
+                        max="{{ price_ceiling }}"
+                        step="1"
+                        value="{{ price_ceiling }}">
+                </div>
+            </fieldset>
         </div>
 
         <div class="shop-filters__actions">
@@ -106,42 +160,165 @@
         <p>
             {{ product_count }} product{{ product_count|pluralize }}
             {% if search_query %}
-            matching “{{ search_query }}”
+                matching “{{ search_query }}”
             {% endif %}
         </p>
         {% endif %}
     </div>
+
+    {% if messages %}
+    <div class="shop-feedback">
+        {% for message in messages %}
+        <p role="status">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <div class="shop-grid">
         {% for product in products %}
         <article class="product-card">
             <div class="product-card__media">
                 {% with image=product.images.all.0 %}
-                {% if image %}
-                <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" width="600" height="600" loading="lazy">
-                {% else %}
-                <p class="product-card__placeholder">
-                    Image coming soon
-                </p>
-                {% endif %}
+                    {% if image %}
+                    <a class="product-card__image-link" href="{% url 'shop:product_detail' product.slug %}">
+                        <img
+                            class="product-card__image"
+                            src="{{ image.image.url }}"
+                            alt="{{ image.alt_text }}"
+                            width="600"
+                            height="600"
+                            loading="lazy">
+                    </a>
+                    {% else %}
+                    <a class="product-card__image-link" href="{% url 'shop:product_detail' product.slug %}">
+                        <img
+                            class="product-card__image"
+                            alt="{{ product.name }}"
+                            width="600"
+                            height="600"
+                            hidden>
+                    </a>
+                    <p class="product-card__placeholder">
+                        Image coming soon
+                    </p>
+                    {% endif %}
                 {% endwith %}
             </div>
 
             <div class="product-card__content">
                 <p class="product-card__brand">{{ product.brand.name }}</p>
+
                 <h2>
                     <a href="{% url 'shop:product_detail' product.slug %}">
                         {{ product.name }}
                     </a>
                 </h2>
-                <p class="product-card__category">{{ product.category.name }}</p>
-                <p class="product-card__price">€{{ product.price|floatformat:2 }}</p>
 
-                {% if product.stock > 0 %}
-                <p class="product-card__stock">In stock</p>
-                {% else %}
-                <p class="product-card__stock">Out of stock</p>
-                {% endif %}
+                <p class="product-card__category">
+                    {{ product.category.name }}
+                </p>
+
+                <p class="product-card__price">
+                    €{{ product.price|floatformat:2 }}
+                </p>
+
+                <div class="product-card__buy-area">
+                    <form
+                        class="product-card__purchase"
+                        id="purchase-{{ product.pk }}"
+                        method="post"
+                        action="{% url 'cart:add' product.pk %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="quantity" value="1">
+                        <input type="hidden" name="return_to" value="shop">
+
+                        {% if product.has_variants %}
+                            {% if product.available_variants %}
+                            <label for="variant-{{ product.pk }}">Colour</label>
+
+                            <select
+                                class="form-select"
+                                id="variant-{{ product.pk }}"
+                                name="variant_sku"
+                                data-card-variant
+                                required>
+                                <option value="">Choose a colour</option>
+
+                                {% for variant in product.available_variants %}
+                                    {% if variant.image %}
+                                    <option
+                                        value="{{ variant.sku }}"
+                                        data-image="{{ variant.image.url }}"
+                                        data-alt="{{ variant.alt_text|default:product.name }}"
+                                        data-favourite="{{ variant.is_favourite|yesno:'true,false' }}">
+                                        {{ variant.name }}
+                                    </option>
+                                    {% else %}
+                                    <option
+                                        value="{{ variant.sku }}"
+                                        data-favourite="{{ variant.is_favourite|yesno:'true,false' }}">
+                                        {{ variant.name }}
+                                    </option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <p class="product-card__stock">Out of stock</p>
+                            {% endif %}
+                        {% else %}
+                            {% if product.stock > 0 %}
+                            <p class="product-card__stock">In stock</p>
+                            {% else %}
+                            <p class="product-card__stock">Out of stock</p>
+                            {% endif %}
+                        {% endif %}
+                    </form>
+
+                    <div class="product-card__actions">
+                        {% include "includes/favourite_form.html" with product=product favourite_variant=None is_favourite=product.is_favourite %}
+
+                        {% if product.has_variants %}
+                            {% if product.available_variants %}
+                            <button
+                                class="action-icon-button action-icon-button--cart"
+                                type="submit"
+                                form="purchase-{{ product.pk }}">
+                                {% include "includes/action_icon.html" with icon="cart" %}
+                                <span class="visually-hidden">Add {{ product.name }} to cart</span>
+                            </button>
+                            {% else %}
+                            <button
+                                class="action-icon-button action-icon-button--cart"
+                                type="submit"
+                                form="purchase-{{ product.pk }}"
+                                disabled>
+                                {% include "includes/action_icon.html" with icon="cart" %}
+                                <span class="visually-hidden">Add {{ product.name }} to cart</span>
+                            </button>
+                            {% endif %}
+                        {% else %}
+                            {% if product.stock > 0 %}
+                            <button
+                                class="action-icon-button action-icon-button--cart"
+                                type="submit"
+                                form="purchase-{{ product.pk }}">
+                                {% include "includes/action_icon.html" with icon="cart" %}
+                                <span class="visually-hidden">Add {{ product.name }} to cart</span>
+                            </button>
+                            {% else %}
+                            <button
+                                class="action-icon-button action-icon-button--cart"
+                                type="submit"
+                                form="purchase-{{ product.pk }}"
+                                disabled>
+                                {% include "includes/action_icon.html" with icon="cart" %}
+                                <span class="visually-hidden">Add {{ product.name }} to cart</span>
+                            </button>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         </article>
         {% empty %}

@@ -1,0 +1,19 @@
+<form
+    class="favourite-form"
+    method="post"
+    action="{% url 'shop:toggle_favourite' product.pk %}">
+    {% csrf_token %}
+
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="hidden" name="variant_sku" value="{{ favourite_variant.sku|default:'' }}">
+
+    {% if is_favourite %}
+    <button class="favourite-button" type="submit" aria-label="Favourite: {{ product.name }}" aria-pressed="true">
+        {% include "includes/action_icon.html" with icon="heart" %}
+    </button>
+    {% else %}
+    <button class="favourite-button" type="submit" aria-label="Favourite: {{ product.name }}" aria-pressed="false">
+        {% include "includes/action_icon.html" with icon="heart" %}
+    </button>
+    {% endif %}
+</form>
