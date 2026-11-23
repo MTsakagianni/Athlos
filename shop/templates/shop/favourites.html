@@ -30,14 +30,10 @@
         {% for row in rows %}
         <article class="product-card">
             <div class="product-card__media">
-                <a class="product-card__image-link" href="{% url 'shop:product_detail' row.product.slug %}?variant={{ row.variant.sku|default:''|urlencode }}">
+                <a class="product-card__image-link"
+                    href="{% url 'shop:product_detail' row.product.slug %}?variant={{ row.variant.sku|default:''|urlencode }}">
                     {% if row.image_url %}
-                    <img
-                        src="{{ row.image_url }}"
-                        alt="{{ row.image_alt }}"
-                        width="600"
-                        height="600"
-                        loading="lazy">
+                    <img src="{{ row.image_url }}" alt="{{ row.image_alt }}" width="600" height="600" loading="lazy">
                     {% else %}
                     <span class="product-card__placeholder">
                         Image coming soon
@@ -50,7 +46,8 @@
                 <p class="product-card__brand">{{ row.product.brand.name }}</p>
 
                 <h2>
-                    <a href="{% url 'shop:product_detail' row.product.slug %}?variant={{ row.variant.sku|default:''|urlencode }}">
+                    <a
+                        href="{% url 'shop:product_detail' row.product.slug %}?variant={{ row.variant.sku|default:''|urlencode }}">
                         {{ row.product.name }}
                     </a>
                 </h2>
@@ -75,10 +72,12 @@
                     <div class="product-card__actions">
                         {% include "includes/favourite_form.html" with product=row.product favourite_variant=row.variant is_favourite=True %}
 
-                        <form
-                            class="product-card__purchase"
-                            method="post"
-                            action="{% url 'cart:add' row.product.pk %}">
+                        {% if row.needs_size %}
+                        <a class="athlos-text-link" href="{% url 'shop:product_detail' row.product.slug %}">
+                            Choose size
+                        </a>
+                        {% else %}
+                        <form class="product-card__purchase" method="post" action="{% url 'cart:add' row.product.pk %}">
                             {% csrf_token %}
 
                             <input type="hidden" name="quantity" value="1">
@@ -88,15 +87,18 @@
                             {% if row.stock > 0 %}
                             <button class="action-icon-button action-icon-button--cart" type="submit">
                                 {% include "includes/action_icon.html" with icon="cart" %}
-                                <span class="visually-hidden">Add {{ row.product.name }} {{ row.variant.name|default:'' }} to cart</span>
+                                <span class="visually-hidden">Add {{ row.product.name }} {{ row.variant.name|default:''
+                                    }} to cart</span>
                             </button>
                             {% else %}
                             <button class="action-icon-button action-icon-button--cart" type="submit" disabled>
                                 {% include "includes/action_icon.html" with icon="cart" %}
-                                <span class="visually-hidden">Add {{ row.product.name }} {{ row.variant.name|default:'' }} to cart</span>
+                                <span class="visually-hidden">Add {{ row.product.name }} {{ row.variant.name|default:''
+                                    }} to cart</span>
                             </button>
                             {% endif %}
                         </form>
+                        {% endif %}
                     </div>
                 </div>
             </div>

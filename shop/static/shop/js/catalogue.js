@@ -5,32 +5,36 @@ document.querySelectorAll("[data-card-variant]").forEach((select) => {
     const image = card.querySelector(".product-card__image");
     const placeholder = card.querySelector(".product-card__placeholder");
     const favouriteForm = card.querySelector(".favourite-form");
-    const thumbnails = card.querySelector(".product-card__thumbnails");
-    const thumbnailButtons = card.querySelectorAll("[data-card-thumbnail]");
+    const optionGroup = card.querySelector("[data-card-options]");
+    const choiceButtons = card.querySelectorAll("[data-card-choice]");
+    const purchaseForm = select.closest("form");
+    const cartButton = card.querySelector(
+        `.action-icon-button--cart[form="${purchaseForm.id}"]`
+    );
+    const usesSizes = select.dataset.variantType === "size";
 
     const originalSource = image.getAttribute("src") || "";
     const originalAlt = image.alt;
+    const availableOptions = Array.from(select.options).filter(
+        (option) => option.value && !option.disabled
+    );
 
-    if (!select.value) {
-        const firstVariant = Array.from(select.options).find(
-            (option) => option.value && !option.disabled
-        );
-
-        if (firstVariant) {
-            select.value = firstVariant.value;
-        }
+    // Colours start with a visible variant; sizes require an explicit choice.
+    if (!usesSizes && !select.value && availableOptions.length) {
+        select.value = availableOptions[0].value;
     }
 
-    function updateCardImage() {
+    function updateSelection() {
         const option = select.selectedOptions[0];
+        const hasSelection = Boolean(select.value);
 
-                // Open the selected colour from both the title and the main image.
+        // Both links must open the same option used by the purchase form.
         card.querySelectorAll(
             ".product-card__image-link, h2 a"
         ).forEach((link) => {
             const url = new URL(link.href);
 
-            if (select.value) {
+            if (hasSelection) {
                 url.searchParams.set("variant", select.value);
             } else {
                 url.searchParams.delete("variant");
@@ -40,42 +44,49 @@ document.querySelectorAll("[data-card-variant]").forEach((select) => {
         });
 
         if (favouriteForm) {
-            const variantInput = favouriteForm.querySelector(
+            const button = favouriteForm.querySelector("button");
+
+            favouriteForm.querySelector(
                 '[name="variant_sku"]'
-            );
-            const favouriteButton = favouriteForm.querySelector("button");
+            ).value = usesSizes ? "" : select.value;
 
-            variantInput.value = select.value;
+            // Size changes leave the product-level heart unchanged.
+            if (!usesSizes) {
+                button.setAttribute(
+                    "aria-pressed",
+                    option?.dataset.favourite || "false"
+                );
+            }
 
-            favouriteButton.setAttribute(
-                "aria-pressed",
-                option?.dataset.favourite || "false"
-            );
-
-            favouriteButton.disabled = !select.value;
+            button.disabled = !usesSizes && !hasSelection;
         }
 
-        const imageUrl = option?.dataset.image || originalSource;
-        const imageAlt = option?.dataset.alt || originalAlt;
+        if (cartButton) {
+            cartButton.disabled = !hasSelection;
+        }
+
+        // Size choices keep the product photo; colours can replace it.
+        const imageUrl = usesSizes
+            ? originalSource
+            : option?.dataset.image || originalSource;
+        const imageAlt = usesSizes
+            ? originalAlt
+            : option?.dataset.alt || originalAlt;
+
+        image.hidden = !imageUrl;
+        image.alt = imageAlt;
 
         if (imageUrl) {
             image.src = imageUrl;
-            image.alt = imageAlt;
-            image.hidden = false;
-
-            if (placeholder) {
-                placeholder.hidden = true;
-            }
         } else {
-            image.hidden = true;
             image.removeAttribute("src");
-
-            if (placeholder) {
-                placeholder.hidden = false;
-            }
         }
 
-        thumbnailButtons.forEach((button) => {
+        if (placeholder) {
+            placeholder.hidden = Boolean(imageUrl);
+        }
+
+        choiceButtons.forEach((button) => {
             button.setAttribute(
                 "aria-pressed",
                 String(button.dataset.sku === select.value)
@@ -83,7 +94,7 @@ document.querySelectorAll("[data-card-variant]").forEach((select) => {
         });
     }
 
-    thumbnailButtons.forEach((button) => {
+    choiceButtons.forEach((button) => {
         button.addEventListener("click", () => {
             if (card.getAttribute("aria-busy") === "true") {
                 return;
@@ -94,22 +105,25 @@ document.querySelectorAll("[data-card-variant]").forEach((select) => {
         });
     });
 
-    // Replace the dropdown only when every colour has a thumbnail.
-    const variantCount = Array.from(select.options).filter(
-        (option) => option.value && !option.disabled
-    ).length;
+    // Keep the native dropdown unless every available option has a custom control.
+    const hasCompleteControls =
+        availableOptions.length > 0 &&
+        availableOptions.every((option) =>
+            Array.from(choiceButtons).some(
+                (button) => button.dataset.sku === option.value
+            )
+        );
 
-    if (thumbnails && thumbnailButtons.length === variantCount && variantCount > 0) {
-        thumbnails.hidden = false;
+    if (optionGroup && hasCompleteControls) {
+        optionGroup.hidden = false;
         select.hidden = true;
 
-        const label = card.querySelector(`label[for="${select.id}"]`);
-
-        if (label) {
-            label.hidden = true;
+        // Sizes retain their label above the square controls.
+        if (!usesSizes) {
+            card.querySelector(`label[for="${select.id}"]`).hidden = true;
         }
     }
 
-    select.addEventListener("change", updateCardImage);
-    updateCardImage();
+    select.addEventListener("change", updateSelection);
+    updateSelection();
 });

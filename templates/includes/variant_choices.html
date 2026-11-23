@@ -1,0 +1,23 @@
+<nav class="variant-choices" aria-label="Choose {{ variant_label|lower }}">
+    {% for variant in variants %}
+    <a
+        class="variant-choice"
+        href="{% url 'shop:product_detail' product.slug %}?variant={{ variant.sku|urlencode }}"
+        data-variant
+        data-sku="{{ variant.sku }}"
+        data-name="{{ variant.name }}"
+        data-stock="{{ variant.stock }}"
+        data-favourite="{{ variant.is_favourite|yesno:'true,false' }}"
+        aria-label="{{ variant_label }}: {{ variant.name }}"
+        aria-current="{{ variant.is_selected|yesno:'true,false' }}"
+        title="{{ variant.name }}">
+        {% if uses_sizes %}
+        <span>{{ variant.name }}</span>
+        {% elif variant.display_image_url %}
+        <img src="{{ variant.display_image_url }}" alt="" width="64" height="64">
+        {% else %}
+        <span>{{ variant.name }}</span>
+        {% endif %}
+    </a>
+    {% endfor %}
+</nav>

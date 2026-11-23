@@ -10,7 +10,7 @@
     const variantLinks = product.querySelectorAll("[data-variant]");
     const productImage = product.querySelector("#product-image");
     const placeholder = product.querySelector("#product-placeholder");
-    const colourName = product.querySelector("#selected-colour");
+    const optionName = product.querySelector("#selected-option");
     const stockMessage = product.querySelector("#product-stock");
     const variantInput = product.querySelector("#cart-variant");
     const quantityInput = product.querySelector("#cart-quantity");
@@ -20,7 +20,7 @@
     const controls = gallery.querySelector(".product-gallery__controls");
     const position = product.querySelector("#gallery-position");
 
-    // Django's json_script safely supplies all colour galleries in one payload.
+    // Django's json_script safely supplies all variant galleries in one payload.
     const galleries = JSON.parse(
         product.querySelector("#variant-galleries").textContent
     );
@@ -67,25 +67,35 @@
         const isAvailable = stock > 0;
         const url = new URL(link.href);
 
-        loadGallery(sku);
+                // Size changes preserve the current photo because all sizes share a gallery.
+        if (product.dataset.variantType !== "size") {
+            loadGallery(sku);
+        }
 
-        colourName.textContent = name;
+        optionName.textContent = name;
         stockMessage.textContent = isAvailable
             ? "In stock"
             : "Out of stock";
 
-        // Keep purchase and favourite submissions tied to the selected colour.
+        // Keep purchase and favourite submissions tied to the selected option.
         variantInput.value = sku;
 
-        if (favouriteForm) {
-            favouriteForm.querySelector('[name="variant_sku"]').value = sku;
+                if (favouriteForm) {
+            const usesSizes = product.dataset.variantType === "size";
+
+            favouriteForm.querySelector(
+                '[name="variant_sku"]'
+            ).value = usesSizes ? "" : sku;
+
             favouriteForm.querySelector('[name="next"]').value =
                 url.pathname + url.search;
 
-            favouriteForm.querySelector("button").setAttribute(
-                "aria-pressed",
-                favourite || "false"
-            );
+            if (!usesSizes) {
+                favouriteForm.querySelector("button").setAttribute(
+                    "aria-pressed",
+                    favourite || "false"
+                );
+            }
         }
 
         quantityInput.value = 1;

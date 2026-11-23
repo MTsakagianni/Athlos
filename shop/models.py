@@ -35,9 +35,20 @@ class Brand(models.Model):
 
 
 class Product(models.Model):
+    class VariantType(models.TextChoices):
+        COLOUR = "colour", "Colour"
+        SIZE = "size", "Size"
+
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True)
     description = models.TextField()
+
+    # Reuse variant stock and SKU handling for either colours or sizes.
+    variant_type = models.CharField(
+        max_length=10,
+        choices=VariantType.choices,
+        default=VariantType.COLOUR,
+    )
 
     category = models.ForeignKey(
         Category,
@@ -69,7 +80,6 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
-
 
 class ProductImage(models.Model):
     product = models.ForeignKey(

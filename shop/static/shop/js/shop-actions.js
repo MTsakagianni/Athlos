@@ -99,18 +99,18 @@ document.addEventListener("submit", async (event) => {
                 );
             }
 
-            // Keep the saved state correct when switching colours.
-            container.querySelectorAll("[data-card-variant] option").forEach(
-                (option) => {
-                    if (option.value === selectedSku) {
-                        option.dataset.favourite = saved;
-                    }
-                }
-            );
+            // Product-level favourites apply to every size of the same item.
+            const scope = container.closest(".product-detail") || container;
 
-            container.querySelectorAll("[data-variant]").forEach((link) => {
-                if (link.dataset.sku === selectedSku) {
-                    link.dataset.favourite = saved;
+            scope.querySelectorAll(
+                "[data-card-variant] option, [data-variant]"
+            ).forEach((choice) => {
+                const sku = choice.matches("option")
+                    ? choice.value
+                    : choice.dataset.sku;
+
+                if (result.product_level || sku === selectedSku) {
+                    choice.dataset.favourite = saved;
                 }
             });
         } else {
