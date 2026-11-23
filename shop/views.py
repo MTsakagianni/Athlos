@@ -136,59 +136,96 @@ def product_detail(request, slug):
     )
 
     all_variants = list(product.variants.all())
-
-    variants = [
-        variant
-        for variant in all_variants
-        if variant.is_active
-    ]
+    variants = [variant for variant in all_variants if variant.is_active]
+    images = list(product.images.all())
+    common_images = [image for image in images if image.variant_id is None]
 
     selected_variant = variants[0] if variants else None
     variant_sku = request.GET.get("variant", "").strip()
 
     if variant_sku:
-        selected_variant = get_object_or_404(
-            product.variants,
-            sku=variant_sku,
-            is_active=True,
+        selected_variant = next(
+            (variant for variant in variants if variant.sku == variant_sku),
+            None,
         )
 
-    main_image = next(iter(product.images.all()), None)
+        if selected_variant is None:
+            from django.http import Http404
+
+            raise Http404("Product colour not found.")
+
+    main_image = next(iter(common_images), None)
     fallback_url = main_image.image.url if main_image else ""
-    fallback_alt = main_image.alt_text if main_image else product.name
+    fallback_alt = (
+        main_image.alt_text or product.name
+        if main_image
+        else product.name
+    )
 
     favourite_keys = request.session.get("favourite_items", [])
+
+    # Group extra photos once instead of querying for every colour.
+    images_by_variant = {}
+
+    for image in images:
+        if image.variant_id is not None:
+            images_by_variant.setdefault(image.variant_id, []).append(image)
+
+    def build_gallery(primary_url, primary_alt, extra_images):
+        gallery = []
+        seen_urls = set()
+
+        # Show the main photo first and avoid displaying it twice.
+        candidates = [(primary_url, primary_alt)]
+        candidates.extend(
+            (image.image.url, image.alt_text)
+            for image in extra_images
+        )
+
+        for url, alt in candidates:
+            if url and url not in seen_urls:
+                gallery.append({"url": url, "alt": alt})
+                seen_urls.add(url)
+
+        return gallery
+
+    galleries = {}
 
     for variant in variants:
         variant.display_image_url = (
             variant.image.url if variant.image else fallback_url
         )
         variant.display_alt = (
-            variant.alt_text
-            or f"{product.name} — {variant.name}"
+            variant.alt_text or f"{product.name} — {variant.name}"
+            if variant.image
+            else fallback_alt
         )
         variant.is_selected = variant.pk == selected_variant.pk
-        variant.is_favourite = (
-            f"variant_{variant.pk}" in favourite_keys
+        variant.is_favourite = f"variant_{variant.pk}" in favourite_keys
+
+        galleries[variant.sku] = build_gallery(
+            variant.display_image_url,
+            variant.display_alt,
+            images_by_variant.get(variant.pk, []),
         )
 
-    image_url = fallback_url
-    image_alt = fallback_alt
-    stock = product.stock
-    favourite_key = f"product_{product.pk}"
-
     if selected_variant is not None:
+        image_url = selected_variant.display_image_url
+        image_alt = selected_variant.display_alt
         stock = selected_variant.stock
         favourite_key = f"variant_{selected_variant.pk}"
-
-        if selected_variant.image:
-            image_url = selected_variant.image.url
-            image_alt = (
-                selected_variant.alt_text
-                or f"{product.name} — {selected_variant.name}"
-            )
-    elif all_variants:
-        stock = 0
+        gallery_images = galleries[selected_variant.sku]
+    else:
+        image_url = fallback_url
+        image_alt = fallback_alt
+        stock = 0 if all_variants else product.stock
+        favourite_key = f"product_{product.pk}"
+        gallery_images = build_gallery(
+            fallback_url,
+            fallback_alt,
+            common_images,
+        )
+        galleries[""] = gallery_images
 
     context = {
         "product": product,
@@ -198,6 +235,8 @@ def product_detail(request, slug):
         "image_alt": image_alt,
         "stock": stock,
         "is_favourite": favourite_key in favourite_keys,
+        "gallery_images": gallery_images,
+        "variant_galleries": galleries,
     }
 
     return render(request, "shop/product_detail.html", context)

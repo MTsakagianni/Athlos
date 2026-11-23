@@ -23,33 +23,72 @@
     </nav>
 
     <div class="product-detail__layout">
-        <div class="product-detail__gallery">
-            {% if image_url %}
-            <img
-                id="product-image"
-                src="{{ image_url }}"
-                alt="{{ image_alt }}"
-                width="800"
-                height="800">
-            {% else %}
-            <img
-                id="product-image"
-                alt="{{ image_alt }}"
-                width="800"
-                height="800"
-                hidden>
-            {% endif %}
+                <div class="product-detail__gallery">
+            {{ variant_galleries|json_script:"variant-galleries" }}
 
-            {% if image_url %}
-            <div id="product-placeholder" class="product-detail__placeholder" hidden>
-                Image coming soon
+            <div
+                class="product-gallery"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Product photos"
+                tabindex="0">
+
+                {% if image_url %}
+                <img id="product-image" src="{{ image_url }}" alt="{{ image_alt }}" width="800" height="800">
+                {% else %}
+                <img id="product-image" alt="{{ image_alt }}" width="800" height="800" hidden>
+                {% endif %}
+
+                {% if image_url %}
+                <div id="product-placeholder" class="product-detail__placeholder" hidden>
+                    Image coming soon
+                </div>
+                {% else %}
+                <div id="product-placeholder" class="product-detail__placeholder">
+                    Image coming soon
+                </div>
+                {% endif %}
+
+                <div class="product-gallery__controls" hidden>
+                    <button type="button" data-gallery-step="-1" aria-label="Previous photo">
+                        <span aria-hidden="true">‹</span>
+                    </button>
+
+                    <span id="gallery-position" role="status" aria-live="polite" aria-atomic="true"></span>
+
+                    <button type="button" data-gallery-step="1" aria-label="Next photo">
+                        <span aria-hidden="true">›</span>
+                    </button>
+                </div>
             </div>
-            {% else %}
-            <div id="product-placeholder" class="product-detail__placeholder">
-                Image coming soon
-            </div>
+
+            {% if variants %}
+            <nav class="product-card__thumbnails" aria-label="Choose product colour">
+                {% for variant in variants %}
+                <a
+                    class="product-card__thumbnail"
+                    href="{% url 'shop:product_detail' product.slug %}?variant={{ variant.sku|urlencode }}"
+                    data-variant
+                    data-sku="{{ variant.sku }}"
+                    data-name="{{ variant.name }}"
+                    data-stock="{{ variant.stock }}"
+                    data-image="{{ variant.display_image_url }}"
+                    data-alt="{{ variant.display_alt }}"
+                    data-favourite="{{ variant.is_favourite|yesno:'true,false' }}"
+                    aria-label="{{ variant.name }}"
+                    aria-current="{{ variant.is_selected|yesno:'true,false' }}"
+                    title="{{ variant.name }}">
+                    {% if variant.display_image_url %}
+                    <img src="{{ variant.display_image_url }}" alt="" width="64" height="64">
+                    {% else %}
+                    <span>{{ variant.name }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </nav>
             {% endif %}
         </div>
+
 
         <div class="product-detail__content">
             <p class="product-card__brand">{{ product.brand.name }}</p>
@@ -64,31 +103,11 @@
                 {{ product.description|linebreaks }}
             </div>
 
-            {% if variants %}
-            <div class="product-options">
-                <p id="colour-label" class="product-options__label">
-                    Colour:
-                    <span id="selected-colour">{{ selected_variant.name }}</span>
-                </p>
-
-                <div class="product-options__list" aria-labelledby="colour-label">
-                    {% for variant in variants %}
-                    <a
-                        class="product-options__choice"
-                        href="{% url 'shop:product_detail' product.slug %}?variant={{ variant.sku|urlencode }}"
-                        data-variant
-                        data-sku="{{ variant.sku }}"
-                        data-name="{{ variant.name }}"
-                        data-stock="{{ variant.stock }}"
-                        data-image="{{ variant.display_image_url }}"
-                        data-alt="{{ variant.display_alt }}"
-                        data-favourite="{{ variant.is_favourite|yesno:'true,false' }}"
-                        aria-current="{{ variant.is_selected|yesno:'true,false' }}">
-                        {{ variant.name }}
-                    </a>
-                    {% endfor %}
-                </div>
-            </div>
+                        {% if variants %}
+            <p class="product-options__label">
+                Colour:
+                <span id="selected-colour" aria-live="polite">{{ selected_variant.name }}</span>
+            </p>
             {% endif %}
 
             <p id="product-stock" class="product-detail__stock" role="status">

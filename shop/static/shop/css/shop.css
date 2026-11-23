@@ -773,3 +773,194 @@
     align-items: center;
     justify-content: center;
 }
+
+/* Separate colour choices from the main photo and align them left. */
+.product-card__thumbnails {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.875rem;
+    padding: 1rem 1.25rem;
+    background-color: transparent;
+}
+
+.product-detail__gallery .product-card__thumbnails {
+    padding: 0;
+}
+
+.product-card__thumbnails[hidden],
+.product-card__purchase [hidden] {
+    display: none;
+}
+
+.product-card__thumbnail {
+    position: relative;
+    width: 4rem;
+    height: 4rem;
+    padding: 0.25rem;
+    border: 1px solid var(--athlos-border);
+    border-radius: 0.375rem;
+    background-color: #fff;
+    cursor: pointer;
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+.product-card__thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0.25rem;
+}
+
+.product-card__thumbnail[aria-pressed="true"],
+.product-card__thumbnail[aria-current="true"] {
+    border-color: var(--athlos-blue);
+    box-shadow: 0 0 0 1px var(--athlos-blue);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .product-card__thumbnail:hover {
+        z-index: 1;
+        transform: translateY(-5px) scale(1.12);
+        border-color: var(--athlos-blue);
+        box-shadow: 0 8px 18px rgb(17 19 24 / 16%);
+    }
+}
+
+.product-card__thumbnail:focus-visible {
+    z-index: 1;
+    outline: 2px solid var(--athlos-blue);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card__thumbnail {
+        transition: none;
+    }
+
+    .product-card__thumbnail:hover {
+        transform: none;
+    }
+}
+
+.product-card__thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0.25rem;
+}
+
+.product-card__thumbnail[aria-pressed="true"] {
+    border-color: var(--athlos-blue);
+    box-shadow: 0 0 0 1px var(--athlos-blue);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .product-card__thumbnail:hover {
+        z-index: 1;
+        transform: translateY(-5px) scale(1.12);
+        border-color: var(--athlos-blue);
+        box-shadow: 0 8px 18px rgb(17 19 24 / 16%);
+    }
+}
+
+.product-card__thumbnail:focus-visible {
+    outline: 2px solid var(--athlos-blue);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .product-card__thumbnail {
+        transition: none;
+    }
+
+    .product-card__thumbnail:hover {
+        transform: none;
+    }
+}
+
+/* Keep gallery thumbnail images compact instead of using the main image padding. */
+.product-detail__gallery .product-card__thumbnail img {
+    height: 100%;
+    max-height: none;
+    padding: 0;
+}
+
+.product-card__thumbnail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--athlos-text);
+    text-decoration: none;
+}
+
+/* One gallery supports colour changes, keyboard navigation and touch swipes. */
+.product-gallery {
+    position: relative;
+    min-width: 0;
+    touch-action: pan-y pinch-zoom;
+}
+
+.product-gallery:focus-visible {
+    outline: 2px solid var(--athlos-blue);
+    outline-offset: 4px;
+}
+
+/* Overlay navigation without blocking interaction with the photo. */
+.product-gallery__controls {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem;
+    pointer-events: none;
+}
+
+.product-gallery__controls[hidden] {
+    display: none;
+}
+
+.product-gallery__controls button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--athlos-border);
+    border-radius: 50%;
+    background-color: rgb(255 255 255 / 90%);
+    pointer-events: auto;
+    color: var(--athlos-text);
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.product-gallery__controls button:hover {
+    border-color: var(--athlos-blue);
+    color: var(--athlos-blue);
+}
+
+.product-gallery__controls button:focus-visible {
+    outline: 2px solid var(--athlos-blue);
+    outline-offset: 3px;
+}
+
+#gallery-position {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.625rem;
+    border-radius: 1rem;
+    background-color: rgb(255 255 255 / 90%);
+    color: #52545a;
+    font-size: 0.8125rem;
+}

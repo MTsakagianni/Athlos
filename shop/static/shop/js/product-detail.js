@@ -1,106 +1,193 @@
 "use strict";
 
-const variantLinks = document.querySelectorAll("[data-variant]");
-const productImage = document.querySelector("#product-image");
-const placeholder = document.querySelector("#product-placeholder");
-const colourName = document.querySelector("#selected-colour");
-const stockMessage = document.querySelector("#product-stock");
+(() => {
+    const product = document.querySelector(".product-detail");
 
-const variantInput = document.querySelector("#cart-variant");
-const quantityInput = document.querySelector("#cart-quantity");
-const addButton = document.querySelector("#add-to-cart");
+    if (!product) {
+        return;
+    }
 
-variantLinks.forEach((link) => {
-    link.addEventListener("click", (event) => {
-        // Preserve opening links in another tab or window.
+    const variantLinks = product.querySelectorAll("[data-variant]");
+    const productImage = product.querySelector("#product-image");
+    const placeholder = product.querySelector("#product-placeholder");
+    const colourName = product.querySelector("#selected-colour");
+    const stockMessage = product.querySelector("#product-stock");
+    const variantInput = product.querySelector("#cart-variant");
+    const quantityInput = product.querySelector("#cart-quantity");
+    const addButton = product.querySelector("#add-to-cart");
+    const favouriteForm = product.querySelector(".favourite-form");
+    const gallery = product.querySelector(".product-gallery");
+    const controls = gallery.querySelector(".product-gallery__controls");
+    const position = product.querySelector("#gallery-position");
+
+    // Django's json_script safely supplies all colour galleries in one payload.
+    const galleries = JSON.parse(
+        product.querySelector("#variant-galleries").textContent
+    );
+
+    let photos = [];
+    let photoIndex = 0;
+    let touchStart = null;
+
+    function showPhoto(index) {
+        const count = photos.length;
+
+        // Wrap at either end so both arrows work consistently.
+        photoIndex = count ? (index + count) % count : 0;
+
+        const photo = photos[photoIndex];
+
+        productImage.hidden = !photo;
+        placeholder.hidden = Boolean(photo);
+
+        if (photo) {
+            productImage.src = photo.url;
+            productImage.alt = photo.alt;
+        } else {
+            productImage.removeAttribute("src");
+            productImage.alt = "";
+        }
+
+        controls.hidden = count < 2;
+        position.textContent = count
+            ? `Photo ${photoIndex + 1} of ${count}`
+            : "";
+    }
+
+    function loadGallery(sku) {
+        photos = galleries[sku] || [];
+
+        // Each colour starts with its main product photo.
+        showPhoto(0);
+    }
+
+    function selectVariant(link) {
+        const { sku, name, favourite } = link.dataset;
+        const stock = Number(link.dataset.stock);
+        const isAvailable = stock > 0;
+        const url = new URL(link.href);
+
+        loadGallery(sku);
+
+        colourName.textContent = name;
+        stockMessage.textContent = isAvailable
+            ? "In stock"
+            : "Out of stock";
+
+        // Keep purchase and favourite submissions tied to the selected colour.
+        variantInput.value = sku;
+
+        if (favouriteForm) {
+            favouriteForm.querySelector('[name="variant_sku"]').value = sku;
+            favouriteForm.querySelector('[name="next"]').value =
+                url.pathname + url.search;
+
+            favouriteForm.querySelector("button").setAttribute(
+                "aria-pressed",
+                favourite || "false"
+            );
+        }
+
+        quantityInput.value = 1;
+        quantityInput.max = isAvailable ? Math.min(stock, 99) : 1;
+        quantityInput.disabled = !isAvailable;
+        addButton.disabled = !isAvailable;
+
+        variantLinks.forEach((variantLink) => {
+            variantLink.setAttribute(
+                "aria-current",
+                String(variantLink === link)
+            );
+        });
+
+        // Update the shareable URL without reloading or changing scroll position.
+        window.history.replaceState(null, "", url.pathname + url.search);
+    }
+
+    variantLinks.forEach((link) => {
+        link.addEventListener("click", (event) => {
+            // Preserve the browser's open-in-new-tab shortcuts.
+            if (
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (product.querySelector('[aria-busy="true"]')) {
+                return;
+            }
+
+            selectVariant(link);
+        });
+    });
+
+    controls.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-gallery-step]");
+
+        if (button) {
+            showPhoto(photoIndex + Number(button.dataset.galleryStep));
+        }
+    });
+
+    gallery.addEventListener("keydown", (event) => {
         if (
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            event.altKey ||
-            event.button !== 0
+            photos.length < 2 ||
+            !["ArrowLeft", "ArrowRight"].includes(event.key)
         ) {
             return;
         }
 
         event.preventDefault();
+        showPhoto(photoIndex + (event.key === "ArrowRight" ? 1 : -1));
+    });
 
-        // Clear the previous addition message when changing colour.
-        document.querySelector(".product-feedback")?.remove();
-
-        // Start each colour selection with one unit.
-        quantityInput.value = 1;
-
-        const imageUrl = link.dataset.image || link.dataset.fallbackImage;
-        const imageAlt = link.dataset.image
-            ? link.dataset.alt
-            : link.dataset.fallbackAlt;
-
-        if (imageUrl) {
-            productImage.src = imageUrl;
-            productImage.alt = imageAlt;
-            productImage.hidden = false;
-            placeholder.hidden = true;
-        } else {
-            productImage.hidden = true;
-            productImage.removeAttribute("src");
-            placeholder.hidden = false;
+    // Track horizontal swipes while allowing normal vertical page scrolling.
+    gallery.addEventListener("pointerdown", (event) => {
+        if (
+            event.pointerType !== "touch" ||
+            !event.isPrimary ||
+            event.target.closest("button")
+        ) {
+            return;
         }
 
-        colourName.textContent = link.dataset.name;
+        touchStart = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+        };
 
-        const stock = Number(link.dataset.stock);
-        const isAvailable = stock > 0;
+        gallery.setPointerCapture(event.pointerId);
+    });
 
-        stockMessage.textContent = isAvailable
-            ? "In stock"
-            : "Out of stock";
-
-        // Send the currently selected colour with the purchase form.
-        variantInput.value = link.dataset.sku;
-
-                const favouriteForm = document.querySelector(
-            ".product-purchase-row .favourite-form"
-        );
-
-        if (favouriteForm) {
-            favouriteForm.querySelector(
-                '[name="variant_sku"]'
-            ).value = link.dataset.sku;
-
-            favouriteForm.querySelector(
-                '[name="next"]'
-            ).value = new URL(link.href).pathname + new URL(link.href).search;
-
-            favouriteForm.querySelector("button").setAttribute(
-                "aria-pressed",
-                link.dataset.favourite
-            );
+    gallery.addEventListener("pointerup", (event) => {
+        if (!touchStart || event.pointerId !== touchStart.id) {
+            return;
         }
 
-        quantityInput.disabled = !isAvailable;
-        addButton.disabled = !isAvailable;
+        const deltaX = event.clientX - touchStart.x;
+        const deltaY = event.clientY - touchStart.y;
 
-        const maximumQuantity = isAvailable ? Math.min(stock, 99) : 1;
-        quantityInput.max = maximumQuantity;
-
-        const currentQuantity = Number(quantityInput.value);
+        touchStart = null;
 
         if (
-            !Number.isInteger(currentQuantity) ||
-            currentQuantity < 1 ||
-            currentQuantity > maximumQuantity
+            photos.length > 1 &&
+            Math.abs(deltaX) > 50 &&
+            Math.abs(deltaX) > Math.abs(deltaY)
         ) {
-            quantityInput.value = 1;
+            showPhoto(photoIndex + (deltaX < 0 ? 1 : -1));
         }
-
-        variantLinks.forEach((variantLink) => {
-            variantLink.removeAttribute("aria-current");
-        });
-
-        link.setAttribute("aria-current", "true");
-
-        // Keep the selected colour when refreshing or sharing the URL.
-        window.history.replaceState(null, "", link.href);
     });
-});
+
+    gallery.addEventListener("pointercancel", () => {
+        touchStart = null;
+    });
+
+    loadGallery(variantInput.value);
+})();

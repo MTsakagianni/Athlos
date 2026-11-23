@@ -19,7 +19,23 @@ class BrandAdmin(admin.ModelAdmin):
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
+    fields = ["image", "alt_text", "variant", "position"]
     extra = 1
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "variant":
+            product_id = request.resolver_match.kwargs.get("object_id")
+
+            # Only saved variants of the current product are valid choices.
+            kwargs["queryset"] = ProductVariant.objects.filter(
+                product_id=product_id,
+            )
+
+        return super().formfield_for_foreignkey(
+            db_field,
+            request,
+            **kwargs,
+        )
 
 
 class ProductVariantInline(admin.StackedInline):

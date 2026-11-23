@@ -78,12 +78,36 @@ class ProductImage(models.Model):
         related_name="images",
     )
 
+    # An empty variant makes the image available to the whole product.
+    variant = models.ForeignKey(
+        "ProductVariant",
+        on_delete=models.CASCADE,
+        related_name="gallery_images",
+        blank=True,
+        null=True,
+    )
+
     image = models.ImageField(upload_to="products/")
     alt_text = models.CharField(max_length=200)
     position = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["position", "id"]
+
+    def clean(self):
+        super().clean()
+
+        # Prevent attaching another product's variant to this image.
+        if (
+            self.variant_id
+            and self.product_id
+            and self.variant.product_id != self.product_id
+        ):
+            from django.core.exceptions import ValidationError
+
+            raise ValidationError({
+                "variant": "Choose a variant belonging to this product.",
+            })
 
     def __str__(self):
         return f"{self.product.name} — image {self.position}"

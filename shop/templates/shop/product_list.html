@@ -205,6 +205,30 @@
                 {% endwith %}
             </div>
 
+                        {% if product.available_variants %}
+            <div class="product-card__thumbnails" aria-label="Choose shaker colour" hidden>
+                {% for variant in product.available_variants %}
+                {% if variant.image %}
+                <button
+                    class="product-card__thumbnail"
+                    type="button"
+                    data-card-thumbnail
+                    data-sku="{{ variant.sku }}"
+                    aria-label="{{ variant.name }}"
+                    aria-pressed="false"
+                    title="{{ variant.name }}">
+                    <img
+                        src="{{ variant.image.url }}"
+                        alt="{{ variant.name }}"
+                        width="64"
+                        height="64"
+                        loading="lazy">
+                </button>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
             <div class="product-card__content">
                 <p class="product-card__brand">{{ product.brand.name }}</p>
 
