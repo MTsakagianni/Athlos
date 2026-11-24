@@ -1,5 +1,6 @@
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import DecimalField, Exists, F, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -13,7 +14,12 @@ from django.db.models import Max
 
 
 def product_list(request):
-    categories = Category.objects.filter(parent__isnull=True)
+    # Load subcategories together to avoid a query for each dropdown.
+    categories = (
+        Category.objects
+        .filter(parent__isnull=True)
+        .prefetch_related("subcategories")
+    )
     selected_category = None
 
     products = (
@@ -57,36 +63,52 @@ def product_list(request):
         if brand:
             products = products.filter(brand=brand)
 
-    # Calculate the slider ceiling before applying price limits.
-    highest_price = products.aggregate(
-        highest=Max("price")
-    )["highest"]
-
-    price_ceiling = (
-        max(1, ceil(highest_price))
-        if highest_price is not None
-        else 100
+    # Resolve each active SKU price before calculating limits or filtering.
+    priced_variants = (
+        ProductVariant.objects
+        .filter(product_id=OuterRef("pk"), is_active=True)
+        .annotate(selling_price=Coalesce(
+            "price", "product__price",
+            output_field=DecimalField(max_digits=10, decimal_places=2),
+        ))
     )
-
-    # Keep manually entered limits visible on the slider.
+    products = products.annotate(
+        catalogue_min_price=Coalesce(
+            Subquery(priced_variants.order_by("selling_price").values("selling_price")[:1]),
+            F("price"),
+        ),
+        catalogue_max_price=Coalesce(
+            Subquery(priced_variants.order_by("-selling_price").values("selling_price")[:1]),
+            F("price"),
+        ),
+    )
+    highest_price = products.aggregate(highest=Max("catalogue_max_price"))["highest"]
+    price_ceiling = max(1, ceil(highest_price)) if highest_price is not None else 100
     price_ceiling = max(
         price_ceiling,
         min_price if min_price is not None else 0,
         max_price if max_price is not None else 0,
     )
+    form.fields["max_price"].widget.attrs["placeholder"] = str(price_ceiling)
 
-    form.fields["max_price"].widget.attrs["placeholder"] = str(
-        price_ceiling
-    )
-
-    if valid_filters:
-        if min_price is not None:
-            products = products.filter(price__gte=min_price)
-
-        if max_price is not None:
-            products = products.filter(price__lte=max_price)
-    else:
+    if not valid_filters:
         products = products.none()
+    elif min_price is not None or max_price is not None:
+        matching_variants = priced_variants
+        base_price_match = Q(_has_variants=False)
+
+        if min_price is not None:
+            matching_variants = matching_variants.filter(selling_price__gte=min_price)
+            base_price_match &= Q(price__gte=min_price)
+        if max_price is not None:
+            matching_variants = matching_variants.filter(selling_price__lte=max_price)
+            base_price_match &= Q(price__lte=max_price)
+
+        # Both bounds must match the same SKU, not two different package sizes.
+        products = products.annotate(
+            _has_variants=Exists(ProductVariant.objects.filter(product_id=OuterRef("pk"))),
+            _matches_price=Exists(matching_variants),
+        ).filter(base_price_match | Q(_matches_price=True))
 
     filter_params = request.GET.copy()
     filter_params.pop("category", None)
@@ -95,22 +117,56 @@ def product_list(request):
 
     for product in products:
         all_variants = list(product.variants.all())
+        active_variants = [variant for variant in all_variants if variant.is_active]
         product.has_variants = bool(all_variants)
-
-        product.available_variants = [
-            variant
-            for variant in all_variants
-            if variant.is_active and variant.stock > 0
+        matching_variants = [
+            variant for variant in active_variants
+            if (min_price is None or variant.effective_price >= min_price)
+            and (max_price is None or variant.effective_price <= max_price)
         ]
+        product.available_variants = [
+            variant for variant in matching_variants if variant.stock > 0
+        ]
+        product.is_favourite = f"product_{product.pk}" in favourite_keys
 
         for variant in product.available_variants:
-            variant.is_favourite = (
-                f"variant_{variant.pk}" in favourite_keys
-            )
+            variant.is_favourite = f"variant_{variant.pk}" in favourite_keys
 
-        product.is_favourite = (
-            f"product_{product.pk}" in favourite_keys
+        # Colours and combinations can start with a SKU; sizes stay unselected.
+        product.selected_variant = (
+            product.available_variants[0]
+            if product.available_variants and product.variant_type != Product.VariantType.SIZE
+            else None
         )
+        product.favourite_variant = product.selected_variant
+        product.card_is_favourite = (
+            product.selected_variant.is_favourite
+            if product.selected_variant else product.is_favourite
+        )
+        product.can_purchase = (
+            bool(product.available_variants)
+            if product.has_variants else product.stock > 0
+        )
+        product.display_price = (
+            product.selected_variant.effective_price
+            if product.selected_variant else min(
+                (variant.effective_price for variant in matching_variants),
+                default=product.catalogue_min_price,
+            )
+        )
+
+        common_image = next(
+            (image for image in product.images.all() if image.variant_id is None),
+            None,
+        )
+        product.card_image_url = common_image.image.url if common_image else ""
+        product.card_image_alt = common_image.alt_text if common_image else product.name
+        if product.selected_variant and product.selected_variant.image:
+            product.card_image_url = product.selected_variant.image.url
+            product.card_image_alt = (
+                product.selected_variant.alt_text
+                or f"{product.name} — {product.selected_variant.name}"
+            )
 
     context = {
         "products": products,
@@ -140,6 +196,9 @@ def product_detail(request, slug):
     images = list(product.images.all())
     common_images = [image for image in images if image.variant_id is None]
     uses_sizes = product.variant_type == Product.VariantType.SIZE
+    uses_combinations = (
+        product.variant_type == Product.VariantType.FLAVOUR_WEIGHT
+    )
 
     selected_variant = variants[0] if variants else None
     variant_sku = request.GET.get("variant", "").strip()
@@ -149,21 +208,15 @@ def product_detail(request, slug):
             (variant for variant in variants if variant.sku == variant_sku),
             None,
         )
-
         if selected_variant is None:
             raise Http404("Product option not found.")
 
     main_image = next(iter(common_images), None)
     fallback_url = main_image.image.url if main_image else ""
     fallback_alt = (
-        main_image.alt_text or product.name
-        if main_image
-        else product.name
+        (main_image.alt_text or product.name) if main_image else product.name
     )
-
     favourite_keys = request.session.get("favourite_items", [])
-
-    # Group variant photos in memory using the prefetched image collection.
     images_by_variant = {}
 
     for image in images:
@@ -175,27 +228,20 @@ def product_detail(request, slug):
         seen_urls = set()
         candidates = [(primary_url, primary_alt)]
         candidates.extend(
-            (image.image.url, image.alt_text)
-            for image in extra_images
+            (image.image.url, image.alt_text) for image in extra_images
         )
 
-        # Keep the main photo first and omit repeated image URLs.
+        # A main photo may also occur in the gallery's extra images.
         for url, alt in candidates:
             if url and url not in seen_urls:
                 gallery.append({"url": url, "alt": alt})
                 seen_urls.add(url)
-
         return gallery
 
-    common_gallery = build_gallery(
-        fallback_url,
-        fallback_alt,
-        common_images,
-    )
-    galleries = {}
+    common_gallery = build_gallery(fallback_url, fallback_alt, common_images)
+    galleries = {"": common_gallery}
 
     for variant in variants:
-        # Sizes share product photos; colours can have their own main image.
         if not uses_sizes and variant.image:
             variant.display_image_url = variant.image.url
             variant.display_alt = (
@@ -207,15 +253,22 @@ def product_detail(request, slug):
 
         variant.is_selected = variant == selected_variant
         variant.is_favourite = f"variant_{variant.pk}" in favourite_keys
+        variant.weight_label = (
+            f"{variant.weight_grams // 1000} kg"
+            if variant.weight_grams and variant.weight_grams % 1000 == 0
+            else f"{variant.weight_grams} g"
+        )
 
-        if uses_sizes:
-            galleries[variant.sku] = common_gallery
-        else:
-            galleries[variant.sku] = build_gallery(
+        # Sizes share photos; other options can supply their own gallery.
+        galleries[variant.sku] = (
+            common_gallery if uses_sizes else build_gallery(
                 variant.display_image_url,
                 variant.display_alt,
-                images_by_variant.get(variant.pk, []),
+                [*common_images, *images_by_variant.get(variant.pk, [])]
+                if uses_combinations
+                else images_by_variant.get(variant.pk, []),
             )
+        )
 
     if selected_variant is not None:
         image_url = selected_variant.display_image_url
@@ -223,17 +276,44 @@ def product_detail(request, slug):
         stock = selected_variant.stock
         favourite_key = f"variant_{selected_variant.pk}"
         gallery_images = galleries[selected_variant.sku]
+        display_price = selected_variant.effective_price
     else:
         image_url = fallback_url
         image_alt = fallback_alt
         stock = 0 if all_variants else product.stock
         favourite_key = f"product_{product.pk}"
         gallery_images = common_gallery
-        galleries[""] = common_gallery
+        display_price = product.price
 
-        # A size selection must not change the product's saved state.
     if uses_sizes:
         favourite_key = f"product_{product.pk}"
+
+    # Build both selectors from the same active SKU collection.
+    option_groups = []
+    if uses_combinations:
+        flavours = list(dict.fromkeys(variant.flavour for variant in variants))
+        weights = sorted({variant.weight_grams for variant in variants})
+        weight_labels = {
+            variant.weight_grams: variant.weight_label for variant in variants
+        }
+        option_groups = [
+            {
+                "name": "flavour",
+                "label": "Flavour",
+                "selected": selected_variant.flavour if selected_variant else "",
+                "choices": [{"value": value, "label": value} for value in flavours],
+            },
+            {
+                "name": "weight",
+                "label": "Weight",
+                "selected": selected_variant.weight_grams if selected_variant else None,
+                "choices": [
+                    {"value": value, "label": weight_labels[value]}
+                    for value in weights
+                ],
+            },
+        ]
+
     context = {
         "product": product,
         "variants": variants,
@@ -241,13 +321,16 @@ def product_detail(request, slug):
         "image_url": image_url,
         "image_alt": image_alt,
         "stock": stock,
+        "max_quantity": max(1, min(stock, 99)),
+        "display_price": display_price,
         "is_favourite": favourite_key in favourite_keys,
         "gallery_images": gallery_images,
         "variant_galleries": galleries,
         "uses_sizes": uses_sizes,
+        "uses_combinations": uses_combinations,
+        "option_groups": option_groups,
         "variant_label": product.get_variant_type_display(),
     }
-
     return render(request, "shop/product_detail.html", context)
 
 
@@ -265,7 +348,7 @@ def toggle_favourite(request, product_id):
     error_message = None
     favourite_key = None
 
-       # Sizes describe a purchase choice; colours identify a saved appearance.
+    # Sizes describe a purchase choice; colours identify a saved appearance.
     if product.variant_type == Product.VariantType.SIZE:
         favourite_key = f"product_{product.pk}"
         variant_sku = ""
@@ -435,6 +518,9 @@ def favourite_list(request):
             "image_url": image_url,
             "image_alt": image_alt,
             "needs_size": needs_size,
+            "display_price": (
+                variant.effective_price if variant is not None else product.price
+            ),
         })
 
     return render(

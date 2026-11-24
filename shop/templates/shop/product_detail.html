@@ -15,9 +15,7 @@
     <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
         <a href="{% url 'shop:product_list' %}">Shop</a>
         <span aria-hidden="true">/</span>
-        <a href="{% url 'shop:product_list' %}?category={{ product.category.slug }}">
-            {{ product.category.name }}
-        </a>
+        <a href="{% url 'shop:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ product.name }}</span>
     </nav>
@@ -25,59 +23,30 @@
     <div class="product-detail__layout">
         <div class="product-detail__gallery">
             {{ variant_galleries|json_script:"variant-galleries" }}
-
-            <div class="product-gallery" role="region" aria-roledescription="carousel" aria-label="Product photos"
-                tabindex="0">
-
-                {% if image_url %}
-                <img id="product-image" src="{{ image_url }}" alt="{{ image_alt }}" width="800" height="800">
-                {% else %}
-                <img id="product-image" alt="{{ image_alt }}" width="800" height="800" hidden>
-                {% endif %}
-
-                {% if image_url %}
-                <div id="product-placeholder" class="product-detail__placeholder" hidden>
+            <div class="product-gallery" role="region" aria-roledescription="carousel" aria-label="Product photos" tabindex="0">
+                <img id="product-image" {% if image_url %}src="{{ image_url }}"{% else %}hidden{% endif %} alt="{{ image_alt }}" width="800" height="800">
+                <div id="product-placeholder" class="product-detail__placeholder" {% if image_url %}hidden{% endif %}>
                     Image coming soon
                 </div>
-                {% else %}
-                <div id="product-placeholder" class="product-detail__placeholder">
-                    Image coming soon
-                </div>
-                {% endif %}
-
                 <div class="product-gallery__controls" hidden>
-                    <button type="button" data-gallery-step="-1" aria-label="Previous photo">
-                        <span aria-hidden="true">‹</span>
-                    </button>
-
+                    <button type="button" data-gallery-step="-1" aria-label="Previous photo"><span aria-hidden="true">‹</span></button>
                     <span id="gallery-position" role="status" aria-live="polite" aria-atomic="true"></span>
-
-                    <button type="button" data-gallery-step="1" aria-label="Next photo">
-                        <span aria-hidden="true">›</span>
-                    </button>
+                    <button type="button" data-gallery-step="1" aria-label="Next photo"><span aria-hidden="true">›</span></button>
                 </div>
             </div>
 
-            {% if variants and not uses_sizes %}
+            {% if variants and not uses_sizes and not uses_combinations %}
             <div class="variant-options variant-options--colour">
                 {% include "includes/variant_choices.html" %}
             </div>
             {% endif %}
         </div>
 
-
         <div class="product-detail__content">
             <p class="product-card__brand">{{ product.brand.name }}</p>
-
             <h1 id="product-title">{{ product.name }}</h1>
-
-            <p class="product-detail__price">
-                €{{ product.price|floatformat:2 }}
-            </p>
-
-            <div class="product-detail__description">
-                {{ product.description|linebreaks }}
-            </div>
+            <p id="product-price" class="product-detail__price" aria-live="polite">€{{ display_price|floatformat:2 }}</p>
+            <div class="product-detail__description">{{ product.description|linebreaks }}</div>
 
             {% if variants %}
             <div class="variant-options">
@@ -86,7 +55,23 @@
                     <span id="selected-option" aria-live="polite">{{ selected_variant.name }}</span>
                 </p>
 
-                {% if uses_sizes %}
+                {% if uses_combinations %}
+                <div class="row g-3 d-none" data-combination-controls>
+                    {% for group in option_groups %}
+                    <div class="col-12 col-sm-6">
+                        <label class="product-options__label" for="option-{{ group.name }}">{{ group.label }}</label>
+                        <select class="form-select" id="option-{{ group.name }}" data-combination-field="{{ group.name }}">
+                            {% for choice in group.choices %}
+                            <option value="{{ choice.value }}" {% if choice.value == group.selected %}selected{% endif %}>{{ choice.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div data-combination-fallback>
+                    {% include "includes/variant_choices.html" %}
+                </div>
+                {% elif uses_sizes %}
                 <div class="variant-options--size">
                     {% include "includes/variant_choices.html" %}
                 </div>
@@ -94,13 +79,7 @@
             </div>
             {% endif %}
 
-            <p id="product-stock" class="product-detail__stock" role="status">
-                {% if stock > 0 %}
-                In stock
-                {% else %}
-                Out of stock
-                {% endif %}
-            </p>
+            <p id="product-stock" class="product-detail__stock" role="status">{% if stock > 0 %}In stock{% else %}Out of stock{% endif %}</p>
 
             {% if messages %}
             <div class="product-feedback">
@@ -111,52 +90,27 @@
             {% endif %}
 
             <div class="product-purchase-row">
-                <form class="product-purchase" id="product-purchase-form" method="post"
-                    action="{% url 'cart:add' product.pk %}">
+                <form class="product-purchase" id="product-purchase-form" method="post" action="{% url 'cart:add' product.pk %}">
                     {% csrf_token %}
-
-                    <input type="hidden" id="cart-variant" name="variant_sku"
-                        value="{{ selected_variant.sku|default:'' }}">
-
+                    <input type="hidden" id="cart-variant" name="variant_sku" value="{{ selected_variant.sku|default:'' }}">
                     <div class="product-purchase__quantity">
                         <label for="cart-quantity">Quantity</label>
-
-                        {% if stock > 99 %}
-                        <input class="form-control" type="number" id="cart-quantity" name="quantity" value="1" min="1"
-                            max="99" step="1" required>
-                        {% elif stock > 0 %}
-                        <input class="form-control" type="number" id="cart-quantity" name="quantity" value="1" min="1"
-                            max="{{ stock }}" step="1" required>
-                        {% else %}
-                        <input class="form-control" type="number" id="cart-quantity" name="quantity" value="1" min="1"
-                            max="1" step="1" disabled>
-                        {% endif %}
+                        <input class="form-control" type="number" id="cart-quantity" name="quantity" value="1" min="1" max="{{ max_quantity }}" step="1" required {% if stock <= 0 %}disabled{% endif %}>
                     </div>
                 </form>
 
                 {% include "includes/favourite_form.html" with product=product favourite_variant=selected_variant is_favourite=is_favourite %}
 
-                {% if stock > 0 %}
-                <button class="action-icon-button action-icon-button--cart" id="add-to-cart" type="submit"
-                    form="product-purchase-form">
+                <button class="action-icon-button action-icon-button--cart" id="add-to-cart" type="submit" form="product-purchase-form" {% if stock <= 0 %}disabled{% endif %}>
                     {% include "includes/action_icon.html" with icon="cart" %}
                     <span class="visually-hidden">Add to cart</span>
                 </button>
-                {% else %}
-                <button class="action-icon-button action-icon-button--cart" id="add-to-cart" type="submit"
-                    form="product-purchase-form" disabled>
-                    {% include "includes/action_icon.html" with icon="cart" %}
-                    <span class="visually-hidden">Add to cart</span>
-                </button>
-                {% endif %}
-            </div>
-
-            <div class="shopping-link-row">
-                <a class="athlos-text-link" href="{% url 'shop:product_list' %}">
-                    Continue shopping
-                </a>
             </div>
         </div>
+    </div>
+
+    <div class="shopping-link-row">
+        <a class="athlos-button athlos-button--shopping" href="{% url 'shop:product_list' %}">Continue shopping</a>
     </div>
 </section>
 {% endblock %}

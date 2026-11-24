@@ -2,6 +2,49 @@
 
 let shopActionBusy = false;
 
+const addedFeedbackTimers = new WeakMap();
+
+// Show temporary confirmation without replacing the icon or moving the button.
+function showAddedFeedback(button) {
+    if (!button) {
+        return;
+    }
+
+    clearTimeout(addedFeedbackTimers.get(button));
+    button.setAttribute("data-cart-feedback", "✓ Added");
+
+    addedFeedbackTimers.set(
+        button,
+        setTimeout(() => {
+            button.removeAttribute("data-cart-feedback");
+            addedFeedbackTimers.delete(button);
+        }, 1800)
+    );
+}
+
+// Block conflicting interactions during a save without changing control styles.
+function guardShopInteraction(event) {
+    if (!shopActionBusy) {
+        return;
+    }
+
+    const control = event.target.closest(
+        ".product-card button, .product-card select, " +
+        ".product-card input, .product-card a, " +
+        ".product-detail button, .product-detail input, " +
+        ".product-detail [data-variant]"
+    );
+
+    if (control) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}
+
+["click", "keydown", "beforeinput"].forEach((type) => {
+    document.addEventListener(type, guardShopInteraction, true);
+});
+
 document.addEventListener("submit", async (event) => {
     const form = event.target;
 
@@ -25,6 +68,9 @@ document.addEventListener("submit", async (event) => {
     const formData = new FormData(form);
     const selectedSku = formData.get("variant_sku") || "";
     const favouriteAction = form.matches(".favourite-form");
+    const submitButton = event.submitter || Array.from(form.elements).find(
+        (control) => control.matches('button[type="submit"]')
+    );
 
     const container = form.closest(
         ".product-card, .product-detail__content"
@@ -41,23 +87,8 @@ document.addEventListener("submit", async (event) => {
 
     errorElement.hidden = true;
 
-    // Prevent overlapping session updates and colour changes.
-    const controls = document.querySelectorAll(
-        ".product-card button, .product-card select, " +
-        ".product-purchase-row button, .product-purchase-row input"
-    );
-
-    const previousStates = Array.from(controls, (control) => ({
-        control,
-        disabled: control.disabled,
-    }));
-
     shopActionBusy = true;
     container.setAttribute("aria-busy", "true");
-
-    controls.forEach((control) => {
-        control.disabled = true;
-    });
 
     try {
         const response = await fetch(form.action, {
@@ -114,8 +145,9 @@ document.addEventListener("submit", async (event) => {
                 }
             });
         } else {
-            const badge = document.querySelector("[data-cart-badge]");
+            showAddedFeedback(submitButton);
 
+            const badge = document.querySelector("[data-cart-badge]");
             if (badge) {
                 badge.replaceChildren();
 
@@ -146,10 +178,6 @@ document.addEventListener("submit", async (event) => {
             `${error.message} Refresh the page before trying again.`;
         errorElement.hidden = false;
     } finally {
-        previousStates.forEach(({ control, disabled }) => {
-            control.disabled = disabled;
-        });
-
         container.removeAttribute("aria-busy");
         shopActionBusy = false;
     }

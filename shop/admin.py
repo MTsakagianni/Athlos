@@ -42,6 +42,35 @@ class ProductVariantInline(admin.StackedInline):
     model = ProductVariant
     extra = 0
 
+    fieldsets = [
+        (None, {
+            "fields": [
+                "name",
+                "sku",
+                ("stock", "price"),
+                "is_active",
+            ],
+            "description": (
+                "Leave price empty to use the product price."
+            ),
+        }),
+        ("Flavour and weight", {
+            "fields": [
+                ("flavour", "weight_grams"),
+            ],
+            "description": (
+                "For flavour-and-weight products, enter both values. "
+                "Use whole grams, for example 900 for 900 g."
+            ),
+        }),
+        ("Photo", {
+            "fields": [
+                "image",
+                "alt_text",
+            ],
+        }),
+    ]
+
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):

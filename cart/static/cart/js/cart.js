@@ -2,25 +2,117 @@
 
 let cartBusy = false;
 
+// Keep existing rows and controls so updates preserve images and focus.
+function nodeKey(node) {
+    return node.nodeType === Node.ELEMENT_NODE
+        ? node.getAttribute("data-cart-key") || node.id
+        : "";
+}
+
+function syncNode(current, incoming) {
+    if (
+        current.nodeType !== incoming.nodeType ||
+        current.nodeName !== incoming.nodeName
+    ) {
+        const replacement = incoming.cloneNode(true);
+        current.replaceWith(replacement);
+        return replacement;
+    }
+
+    if (current.nodeType !== Node.ELEMENT_NODE) {
+        if (current.nodeValue !== incoming.nodeValue) {
+            current.nodeValue = incoming.nodeValue;
+        }
+        return current;
+    }
+
+    for (const attribute of Array.from(current.attributes)) {
+        if (!incoming.hasAttribute(attribute.name)) {
+            current.removeAttribute(attribute.name);
+        }
+    }
+
+    for (const attribute of incoming.attributes) {
+        if (current.getAttribute(attribute.name) !== attribute.value) {
+            current.setAttribute(attribute.name, attribute.value);
+        }
+    }
+
+    if (
+        current instanceof HTMLInputElement &&
+        current.value !== incoming.value
+    ) {
+        current.value = incoming.value;
+    }
+
+    const keyedChildren = new Map(
+        Array.from(current.childNodes)
+            .filter((child) => nodeKey(child))
+            .map((child) => [nodeKey(child), child])
+    );
+
+    let cursor = current.firstChild;
+
+    for (const incomingChild of incoming.childNodes) {
+        const key = nodeKey(incomingChild);
+        let match = key ? keyedChildren.get(key) : cursor;
+
+        // Never reuse an identified section for unrelated incoming content.
+        if (!key && match && nodeKey(match)) {
+            match = null;
+        }
+
+        if (!match) {
+            current.insertBefore(incomingChild.cloneNode(true), cursor);
+            continue;
+        }
+
+        if (match !== cursor) {
+            current.insertBefore(match, cursor);
+        }
+
+        // Continue from the actual node, including after a replacement.
+        const updated = syncNode(match, incomingChild);
+        cursor = updated.nextSibling;
+    }
+
+    while (cursor) {
+        const next = cursor.nextSibling;
+        cursor.remove();
+        cursor = next;
+    }
+
+    return current;
+}
+
+// Prevent overlapping changes without toggling disabled styles.
+function guardCartInteraction(event) {
+    if (!cartBusy || event.key === "Tab") {
+        return;
+    }
+
+    if (event.target.closest(".cart-page input, .cart-page button, .cart-page select")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}
+
+["click", "keydown", "beforeinput"].forEach((type) => {
+    document.addEventListener(type, guardCartInteraction, true);
+});
+
 async function submitCartForm(form) {
-    if (cartBusy) {
+    if (cartBusy || !form.reportValidity()) {
         return;
     }
 
     const page = document.querySelector(".cart-page");
     const errorMessage = page.querySelector(".cart-inline-error");
-
-    // Collect values before disabling the controls.
     const formData = new FormData(form);
-    const controls = page.querySelectorAll("input, button, select");
 
     cartBusy = true;
     page.setAttribute("aria-busy", "true");
     errorMessage.hidden = true;
-
-    controls.forEach((control) => {
-        control.disabled = true;
-    });
 
     try {
         const response = await fetch(form.action, {
@@ -33,55 +125,44 @@ async function submitCartForm(form) {
             throw new Error("Cart update failed.");
         }
 
-        const html = await response.text();
         const updatedDocument = new DOMParser().parseFromString(
-            html,
+            await response.text(),
             "text/html"
         );
-
         const updatedCart = updatedDocument.querySelector(".cart-page");
 
         if (!updatedCart) {
             throw new Error("Cart response is missing.");
         }
 
-        page.replaceWith(updatedCart);
+        // The response supplies authoritative prices, stock and saved states.
+        updatedCart.setAttribute("aria-busy", "true");
+        syncNode(page, updatedCart);
 
-        // Refresh the header counter with the server's latest value.
         const currentBadge = document.querySelector("[data-cart-badge]");
         const updatedBadge = updatedDocument.querySelector("[data-cart-badge]");
 
         if (currentBadge && updatedBadge) {
-            currentBadge.replaceWith(updatedBadge);
+            syncNode(currentBadge, updatedBadge);
         }
     } catch (error) {
         errorMessage.textContent =
             "We could not confirm the change. Refresh the cart before trying again.";
         errorMessage.hidden = false;
     } finally {
-        controls.forEach((control) => {
-            control.disabled = false;
-        });
-
         page.removeAttribute("aria-busy");
         cartBusy = false;
     }
 }
 
-// Submit automatically when a valid quantity changes.
 document.addEventListener("change", (event) => {
-    const input = event.target.closest(".cart-quantity input");
+    const input = event.target.closest(".cart-page .cart-quantity input");
 
-    if (!input) {
-        return;
-    }
-
-    if (input.reportValidity()) {
+    if (input && !cartBusy) {
         submitCartForm(input.form);
     }
 });
 
-// Handle quantity forms, removal, Undo and favourites inside the cart.
 document.addEventListener("submit", (event) => {
     const form = event.target;
 
@@ -90,8 +171,5 @@ document.addEventListener("submit", (event) => {
     }
 
     event.preventDefault();
-
-    if (!cartBusy && form.reportValidity()) {
-        submitCartForm(form);
-    }
+    submitCartForm(form);
 });

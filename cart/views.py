@@ -95,10 +95,13 @@ def cart_detail(request):
         row["is_favourite"] = row["key"] in favourite_keys
         row["max_quantity"] = max(1, min(row["stock"], 99))
 
+        removed_item = request.session.get("cart_last_removed") or {}
+
     context = {
         "rows": rows,
         "cart_total": cart.get_total(rows),
-        "can_undo": bool(request.session.get("cart_last_removed")),
+        "can_undo": bool(removed_item),
+        "removed_item_label": removed_item.get("label", "Item"),
     }
 
     return render(request, "cart/detail.html", context)
@@ -142,11 +145,26 @@ def cart_remove(request, key):
     item = cart.items.get(key)
 
     if item is not None:
-        request.session["cart_last_removed"] = item.copy()
+        row = next(
+            (row for row in cart.get_rows() if row["key"] == key),
+            None,
+        )
+
+        removed_item = item.copy()
+
+        # Keep the removed item's label available after redirects and refreshes.
+        if row is not None:
+            label = row["product"].name
+
+            if row["variant"] is not None:
+                label += f" — {row['variant'].name}"
+
+            removed_item["label"] = label
+
+        request.session["cart_last_removed"] = removed_item
         cart.remove(key)
 
     return redirect("cart:detail")
-
 
 @require_POST
 def cart_undo(request):

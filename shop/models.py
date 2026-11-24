@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 
 
 class Category(models.Model):
@@ -38,14 +39,15 @@ class Product(models.Model):
     class VariantType(models.TextChoices):
         COLOUR = "colour", "Colour"
         SIZE = "size", "Size"
+        FLAVOUR_WEIGHT = "flavour_weight", "Flavour and weight"
 
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True)
     description = models.TextField()
 
-    # Reuse variant stock and SKU handling for either colours or sizes.
+       # The option type determines which selection controls the shop displays.
     variant_type = models.CharField(
-        max_length=10,
+        max_length=20,
         choices=VariantType.choices,
         default=VariantType.COLOUR,
     )
@@ -113,7 +115,7 @@ class ProductImage(models.Model):
             and self.product_id
             and self.variant.product_id != self.product_id
         ):
-            from django.core.exceptions import ValidationError
+            
 
             raise ValidationError({
                 "variant": "Choose a variant belonging to this product.",
@@ -133,6 +135,21 @@ class ProductVariant(models.Model):
     sku = models.CharField(max_length=50, unique=True)
     stock = models.PositiveIntegerField(default=0)
 
+    flavour = models.CharField(max_length=100, blank=True)
+
+    weight_grams = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+    )
+
+    # An empty price inherits the product price for existing colour and size options.
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        blank=True,
+        null=True,
+    )
+
     image = models.ImageField(
         upload_to="products/variants/",
         blank=True,
@@ -148,7 +165,55 @@ class ProductVariant(models.Model):
                 fields=["product", "name"],
                 name="shop_unique_product_variant_name",
             ),
+            models.UniqueConstraint(
+                fields=["product", "flavour", "weight_grams"],
+                condition=(
+                    ~models.Q(flavour="")
+                    & models.Q(weight_grams__isnull=False)
+                ),
+                name="shop_unique_flavour_weight",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(price__isnull=True)
+                    | models.Q(price__gt=0)
+                ),
+                name="shop_variant_price_positive",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(weight_grams__isnull=True)
+                    | models.Q(weight_grams__gt=0)
+                ),
+                name="shop_variant_weight_positive",
+            ),
         ]
 
+    @property
+    def effective_price(self):
+        """Resolve the selling price in one place for all variant types."""
+        return self.price if self.price is not None else self.product.price
+
+    def clean(self):
+        super().clean()
+
+        if not self.product_id:
+            return
+
+        if self.product.variant_type != Product.VariantType.FLAVOUR_WEIGHT:
+            return
+
+        errors = {}
+
+        # Both values identify the exact combination purchased by the customer.
+        if not self.flavour.strip():
+            errors["flavour"] = "Enter a flavour for this combination."
+
+        if not self.weight_grams:
+            errors["weight_grams"] = "Enter the package weight in grams."
+
+        if errors:
+            raise ValidationError(errors)
+
     def __str__(self):
-        return f"{self.product.name} — {self.name}"        
+        return f"{self.product.name} — {self.name}"

@@ -15,8 +15,8 @@
     <p class="cart-inline-error" role="alert" hidden></p>
 
 {% if can_undo %}
-<div class="cart-undo" role="status">
-    <span>Item removed.</span>
+<div class="cart-undo" id="cart-undo" role="status">
+        <span><strong>{{ removed_item_label }}</strong> removed.</span>
 
     <form method="post" action="{% url 'cart:undo' %}">
         {% csrf_token %}
@@ -34,10 +34,10 @@
     {% endif %}
 
     {% if rows %}
-    <div class="cart-layout">
+    <div class="cart-layout" id="cart-layout">
         <div class="cart-items">
             {% for row in rows %}
-            <article class="cart-item">
+            <article class="cart-item" data-cart-key="{{ row.key }}">
                 <div class="cart-item__image">
                     {% if row.image_url %}
                     <img
@@ -59,9 +59,8 @@
                     </h2>
 
                     {% if row.variant %}
-                    <p>Colour: {{ row.variant.name }}</p>
+                    <p>{{ row.product.get_variant_type_display }}: {{ row.variant.name }}</p>
                     {% endif %}
-
                     <p>Unit price: €{{ row.unit_price|floatformat:2 }}</p>
 
                     <form
@@ -131,11 +130,9 @@
                 <strong>€{{ cart_total|floatformat:2 }}</strong>
             </div>
 
-            <div class="shopping-link-row">
-    <a class="athlos-text-link" href="{% url 'shop:product_list' %}">
-        Continue shopping
-    </a>
-</div>
+                       <a class="athlos-button athlos-button--shopping cart-summary__continue" href="{% url 'shop:product_list' %}">
+    Continue shopping
+</a>
         </aside>
     </div>
     {% else %}

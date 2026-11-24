@@ -217,6 +217,8 @@
     color: #a31340;
 }
 
-.cart-page[aria-busy="true"] .cart-layout {
-    opacity: 0.65;
+/* Give the return-to-shop action a clear, full-width target. */
+.cart-summary__continue {
+    width: 100%;
+    margin-top: 0.5rem;
 }

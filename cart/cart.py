@@ -140,13 +140,20 @@ class Cart:
 
             quantity = item["quantity"]
 
+            # Resolve prices from the database, never from submitted form values.
+            unit_price = (
+                variant.effective_price
+                if variant is not None
+                else product.price
+            )
+
             rows.append({
                 "key": key,
                 "product": product,
                 "variant": variant,
                 "quantity": quantity,
-                "unit_price": product.price,
-                "line_total": product.price * quantity,
+                "unit_price": unit_price,
+                "line_total": unit_price * quantity,
                 "image_url": image_url,
                 "image_alt": image_alt,
                 "stock": stock,

@@ -74,7 +74,7 @@ h3 {
     font-weight: 600;
 }
 
-.site-header .site-navigation > .nav-item > .nav-link {
+.site-header .site-navigation>.nav-item>.nav-link {
     font-family: var(--font-heading);
     font-size: 1rem;
     font-weight: 700;
@@ -163,10 +163,10 @@ h3 {
 
 /* Desktop navigation. */
 @media (min-width: 992px) {
-   .site-header .navbar-brand {
-    margin-right: 2rem;
-}
-    
+    .site-header .navbar-brand {
+        margin-right: 2rem;
+    }
+
 
     .site-header .navbar-collapse {
         justify-content: flex-end;
@@ -459,6 +459,7 @@ section[id] {
 .action-icon-button--cart {
     border-color: var(--athlos-blue);
     background-color: var(--athlos-blue);
+    position: relative;
     color: #fff;
 }
 
@@ -532,4 +533,40 @@ section[id] {
     .site-header .site-navigation__icon {
         width: 2rem;
     }
+}
+
+/* Shared return-to-shop action across product, favourites and cart pages. */
+.athlos-button--shopping {
+    background-color: var(--athlos-pink);
+    color: #fff;
+}
+
+.athlos-button--shopping:hover {
+    background-color: #e52b79;
+    color: #fff;
+}
+
+/* Keep the confirmation visible above the clicked cart button. */
+.action-icon-button--cart {
+    position: relative;
+    overflow: visible;
+}
+
+.action-icon-button--cart[data-cart-feedback]::after {
+    content: attr(data-cart-feedback);
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    z-index: 10;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid #187342;
+    border-radius: 0.375rem;
+    background-color: #fff;
+    color: #187342;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
 }
