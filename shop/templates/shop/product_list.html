@@ -31,7 +31,7 @@
         </p>
     </header>
 
-        <nav class="shop-categories" aria-label="Product categories">
+    <nav class="shop-categories" aria-label="Product categories">
         <a href="{% url 'shop:product_list' %}?{{ filter_query }}"
             {% if not selected_category %}
             aria-current="page"
@@ -55,14 +55,11 @@
             {% if children %}
             <details class="shop-categories__dropdown" name="shop-category">
                 <summary class="shop-categories__toggle">
-                    <span class="visually-hidden">
-                        Subcategories of {{ category.name }}
-                    </span>
+                    <span class="visually-hidden">Subcategories of {{ category.name }}</span>
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </summary>
-
                 <ul class="shop-categories__submenu">
                     {% for child in children %}
                     <li>
@@ -245,7 +242,13 @@
 
                         {% if product.has_variants %}
                         {% if product.available_variants %}
-                        <label for="variant-{{ product.pk }}">{{ product.get_variant_type_display }}</label>
+                        <label for="variant-{{ product.pk }}">
+                            {% if product.weight_only %}
+                            Weight
+                            {% else %}
+                            {{ product.get_variant_type_display }}
+                            {% endif %}
+                        </label>
 
                         <select class="form-select" id="variant-{{ product.pk }}" name="variant_sku"
                             data-variant-type="{{ product.variant_type }}" data-card-variant required>
@@ -254,11 +257,20 @@
                             {% endif %}
 
                             {% for variant in product.available_variants %}
-                            <option value="{{ variant.sku }}" {% if variant == product.selected_variant %}selected{% endif %} data-price="{{ variant.effective_price|floatformat:'2u' }}"
+                            <option
+                                value="{{ variant.sku }}"
+                                {% if variant == product.selected_variant %}
+                                selected
+                                {% endif %}
+                                data-price="{{ variant.effective_price|floatformat:'2u' }}"
                                 data-image="{% if variant.image %}{{ variant.image.url }}{% endif %}"
                                 data-alt="{{ variant.alt_text|default:product.name }}"
                                 data-favourite="{{ variant.is_favourite|yesno:'true,false' }}">
+                                {% if product.weight_only %}
+                                {{ variant.weight_grams }} g
+                                {% else %}
                                 {{ variant.name }}
+                                {% endif %}
                             </option>
                             {% endfor %}
                         </select>
@@ -276,17 +288,19 @@
                             </div>
                         </div>
                         {% endif %}
-                        {% else %}
-                        <p class="product-card__stock">Out of stock</p>
-                        {% endif %}
-                        {% else %}
-                        {% if product.stock > 0 %}
-                        <p class="product-card__stock">In stock</p>
-                        {% else %}
-                        <p class="product-card__stock">Out of stock</p>
                         {% endif %}
                         {% endif %}
                     </form>
+
+                    <p class="product-card__stock" data-card-stock role="status">
+                        {% if not product.can_purchase %}
+                        Out of stock
+                        {% elif product.variant_type == "size" %}
+                        Choose a size
+                        {% else %}
+                        In stock
+                        {% endif %}
+                    </p>
 
                     <div class="product-card__actions">
                         {% include "includes/favourite_form.html" with product=product favourite_variant=product.favourite_variant is_favourite=product.card_is_favourite %}

@@ -45,7 +45,7 @@ class Product(models.Model):
     slug = models.SlugField(max_length=220, unique=True)
     description = models.TextField()
 
-       # The option type determines which selection controls the shop displays.
+    # The option type determines which selection controls the shop displays.
     variant_type = models.CharField(
         max_length=20,
         choices=VariantType.choices,

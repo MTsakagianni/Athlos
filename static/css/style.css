@@ -439,6 +439,10 @@ section[id] {
 }
 
 .favourite-button svg {
+    width: 100%;
+    height: 100%;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
     fill: none;
     stroke: currentColor;
 }
@@ -536,13 +540,14 @@ section[id] {
 }
 
 /* Shared return-to-shop action across product, favourites and cart pages. */
+/* A deeper pink keeps white, normal-size button text readable. */
 .athlos-button--shopping {
-    background-color: var(--athlos-pink);
+    background-color: #cc1764;
     color: #fff;
 }
 
 .athlos-button--shopping:hover {
-    background-color: #e52b79;
+    background-color: #ad1052;
     color: #fff;
 }
 

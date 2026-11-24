@@ -10,6 +10,7 @@ document.querySelectorAll("[data-card-variant]").forEach((select) => {
     const image = card.querySelector(".product-card__image");
     const placeholder = card.querySelector(".product-card__placeholder");
     const price = card.querySelector("[data-card-price]");
+    const stockMessage = card.querySelector("[data-card-stock]");
     const favouriteForm = card.querySelector(".favourite-form");
     const optionGroup = card.querySelector("[data-card-options]");
     const choiceButtons = Array.from(card.querySelectorAll("[data-card-choice]"));
@@ -50,6 +51,7 @@ document.querySelectorAll("[data-card-variant]").forEach((select) => {
             button.disabled = !usesSizes && !hasSelection;
         }
         if (cartButton) cartButton.disabled = !hasSelection;
+        stockMessage.textContent = hasSelection ? "In stock" : "Choose a size";
 
         // Display the same SKU price that the server will charge in the cart.
         price.textContent = hasSelection && option.dataset.price

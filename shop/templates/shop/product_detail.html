@@ -15,6 +15,10 @@
     <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
         <a href="{% url 'shop:product_list' %}">Shop</a>
         <span aria-hidden="true">/</span>
+        {% if product.category.parent %}
+        <a href="{% url 'shop:product_list' %}?category={{ product.category.parent.slug }}">{{ product.category.parent.name }}</a>
+        <span aria-hidden="true">/</span>
+        {% endif %}
         <a href="{% url 'shop:product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
         <span aria-hidden="true">/</span>
         <span aria-current="page">{{ product.name }}</span>
@@ -110,7 +114,7 @@
     </div>
 
     <div class="shopping-link-row">
-        <a class="athlos-button athlos-button--shopping" href="{% url 'shop:product_list' %}">Continue shopping</a>
+        {% include "includes/shopping_link.html" %}
     </div>
 </section>
 {% endblock %}

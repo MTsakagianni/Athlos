@@ -24,14 +24,14 @@ function showAddedFeedback(button) {
 
 // Block conflicting interactions during a save without changing control styles.
 function guardShopInteraction(event) {
-    if (!shopActionBusy) {
+    if (!shopActionBusy || event.key === "Tab") {
         return;
     }
 
     const control = event.target.closest(
         ".product-card button, .product-card select, " +
         ".product-card input, .product-card a, " +
-        ".product-detail button, .product-detail input, " +
+        ".product-detail button, .product-detail input, .product-detail select, " +
         ".product-detail [data-variant]"
     );
 

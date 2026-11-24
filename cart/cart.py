@@ -122,7 +122,11 @@ class Cart:
                 self.remove(key)
                 continue
 
-            image = next(iter(product.images.all()), None)
+            # A different variant's gallery photo must not become the fallback.
+            image = next(
+                (image for image in product.images.all() if image.variant_id is None),
+                None,
+            )
             image_url = image.image.url if image else ""
             image_alt = image.alt_text if image else product.name
 

@@ -46,7 +46,7 @@
                 <p class="product-card__category">{{ row.variant.name }}</p>
                 {% endif %}
                 <p class="product-card__price">€{{ row.display_price|floatformat:2 }}</p>
-                <p class="product-card__stock">{% if row.stock > 0 %}In stock{% else %}Out of stock{% endif %}</p>
+                <p class="product-card__stock">{% if row.stock <= 0 %}Out of stock{% elif row.needs_size %}Choose a size{% else %}In stock{% endif %}</p>
 
                 <div class="product-card__buy-area">
                     <div class="product-card__actions">
@@ -76,7 +76,7 @@
         No favourites yet. Tap a pink heart to save something you like.
     </p>
     <div class="shopping-link-row">
-        <a class="athlos-button athlos-button--shopping" href="{% url 'shop:product_list' %}">Continue shopping</a>
+        {% include "includes/shopping_link.html" %}
     </div>
 </section>
 {% endblock %}

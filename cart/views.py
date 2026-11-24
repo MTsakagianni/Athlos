@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from shop.favourites import favourite_key, get_favourite_keys
 from shop.models import Product
 
 from .cart import Cart
@@ -38,7 +39,7 @@ def cart_add(request, product_id):
             ).first()
 
             if variant is None:
-                error_message = "Please select a valid colour."
+                error_message = "Please select a valid product option."
 
         if error_message is None:
             try:
@@ -89,13 +90,13 @@ def cart_detail(request):
     cart = Cart(request)
     rows = cart.get_rows()
 
-    favourite_keys = request.session.get("favourite_items", [])
+    favourite_keys = get_favourite_keys(request)
 
     for row in rows:
-        row["is_favourite"] = row["key"] in favourite_keys
+        row["is_favourite"] = favourite_key(row["product"], row["variant"]) in favourite_keys
         row["max_quantity"] = max(1, min(row["stock"], 99))
 
-        removed_item = request.session.get("cart_last_removed") or {}
+    removed_item = request.session.get("cart_last_removed") or {}
 
     context = {
         "rows": rows,
@@ -193,7 +194,7 @@ def cart_undo(request):
 
         if variant is None:
             request.session.pop("cart_last_removed", None)
-            messages.error(request, "This colour is no longer available.")
+            messages.error(request, "This product option is no longer available.")
             return redirect("cart:detail")
 
     cart = Cart(request)

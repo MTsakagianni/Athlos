@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from .favourites import favourite_key as build_favourite_key, get_favourite_keys
 from .forms import ProductFilterForm
 from .models import Category, Product, ProductVariant
 from django.http import Http404, JsonResponse
@@ -25,7 +26,7 @@ def product_list(request):
     products = (
         Product.objects
         .filter(is_active=True)
-        .select_related("brand", "category")
+        .select_related("brand", "category__parent")
         .prefetch_related("images", "variants")
     )
 
@@ -110,14 +111,30 @@ def product_list(request):
             _matches_price=Exists(matching_variants),
         ).filter(base_price_match | Q(_matches_price=True))
 
+    if valid_filters:
+        # Remember the catalogue context, not an arbitrary external return URL.
+        params = request.GET.copy()
+        for key in list(params):
+            if key not in {"category", "q", "brand", "min_price", "max_price"}:
+                params.pop(key)
+        catalogue_url = request.path
+        if params:
+            catalogue_url += "?" + params.urlencode()
+        request.session["last_catalogue_url"] = catalogue_url
+
     filter_params = request.GET.copy()
     filter_params.pop("category", None)
 
-    favourite_keys = request.session.get("favourite_items", [])
+    favourite_keys = get_favourite_keys(request)
 
     for product in products:
         all_variants = list(product.variants.all())
         active_variants = [variant for variant in all_variants if variant.is_active]
+        # A single flavour needs only a weight selector.
+        product.weight_only = (
+            product.variant_type == Product.VariantType.FLAVOUR_WEIGHT
+            and len({variant.flavour for variant in active_variants}) == 1
+        )
         product.has_variants = bool(all_variants)
         matching_variants = [
             variant for variant in active_variants
@@ -130,7 +147,7 @@ def product_list(request):
         product.is_favourite = f"product_{product.pk}" in favourite_keys
 
         for variant in product.available_variants:
-            variant.is_favourite = f"variant_{variant.pk}" in favourite_keys
+            variant.is_favourite = build_favourite_key(product, variant) in favourite_keys
 
         # Colours and combinations can start with a SKU; sizes stay unselected.
         product.selected_variant = (
@@ -185,7 +202,7 @@ def product_list(request):
 def product_detail(request, slug):
     product = get_object_or_404(
         Product.objects
-        .select_related("brand", "category")
+        .select_related("brand", "category__parent")
         .prefetch_related("images", "variants"),
         slug=slug,
         is_active=True,
@@ -216,7 +233,7 @@ def product_detail(request, slug):
     fallback_alt = (
         (main_image.alt_text or product.name) if main_image else product.name
     )
-    favourite_keys = request.session.get("favourite_items", [])
+    favourite_keys = get_favourite_keys(request)
     images_by_variant = {}
 
     for image in images:
@@ -252,7 +269,7 @@ def product_detail(request, slug):
             variant.display_alt = fallback_alt
 
         variant.is_selected = variant == selected_variant
-        variant.is_favourite = f"variant_{variant.pk}" in favourite_keys
+        variant.is_favourite = build_favourite_key(product, variant) in favourite_keys
         variant.weight_label = (
             f"{variant.weight_grams // 1000} kg"
             if variant.weight_grams and variant.weight_grams % 1000 == 0
@@ -264,9 +281,7 @@ def product_detail(request, slug):
             common_gallery if uses_sizes else build_gallery(
                 variant.display_image_url,
                 variant.display_alt,
-                [*common_images, *images_by_variant.get(variant.pk, [])]
-                if uses_combinations
-                else images_by_variant.get(variant.pk, []),
+                images_by_variant.get(variant.pk, []),
             )
         )
 
@@ -328,7 +343,10 @@ def product_detail(request, slug):
         "variant_galleries": galleries,
         "uses_sizes": uses_sizes,
         "uses_combinations": uses_combinations,
-        "option_groups": option_groups,
+        "option_groups": [
+            group for group in option_groups
+            if len(group["choices"]) > 1
+        ],
         "variant_label": product.get_variant_type_display(),
     }
     return render(request, "shop/product_detail.html", context)
@@ -369,7 +387,7 @@ def toggle_favourite(request, product_id):
     is_favourite = False
 
     if error_message is None:
-        favourite_keys = request.session.get("favourite_items", [])
+        favourite_keys = get_favourite_keys(request)
 
         if favourite_key in favourite_keys:
             favourite_keys.remove(favourite_key)
@@ -409,7 +427,7 @@ def toggle_favourite(request, product_id):
     return redirect("shop:product_list")
 
 def favourite_list(request):
-    favourite_keys = request.session.get("favourite_items", [])
+    favourite_keys = get_favourite_keys(request)
 
     # Parse saved identifiers once and ignore malformed session entries.
     saved_items = []

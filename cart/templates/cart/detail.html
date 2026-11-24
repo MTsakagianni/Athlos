@@ -130,15 +130,13 @@
                 <strong>€{{ cart_total|floatformat:2 }}</strong>
             </div>
 
-                       <a class="athlos-button athlos-button--shopping cart-summary__continue" href="{% url 'shop:product_list' %}">
-    Continue shopping
-</a>
+            {% include "includes/shopping_link.html" with shopping_link_class="cart-summary__continue" %}
         </aside>
     </div>
     {% else %}
     <p>Your cart is empty. Find your next training essential.</p>
 
-    <a class="athlos-button" href="{% url 'shop:product_list' %}">
+    <a class="athlos-button athlos-button--shopping" href="{{ continue_shopping_url }}">
         Explore the shop
     </a>
     {% endif %}
