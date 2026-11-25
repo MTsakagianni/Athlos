@@ -1,0 +1,2468 @@
+[
+{
+  "model": "shop.category",
+  "pk": 1,
+  "fields": {
+    "name": "Sports Nutrition",
+    "slug": "sports-nutrition",
+    "description": "",
+    "parent": null
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 2,
+  "fields": {
+    "name": "Training Equipment",
+    "slug": "training-equipment",
+    "description": "",
+    "parent": null
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 3,
+  "fields": {
+    "name": "ATHLOS Originals",
+    "slug": "athlos-originals",
+    "description": "",
+    "parent": null
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 4,
+  "fields": {
+    "name": "Protein",
+    "slug": "protein",
+    "description": "",
+    "parent": 1
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 5,
+  "fields": {
+    "name": "Creatine",
+    "slug": "creatine",
+    "description": "",
+    "parent": 1
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 6,
+  "fields": {
+    "name": "Pre Workout & Energy",
+    "slug": "pre-workout-energy",
+    "description": "",
+    "parent": 1
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 7,
+  "fields": {
+    "name": "Hydration & Recovery",
+    "slug": "hydration-recovery",
+    "description": "",
+    "parent": 1
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 8,
+  "fields": {
+    "name": "Vitamins & Wellness",
+    "slug": "vitamins-wellness",
+    "description": "",
+    "parent": 1
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 9,
+  "fields": {
+    "name": "For Her",
+    "slug": "for-her",
+    "description": "",
+    "parent": 1
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 10,
+  "fields": {
+    "name": "For Him",
+    "slug": "for-him",
+    "description": "",
+    "parent": 1
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 11,
+  "fields": {
+    "name": "Weights & Kettlebells",
+    "slug": "weights-kettlebells",
+    "description": "",
+    "parent": 2
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 12,
+  "fields": {
+    "name": "Resistance bands",
+    "slug": "resistance-bands",
+    "description": "",
+    "parent": 2
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 13,
+  "fields": {
+    "name": "Pull Up & Suspension",
+    "slug": "pull-up-suspension",
+    "description": "",
+    "parent": 2
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 14,
+  "fields": {
+    "name": "Training Accessories",
+    "slug": "training-accessories",
+    "description": "",
+    "parent": 2
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 15,
+  "fields": {
+    "name": "Shakers & Bottles",
+    "slug": "shakers-bottles",
+    "description": "",
+    "parent": 3
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 16,
+  "fields": {
+    "name": "Towels & Accessories",
+    "slug": "towels-accessories",
+    "description": "",
+    "parent": 3
+  }
+},
+{
+  "model": "shop.category",
+  "pk": 17,
+  "fields": {
+    "name": "Training Apparel",
+    "slug": "training-apparel",
+    "description": "ATHLOS training clothing with a little attitude.",
+    "parent": 3
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 1,
+  "fields": {
+    "name": "ATHLOS",
+    "slug": "athlos",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 2,
+  "fields": {
+    "name": "Optimum Nutrition",
+    "slug": "optimum-nutrition",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 3,
+  "fields": {
+    "name": "Applied Nutrition",
+    "slug": "applied-nutrition",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 4,
+  "fields": {
+    "name": "Myprotein",
+    "slug": "myprotein",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 5,
+  "fields": {
+    "name": "Solgar",
+    "slug": "solgar",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 6,
+  "fields": {
+    "name": "Lamberts",
+    "slug": "lamberts",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 7,
+  "fields": {
+    "name": "Adidas",
+    "slug": "adidas",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 8,
+  "fields": {
+    "name": "SKLZ",
+    "slug": "sklz",
+    "description": ""
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 9,
+  "fields": {
+    "name": "ESN",
+    "slug": "esn",
+    "description": "Sports nutrition for demanding training routines. Explore supplements developed for strength, recovery and everyday nutritional support."
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 10,
+  "fields": {
+    "name": "Animal",
+    "slug": "animal",
+    "description": "Built around strength training and bodybuilding, Animal offers sports supplements for performance, recovery and daily nutritional support."
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 11,
+  "fields": {
+    "name": "Viviscal",
+    "slug": "viviscal",
+    "description": "Nutritional supplements developed to nourish thinning hair and support healthy hair growth from within."
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 12,
+  "fields": {
+    "name": "Nature's Plus",
+    "slug": "natures-plus",
+    "description": "Nutritional supplements for everyday wellbeing, active lifestyles and targeted nutritional support."
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 13,
+  "fields": {
+    "name": "Dymatize",
+    "slug": "dymatize-iso100",
+    "description": "Sports nutrition developed for demanding training, with protein powders and supplements supporting muscle-building and recovery goals."
+  }
+},
+{
+  "model": "shop.brand",
+  "pk": 14,
+  "fields": {
+    "name": "Science in Sport",
+    "slug": "science-in-sport",
+    "description": "Science in Sport (SiS) develops sports nutrition for endurance athletes, from everyday runners and cyclists to elite competitors. Its range includes energy gels, electrolyte drinks and recovery formulas, designed to support fuelling, hydration and post-exercise nutrition."
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 1,
+  "fields": {
+    "name": "ATHLOS Shaker 700ml",
+    "slug": "athlos-shaker-700ml",
+    "description": "Take The Strong Stuff with you. A 700 ml shaker for your everyday training kit, featuring the ATHLOS logo.",
+    "variant_type": "colour",
+    "category": 15,
+    "brand": 1,
+    "price": "9.90",
+    "stock": 30,
+    "is_active": true,
+    "created_at": "2026-11-22T14:37:35.354Z",
+    "updated_at": "2026-11-22T17:26:57.827Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 2,
+  "fields": {
+    "name": "ATHLOS Thermal Tumbler 1.2L",
+    "slug": "athlos-thermal-tumbler-12l",
+    "description": "From your morning commute to your desk and beyond.\r\n\r\nThe ATHLOS Thermal Tumbler brings a refined finish to your everyday routine. Its 1.2-litre capacity, comfortable handle and reusable straw keep your drink close throughout the day.\r\n\r\nFinished with the signature ATHLOS logo and a tapered base.\r\n\r\nAvailable in Pearl Cream, Metallic Black and Metallic Lilac.\r\n\r\nCapacity: 1.2L.\r\nCare: Hand wash before first use and after each use.",
+    "variant_type": "colour",
+    "category": 15,
+    "brand": 1,
+    "price": "29.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-23T13:19:54.157Z",
+    "updated_at": "2026-11-23T14:55:51.653Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 3,
+  "fields": {
+    "name": "ATHLOS Training Towel 50 × 100 cm",
+    "slug": "athlos-training-towel-50-100-cm",
+    "description": "A little attitude. A training essential.\r\n\r\nThe ATHLOS Training Towel combines soft, absorbent cotton with embroidered details and a statement for every mood.\r\n\r\nChoose your colour and your attitude:\r\nBlack — RESTING GYM FACE.\r\nMagenta — STRONG OPINIONS. STRONGER LEGS.\r\nCobalt Blue — DO NOT DISTURB.\r\n\r\nSize: 50 × 100 cm.\r\nMaterial: 100% cotton.\r\nCare: Machine wash at 30°C with similar colours. Do not bleach.",
+    "variant_type": "colour",
+    "category": 16,
+    "brand": 1,
+    "price": "14.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-23T15:39:18.676Z",
+    "updated_at": "2026-11-23T15:41:34.193Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 4,
+  "fields": {
+    "name": "ATHLOS Heroine Backpack 25L",
+    "slug": "athlos-heroine-backpack-25l",
+    "description": "Carry your own strength.\r\n\r\nThe ATHLOS Heroine Backpack brings our signature heroine to your everyday essentials — from work and training to your next weekend escape.\r\n\r\nIts 25-litre design features a separate laptop compartment, a front zipped pocket and two side pockets for your everyday essentials. Padded shoulder straps and a reinforced base complete the design.\r\n\r\nAvailable in Sand with black artwork and Purple with neon pink artwork.\r\n\r\nCapacity: 25L.\r\nDimensions: approximately 45 × 30 × 18 cm.\r\nMaterial: Durable woven nylon.\r\nCare: Wipe clean with a damp cloth.",
+    "variant_type": "colour",
+    "category": 16,
+    "brand": 1,
+    "price": "39.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-23T19:08:32.448Z",
+    "updated_at": "2026-11-23T19:16:01.948Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 5,
+  "fields": {
+    "name": "ATHLOS Mediocre Training Tank",
+    "slug": "athlos-mediocre-training-tank",
+    "description": "You don’t have to train today. The world needs mediocre people too.\r\n\r\nA sleeveless training top with a clean ATHLOS logo on the front and a bold statement on the back. Made for training days when your attitude does the talking.",
+    "variant_type": "size",
+    "category": 17,
+    "brand": 1,
+    "price": "24.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-23T22:55:11.809Z",
+    "updated_at": "2026-11-23T23:05:49.237Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 6,
+  "fields": {
+    "name": "ATHLOS Squat Training Tank",
+    "slug": "athlos-squat-training-tank",
+    "description": "When life gets heavy, squat that shit.\r\n\r\nA cobalt blue sleeveless training top with a small ATHLOS logo on the front and a bold back print with hot pink lettering.",
+    "variant_type": "size",
+    "category": 17,
+    "brand": 1,
+    "price": "24.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-23T23:02:36.731Z",
+    "updated_at": "2026-11-23T23:11:49.067Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 7,
+  "fields": {
+    "name": "ATHLOS Training Duffel 40L",
+    "slug": "athlos-training-duffel-40l",
+    "description": "Your kit. Your attitude. Ready to go.\r\n\r\nA black training duffel with hot pink zip details and ATHLOS branding. Carry it from the gym to the pitch, with room for your training clothes, towel and shaker.\r\n\r\nCarry handles and an adjustable shoulder strap give you two ways to take your kit with you.\r\n\r\nColour: Black / Hot Pink.",
+    "variant_type": "colour",
+    "category": 16,
+    "brand": 1,
+    "price": "44.90",
+    "stock": 15,
+    "is_active": true,
+    "created_at": "2026-11-23T23:39:53.438Z",
+    "updated_at": "2026-11-23T23:43:11.213Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 8,
+  "fields": {
+    "name": "Optimum Nutrition Gold Standard 100% Whey",
+    "slug": "optimum-nutrition-gold-standard-100-whey",
+    "description": "Your training. Your flavour.\r\n\r\nGold Standard 100% Whey by Optimum Nutrition is a ready-to-mix whey protein powder. Choose your preferred flavour and package size.\r\n\r\nMix with water or milk, or add to your favourite smoothie. Check the selected package for ingredients, allergens and serving instructions.",
+    "variant_type": "flavour_weight",
+    "category": 4,
+    "brand": 2,
+    "price": "39.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T11:59:24.124Z",
+    "updated_at": "2026-11-24T12:23:17.365Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 9,
+  "fields": {
+    "name": "Optimum Nutrition Micronised Creatine Powder",
+    "slug": "optimum-nutrition-micronised-creatine-powder-317-g",
+    "description": "Keep your routine simple.\r\n\r\nUnflavoured micronised creatine monohydrate powder by Optimum Nutrition. Mix into water or your preferred drink.\r\n\r\nFollow the directions and serving information on the packaging.",
+    "variant_type": "flavour_weight",
+    "category": 5,
+    "brand": 2,
+    "price": "24.90",
+    "stock": 15,
+    "is_active": true,
+    "created_at": "2026-11-24T13:01:26.973Z",
+    "updated_at": "2026-11-24T13:06:44.550Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 10,
+  "fields": {
+    "name": "Optimum Nutrition Creatine Capsules Elite 200",
+    "slug": "optimum-nutrition-creatine-capsules-elite-200",
+    "description": "Your routine, in capsule form.\r\n\r\nOptimum Nutrition Creatine Capsules Elite provides creatine monohydrate in a convenient capsule format, without mixing powder.\r\n\r\nPack size: 200 capsules.\r\n\r\nFollow the directions and serving information on the packaging.",
+    "variant_type": "colour",
+    "category": 5,
+    "brand": 2,
+    "price": "44.90",
+    "stock": 15,
+    "is_active": true,
+    "created_at": "2026-11-24T13:21:11.082Z",
+    "updated_at": "2026-11-24T13:21:11.082Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 11,
+  "fields": {
+    "name": "Applied Nutrition Endurance Hydration Electrolyte Tablets",
+    "slug": "applied-nutrition-endurance-hydration-electrolyte-tablets",
+    "description": "Make hydration part of your training kit. Applied Nutrition Endurance Hydration Electrolyte Tablets dissolve in water to create a refreshing electrolyte drink. Each tube contains 20 effervescent tablets in a convenient format for your gym bag or outdoor adventures. Available in Orange and Lemon & Lime.",
+    "variant_type": "flavour",
+    "category": 7,
+    "brand": 3,
+    "price": "7.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T14:43:20.075Z",
+    "updated_at": "2026-11-24T14:43:20.075Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 12,
+  "fields": {
+    "name": "Applied Nutrition Amino Fuel EAA 390g",
+    "slug": "applied-nutrition-amino-fuel-eaa-390g",
+    "description": "Your training doesn’t end with the last rep.\r\n\r\nApplied Nutrition Amino Fuel EAA brings essential amino acids — the building blocks of protein — to your training-day routine. Mix with water for a refreshing drink before, during or after your session.\r\n\r\nEach 390 g tub provides 30 servings, with 11 g of essential amino acids per serving, including 6 g of BCAAs.",
+    "variant_type": "flavour",
+    "category": 7,
+    "brand": 3,
+    "price": "29.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T14:56:26.711Z",
+    "updated_at": "2026-11-24T14:58:09.807Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 13,
+  "fields": {
+    "name": "Myprotein THE Pre-Workout 465g",
+    "slug": "myprotein-the-pre-workout",
+    "description": "Get ready for your next strong session.\r\n\r\nMyprotein THE Pre-Workout combines caffeine, L-citrulline, creatine and beta-alanine in a flavoured powder that mixes with water. \r\n\r\nPack size: 465 g — 30 servings.\r\nCaffeine: 200 mg per serving.\r\n\r\nHigh caffeine content. Not recommended for children or pregnant or breastfeeding women. Follow the product label and account for caffeine from other sources.",
+    "variant_type": "flavour",
+    "category": 6,
+    "brand": 4,
+    "price": "29.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T15:11:53.674Z",
+    "updated_at": "2026-11-24T15:14:36.559Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 14,
+  "fields": {
+    "name": "Optimum Nutrition Platinum Pump Pre-Workout 380g",
+    "slug": "optimum-nutrition-platinum-pump-pre-workout-380g",
+    "description": "Your session. Your intensity. Without the caffeine.\r\n\r\nOptimum Nutrition Platinum Pump is a caffeine-free pre-workout powder for those who prefer to leave caffeine out of their training routine. Each serving provides 8 g of L-citrulline, 3.2 g of beta-alanine and 2 g of L-arginine, alongside magnesium, which contributes to normal muscle function and electrolyte balance.\r\n\r\nPack size: 380 g — 20 servings.\r\nServing size: 19 g.\r\nCaffeine: 0 mg per serving.\r\n\r\nUse alongside a varied, balanced diet and a healthy lifestyle. Follow the directions on the product label.",
+    "variant_type": "flavour",
+    "category": 6,
+    "brand": 2,
+    "price": "34.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T15:23:37.438Z",
+    "updated_at": "2026-11-24T15:23:37.438Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 15,
+  "fields": {
+    "name": "Optimum Nutrition AMPED Pre-Workout 360g",
+    "slug": "optimum-nutrition-amped-pre-workout-360g",
+    "description": "Bring focus to your next challenge.\r\n\r\nOptimum Nutrition AMPED is a high-caffeine pre-workout powder combining L-citrulline, beta-alanine, an electrolyte blend and caffeine. Each serving provides 6 g of L-citrulline and 3.5 g of beta-alanine.\r\n\r\nPack size: 360 g — 20 servings.\r\nServing size: 18 g.\r\nCaffeine: 300 mg per serving — HIGH CAFFEINE.\r\n\r\nFor healthy adults aged 18 and over. Not suitable during pregnancy or breastfeeding, or for people sensitive to caffeine. Do not combine with other caffeine sources. Follow all directions and warnings on the product label.",
+    "variant_type": "flavour",
+    "category": 6,
+    "brand": 2,
+    "price": "39.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T15:32:12.786Z",
+    "updated_at": "2026-11-24T15:32:12.786Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 16,
+  "fields": {
+    "name": "Myvitamins Caffeine Pro 100 Tablets",
+    "slug": "myvitamins-caffeine-pro-100-tablets",
+    "description": "A straightforward caffeine option for your training routine.\r\n\r\nMyvitamins Caffeine Pro provides caffeine in a convenient tablet format, with no powder to mix or flavour to choose.\r\n\r\nPack size: 100 tablets.\r\nServing size: 1 tablet.\r\nCaffeine: 200 mg per tablet — HIGH CAFFEINE.\r\n\r\nNot recommended for children or pregnant or breastfeeding women. Avoid combining with other caffeinated supplements and account for caffeine from drinks and other sources. Follow the directions and warnings on the product label.",
+    "variant_type": "colour",
+    "category": 6,
+    "brand": 4,
+    "price": "9.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T15:37:01.822Z",
+    "updated_at": "2026-11-24T15:37:01.822Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 17,
+  "fields": {
+    "name": "ESN Female Cycle Support 90 Capsules",
+    "slug": "esn-female-cycle-support-90-capsules",
+    "description": "Your cycle. Your training. Your strong stuff.\r\n\r\nESN Female Cycle Support is designed for active women balancing demanding training with everyday life. Its formula combines chasteberry extract, vitamin B6 and zinc with coenzyme Q10, saffron extract and an amino acid complex containing L-carnitine, acetyl-L-carnitine, N-acetyl-L-cysteine and L-arginine.\r\n\r\nVitamin B6 contributes to the regulation of hormonal activity and helps reduce tiredness and fatigue. Zinc contributes to normal fertility and reproduction and helps protect cells from oxidative stress.\r\n\r\nEach bottle contains 90 vegan capsules, providing 30 servings. The manufacturer's recommended daily serving is 3 capsules, swallowed whole with plenty of water.\r\n\r\nNot suitable during pregnancy or breastfeeding, for under-18s, or for women using hormonal contraception. Do not exceed the recommended daily serving. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "colour",
+    "category": 9,
+    "brand": 9,
+    "price": "24.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:02:20.201Z",
+    "updated_at": "2026-11-24T16:02:49.052Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 18,
+  "fields": {
+    "name": "ESN Athlete Stack: Women Powder — Peach, 390 g",
+    "slug": "esn-athlete-stack-women-powder-peach-390-g",
+    "description": "Strong training starts with strong foundations.\r\n\r\nESN Athlete Stack Women Powder brings essential vitamins, minerals and trace elements into one refreshing peach-flavoured drink, developed specifically for female athletes. Enriched with coconut water powder, this vegan formula makes daily micronutrient support simple.\r\n\r\nMagnesium, calcium and potassium contribute to normal muscle function, while calcium and vitamins D and K help maintain normal bones. B-vitamins support normal energy metabolism, and magnesium, vitamins B2 and B12, and niacin help reduce tiredness and fatigue.\r\n\r\nWith vitamin C, zinc and selenium supporting normal immune function, it is a practical addition to demanding training routines and active days.\r\n\r\nEach 390 g tub provides 30 servings of 13 g. Mix one serving with water according to the label instructions.\r\n\r\nDo not exceed the recommended daily serving. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "colour",
+    "category": 9,
+    "brand": 9,
+    "price": "34.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:06:48.626Z",
+    "updated_at": "2026-11-24T16:06:48.626Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 19,
+  "fields": {
+    "name": "Animal Power Balance 30 Packs",
+    "slug": "animal-power-balance-30-packs",
+    "description": "Built for women who train with purpose.\r\n\r\nAnimal Power Balance combines targeted nutritional support for active women in convenient daily capsule packs. Its formula brings together BioCell Collagen®, selected vitamins and minerals, botanicals and a dedicated Hormone Balance Complex.\r\n\r\nBioCell Collagen® combines collagen, hyaluronic acid and chondroitin sulfate for joint comfort and mobility support. Calcium and vitamins D3 and K2 support the maintenance of normal bones — a strong foundation for demanding training routines.\r\n\r\nThe Hormone Balance Complex contains DIM and calcium-D-glucarate, selected by Animal to support estrogen metabolism. Ashwagandha, theanine, gotu kola and eleuthero complete the Mood & Stress Support Complex.\r\n\r\nEach container provides 30 daily packs, with 5 capsules per pack. Take one pack daily according to the manufacturer's label instructions.\r\n\r\nFor adults aged 18 and over. Consult a healthcare professional before use if taking medication, using hormonal contraception, pregnant or breastfeeding. Do not exceed the recommended daily serving. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "colour",
+    "category": 9,
+    "brand": 10,
+    "price": "49.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:09:48.593Z",
+    "updated_at": "2026-11-24T16:09:48.593Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 20,
+  "fields": {
+    "name": "Applied Nutrition Menopause Complex 60 Capsules",
+    "slug": "applied-nutrition-menopause-complex-60-capsules",
+    "description": "Your next chapter. The same strong you.\r\n\r\nApplied Nutrition Menopause Complex is designed to support women through menopause, combining vitamins, minerals and botanical extracts in a convenient daily capsule formula.\r\n\r\nMagnesium and vitamin B6 help reduce tiredness and fatigue and contribute to normal energy metabolism. Magnesium also supports normal muscle function, while vitamin D contributes to the maintenance of normal bones.\r\n\r\nVitamin B6 contributes to the regulation of hormonal activity, and zinc supports normal immune function. The formula also includes ashwagandha root extract, Gymnema sylvestre leaf extract and quercetin.\r\n\r\nA practical addition to your daily nutritional routine as you keep moving, training and pursuing your next ATHLOS.\r\n\r\nEach bottle contains 60 capsules, providing 30 servings. Take 2 capsules once daily with a meal, according to the manufacturer's instructions. Suitable for vegans and vegetarians.\r\n\r\nConsult a healthcare professional before use if taking medication, including HRT, or managing a medical condition. Do not exceed the recommended daily serving. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "colour",
+    "category": 9,
+    "brand": 3,
+    "price": "14.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:14:42.007Z",
+    "updated_at": "2026-11-24T16:14:42.007Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 21,
+  "fields": {
+    "name": "ESN Testo Support 120 Capsules",
+    "slug": "esn-testo-support-120-capsules",
+    "description": "Build your foundation. Bring your strength.\r\n\r\nESN Testo Support is developed for active men who demand more from their training and everyday routine. It combines zinc, vitamin D and magnesium with selected botanical extracts, including KSM-66® ashwagandha, maca, fenugreek, shilajit and Coleus forskohlii.\r\n\r\nZinc contributes to the maintenance of normal testosterone levels in the blood. Vitamin D supports normal muscle function, while magnesium helps reduce tiredness and fatigue and contributes to normal energy metabolism.\r\n\r\nWith added boron and a convenient vegan capsule format, Testo Support brings targeted daily nutritional support to demanding training phases.\r\n\r\nEach bottle contains 120 capsules, providing 30 servings. Take 4 capsules daily with plenty of water, according to the manufacturer's instructions.\r\n\r\nDo not exceed the recommended daily serving. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "colour",
+    "category": 10,
+    "brand": 9,
+    "price": "34.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:37:35.965Z",
+    "updated_at": "2026-11-24T16:37:35.965Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 22,
+  "fields": {
+    "name": "Animal Cuts 42 Packs",
+    "slug": "animal-cuts-42-packs",
+    "description": "Built the muscle? Bring the definition.\r\n\r\nAnimal Cuts is an all-in-one cutting supplement designed for dedicated lifters and physique athletes. Its multi-complex formula brings together botanical extracts and stimulants to support energy, focus and weight-management routines during demanding cutting phases.\r\n\r\nThe formula includes green tea, yerba mate, guarana, coffee extract, cayenne pepper and Coleus forskohlii, alongside selected botanicals such as ginger, dandelion and juniper berry.\r\n\r\nDesigned to complement a calorie-controlled diet and structured training programme, Animal Cuts offers convenient, pre-portioned capsule packs with no mixing or measuring.\r\n\r\nEach container contains 42 packs. Animal Europe reports approximately 200 mg of caffeine per pack. Follow the directions and serving limits on the product label.\r\n\r\nContains caffeine. For adults only. Do not combine with other caffeine-containing supplements or pre-workouts. Not suitable during pregnancy or breastfeeding, or for people sensitive to stimulants. Consult a healthcare professional before use if taking medication or managing a medical condition.\r\n\r\nFood supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "colour",
+    "category": 10,
+    "brand": 10,
+    "price": "49.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:41:39.642Z",
+    "updated_at": "2026-11-24T16:41:39.642Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 23,
+  "fields": {
+    "name": "Optimum Nutrition Serious Mass",
+    "slug": "optimum-nutrition-serious-mass-chocolate-273kg",
+    "description": "Big goals need serious fuel.\r\n\r\nOptimum Nutrition Serious Mass is a high-calorie weight gainer designed to support muscle-building and weight-gain goals alongside regular resistance training.\r\n\r\nThis chocolate-flavoured formula combines whey protein, carbohydrates, added creatine, vitamins and minerals in one convenient shake. Each full serving provides over 1,250 calories, 50 g of protein and approximately 250 g of carbohydrates, helping you increase your daily energy intake when food alone is not enough.\r\n\r\nProtein contributes to the growth and maintenance of muscle mass, while 3 g of creatine per serving supports performance during successive bursts of short-term, high-intensity exercise.\r\n\r\nEach 2.73 kg tub provides approximately 8 full servings. Mix 2 heaped scoops with 710 ml of water, following the product label instructions. Enjoy between meals or after training to complement your nutrition plan.\r\n\r\nContains milk. Check the product label for the full ingredients and allergen information.",
+    "variant_type": "flavour_weight",
+    "category": 10,
+    "brand": 2,
+    "price": "44.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:43:58.292Z",
+    "updated_at": "2026-11-24T21:00:26.668Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 24,
+  "fields": {
+    "name": "Viviscal Man 60 Tablets",
+    "slug": "viviscal-man-60-tablets",
+    "description": "Consistency counts. From your training to your daily care.\r\n\r\nViviscal Man is a daily food supplement developed specifically for men looking to nourish thinning hair and support healthy hair growth from within.\r\n\r\nIts formula combines the proprietary AminoMar C™ marine complex with zinc, vitamin C and flax seed. Zinc contributes to the maintenance of normal hair, while vitamin C contributes to normal collagen formation for the normal function of skin.\r\n\r\nDesigned for a consistent daily routine, Viviscal Man provides targeted nutritional support in a convenient tablet format.\r\n\r\nEach pack contains 60 tablets, providing a 30-day supply. Take one tablet in the morning and one in the evening with water, with or after a meal. The manufacturer recommends consistent use for 3–6 months.\r\n\r\nContains ingredients derived from fish and molluscs. Not suitable for people with fish or shellfish allergies, vegetarians or vegans. Do not exceed the recommended daily serving. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "colour",
+    "category": 10,
+    "brand": 11,
+    "price": "39.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T16:49:23.390Z",
+    "updated_at": "2026-11-24T16:49:23.390Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 25,
+  "fields": {
+    "name": "Lamberts Pure Fish Oil 1100mg",
+    "slug": "lamberts-pure-fish-oil-1100mg",
+    "description": "Strong foundations for your everyday ATHLOS.\r\n\r\nLamberts Pure Fish Oil 1100mg provides concentrated omega-3 fatty acids in convenient soft capsules. Each capsule delivers 700 mg of omega-3s, including 355 mg of EPA and 237 mg of DHA.\r\n\r\nEPA and DHA contribute to normal heart function, with the beneficial effect obtained from a daily intake of 250 mg of EPA and DHA. DHA also contributes to normal brain function and vision, with the beneficial effect obtained from a daily intake of 250 mg of DHA.\r\n\r\nThe fish oil undergoes a five-stage purification process, while added natural vitamin E helps protect the oil against oxidation.\r\n\r\nTake 1–3 capsules daily with a meal, following the manufacturer's instructions.\r\n\r\nContains fish and bovine gelatin. Not suitable for vegetarians or vegans. Consult your doctor before use if taking aspirin or oral anticoagulants. Do not exceed the recommended daily intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "pack_size",
+    "category": 8,
+    "brand": 6,
+    "price": "17.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T18:26:06.974Z",
+    "updated_at": "2026-11-24T18:57:57.510Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 26,
+  "fields": {
+    "name": "Lamberts Gentle Magnesium Bisglycinate 60 Capsules",
+    "slug": "lamberts-gentle-magnesium-bisglycinate-60-capsules",
+    "description": "Support your muscles. Keep your balance.\r\n\r\nLamberts Gentle Magnesium Bisglycinate provides 150 mg of elemental magnesium per capsule, bound to the amino acid glycine. This chelated form is designed for good absorption and gentle digestive tolerance.\r\n\r\nMagnesium contributes to normal muscle function, electrolyte balance and normal protein synthesis. It also supports normal nervous system and psychological function, helps reduce tiredness and fatigue, and contributes to the maintenance of normal bones.\r\n\r\nA convenient addition to your daily nutritional routine, from demanding training sessions to quieter recovery days.\r\n\r\nEach bottle contains 60 vegan capsules. Adults take 1–2 capsules daily with a meal, following the manufacturer's instructions.\r\n\r\nSupplemental magnesium above 250 mg daily may cause mild stomach upset. Do not combine with other magnesium-containing supplements. Consult a healthcare professional before use during pregnancy or breastfeeding. Do not exceed the recommended daily intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "colour",
+    "category": 8,
+    "brand": 6,
+    "price": "19.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T19:07:15.915Z",
+    "updated_at": "2026-11-24T19:07:15.915Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 27,
+  "fields": {
+    "name": "Solgar Vitamin D3 1000 IU 100 Softgels",
+    "slug": "solgar-vitamin-d3-1000-iu-100-softgels",
+    "description": "Strong bones. Supported muscles. Everyday foundations.\r\n\r\nSolgar Vitamin D3 provides 1000 IU (25 µg) of vitamin D per softgel in the cholecalciferol form.\r\n\r\nVitamin D contributes to normal muscle function, the maintenance of normal bones and teeth, and normal immune system function. It also supports the normal absorption and utilisation of calcium and phosphorus.\r\n\r\nA convenient daily addition to your nutritional routine, particularly when dietary vitamin D intake and sunlight exposure are limited.\r\n\r\nEach bottle contains 100 softgels, providing a 100-day supply at the recommended intake. Adults take one softgel daily, preferably with a meal, following the manufacturer's instructions.\r\n\r\nContains bovine gelatin and fish-derived ingredients. Not suitable for vegetarians or vegans. Consult a healthcare professional before use if pregnant, breastfeeding, taking medication or managing a medical condition. Do not exceed the recommended daily intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "colour",
+    "category": 8,
+    "brand": 5,
+    "price": "14.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T19:10:45.093Z",
+    "updated_at": "2026-11-24T19:10:45.093Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 28,
+  "fields": {
+    "name": "Lamberts A-Z Multi 60 Tablets",
+    "slug": "lamberts-a-z-multi-60-tablets",
+    "description": "Your daily foundations, from A to Zinc.\r\n\r\nLamberts A-Z Multi combines 23 nutrients in one convenient daily tablet, providing a practical way to complement your diet through busy days and active routines.\r\n\r\nThe formula includes vitamins A, C, D, E and K, alongside B-vitamins and minerals such as magnesium, iron, zinc and selenium. Many nutrients are provided at or above 100% of their Nutrient Reference Value.\r\n\r\nB-vitamins support normal energy metabolism, while iron and magnesium help reduce tiredness and fatigue. Vitamin D supports normal muscle function and the maintenance of normal bones, and vitamin C and zinc contribute to normal immune function.\r\n\r\nEach bottle contains 60 tablets, providing a 60-day supply. Take one tablet daily, following the manufacturer's instructions. Suitable for vegetarians.\r\n\r\nContains iron, which may be harmful to very young children if taken in excess. Keep out of sight and reach of children. Do not exceed the recommended daily intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "colour",
+    "category": 8,
+    "brand": 6,
+    "price": "14.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T19:17:52.359Z",
+    "updated_at": "2026-11-24T19:17:52.359Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 29,
+  "fields": {
+    "name": "Solgar L-Theanine 150mg 60 Vegetable Capsules",
+    "slug": "solgar-l-theanine-150mg-60-vegetable-capsules",
+    "description": "Make room for a calmer pace.\r\n\r\nSolgar L-Theanine provides 150 mg of Suntheanine® L-theanine per vegetable capsule. L-theanine is an amino acid naturally found in tea leaves, used in supplements to support relaxation and a calm, positive mood.\r\n\r\nThis free-form formula offers a simple addition to your wellbeing routine, whether you are navigating demanding days or making time to unwind after training.\r\n\r\nEach bottle contains 60 vegetable capsules. Adults take one capsule twice daily between meals, or as directed by a healthcare professional. Suitable for vegans.\r\n\r\nConsult a healthcare professional before use if pregnant, breastfeeding, taking medication or managing a medical condition. Do not exceed the recommended daily intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "colour",
+    "category": 8,
+    "brand": 5,
+    "price": "29.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T19:23:29.004Z",
+    "updated_at": "2026-11-24T19:23:29.004Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 30,
+  "fields": {
+    "name": "Solgar Meta-Flex 60 Tablets",
+    "slug": "solgar-meta-flex-60-tablets",
+    "description": "Keep moving towards your next ATHLOS.\r\n\r\nSolgar Meta-Flex combines glucosamine, chondroitin, MSM and BioCell Collagen® in a formula designed for the nutritional support of cartilage and joints.\r\n\r\nEach tablet provides 500 mg of shellfish-free glucosamine, 500 mg of OptiMSM® and 400 mg of chondroitin sulfate. The formula also includes 100 mg of BioCell Collagen®, providing hydrolysed type II collagen, naturally occurring chondroitin sulfate and hyaluronic acid.\r\n\r\nDeveloped for adults looking to support their joints through exercise, physical activity and everyday movement, Meta-Flex brings these selected ingredients together in one daily tablet.\r\n\r\nEach bottle contains 60 tablets, providing a 60-day supply. Adults take one tablet daily, preferably with a meal, following the manufacturer's instructions.\r\n\r\nConsult a healthcare professional before use if pregnant, breastfeeding, taking medication, including anticoagulants, or managing a medical condition. Do not exceed the recommended daily intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "colour",
+    "category": 8,
+    "brand": 5,
+    "price": "39.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T19:27:43.931Z",
+    "updated_at": "2026-11-24T19:27:43.931Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 31,
+  "fields": {
+    "name": "Optimum Nutrition Collagen Peptides 400g",
+    "slug": "optimum-nutrition-collagen-peptides-400g",
+    "description": "Support the movement behind your next ATHLOS.\r\n\r\nOptimum Nutrition Collagen Peptides combines hydrolysed collagen with vitamin C in an unflavoured powder that fits easily into your daily routine.\r\n\r\nVitamin C contributes to normal collagen formation for the normal function of cartilage. Designed with joint support in mind, the formula offers a convenient addition to an active lifestyle.\r\n\r\nEach 20 g serving provides 18 g of protein and 80 mg of vitamin C. The unflavoured powder can be mixed into water, coffee, smoothies or recipes without adding a flavoured shake to your day.\r\n\r\nEach 400 g tub provides 20 servings. Use one 20 g serving daily, prepared according to the product label instructions.\r\n\r\nNot suitable for vegetarians or vegans. Check the label for full ingredients and allergen information. Do not exceed the recommended daily intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "colour",
+    "category": 8,
+    "brand": 2,
+    "price": "24.90",
+    "stock": 20,
+    "is_active": true,
+    "created_at": "2026-11-24T19:30:49.168Z",
+    "updated_at": "2026-11-24T19:30:49.168Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 32,
+  "fields": {
+    "name": "Nature's Plus Collagen Peptides",
+    "slug": "natures-plus-collagen-peptides",
+    "description": "Keep movement part of your everyday story.\r\n\r\nNature's Plus Collagen Peptides combines six types of hydrolysed collagen — I, II, III, IV, V and X — from bovine, fish, chicken and eggshell membrane sources.\r\n\r\nDeveloped for nutritional support of joints, skin, hair and nails, the formula includes a protease enzyme to complement its hydrolysed collagen blend. The easy-to-mix powder fits into drinks and recipes, making your daily routine simple.\r\n\r\nChoose your option:\r\nUnflavoured — 294 g.\r\nChocolate — 378 g.\r\nBerry Lemonade — 364 g.\r\n\r\nThe unflavoured version provides 28 servings of 10.5 g, or 14 servings of 21 g. Chocolate provides 14 servings of 27 g, while Berry Lemonade provides 14 servings of 26 g.\r\n\r\nMix your chosen serving with approximately 240 ml of liquid, following the instructions on the selected product's label.\r\n\r\nContains fish and eggs. Not suitable for vegetarians or vegans. Do not exceed the recommended intake. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Keep out of reach of children.",
+    "variant_type": "flavour",
+    "category": 8,
+    "brand": 12,
+    "price": "39.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T19:40:25.292Z",
+    "updated_at": "2026-11-24T19:40:25.293Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 33,
+  "fields": {
+    "name": "Dymatize ISO100 Hydrolyzed 2.27kg",
+    "slug": "dymatize-iso100-hydrolyzed-227kg",
+    "description": "Train hard. Fuel your next ATHLOS.\r\n\r\nDymatize ISO100 Hydrolyzed combines hydrolysed whey protein isolate and whey protein isolate in an easy-mixing shake designed to support muscle-building and recovery goals.\r\n\r\nEach serving provides 25 g of protein, including naturally occurring essential amino acids. Protein contributes to the growth and maintenance of muscle mass, making ISO100 a convenient way to complement your daily protein intake alongside regular training.\r\n\r\nChoose Gourmet Chocolate for a rich chocolate shake or Gourmet Vanilla for a versatile classic.\r\n\r\nAvailable in approximately 2.27 kg tubs. The pictured Gourmet Chocolate tub provides 71 servings, while Gourmet Vanilla provides 76 servings. Serving sizes vary by flavour: follow the instructions on your selected tub.\r\n\r\nMix with water, milk or a suitable milk alternative. Enjoy after training or whenever you need a convenient addition to your daily protein intake.\r\n\r\nContains milk. Check the selected flavour's label for full ingredients and allergen information. Not suitable for vegans. Food supplements should not replace a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "flavour",
+    "category": 4,
+    "brand": 13,
+    "price": "99.86",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T19:50:53.323Z",
+    "updated_at": "2026-11-24T19:53:19.240Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 34,
+  "fields": {
+    "name": "Myprotein Vegan Protein Blend 1kg",
+    "slug": "myprotein-vegan-protein-blend-1kg",
+    "description": "Plant-powered. Goal-driven.\r\n\r\nMyprotein Vegan Protein Blend combines pea and fava bean protein isolates in a convenient plant-based shake, designed to complement your training and everyday nutrition.\r\n\r\nThe blend provides all nine essential amino acids. Protein contributes to the growth and maintenance of muscle mass, making it a practical option for vegan athletes and anyone looking to include more plant-based protein in their diet.\r\n\r\nChoose Chocolate for a rich cocoa flavour or Strawberry for a fruity alternative.\r\n\r\nEach 1 kg pouch provides approximately 33 servings of 30 g. Strawberry provides 22 g of protein per serving; nutritional values vary by flavour.\r\n\r\nMix 30 g with approximately 250 ml of water or a suitable plant-based drink. Enjoy after training, between meals, or added to oats and smoothies.\r\n\r\nSuitable for vegans and vegetarians. Manufactured in a facility that also handles milk. Check the selected flavour's label for full ingredients and allergen information. Use alongside a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "flavour",
+    "category": 4,
+    "brand": 4,
+    "price": "29.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T19:57:09.589Z",
+    "updated_at": "2026-11-24T19:57:09.589Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 35,
+  "fields": {
+    "name": "Optimum Nutrition Gold Standard 100% Casein 924g",
+    "slug": "optimum-nutrition-gold-standard-100-casein-924g",
+    "description": "Your training ends. Your nutrition keeps going.\r\n\r\nOptimum Nutrition Gold Standard 100% Casein provides slow-digesting micellar casein protein, making it a convenient choice between meals or before bed as part of your daily protein routine.\r\n\r\nEach serving provides approximately 24 g of protein to support the growth and maintenance of muscle mass. Unlike whey, micellar casein digests more slowly, providing a gradual release of amino acids.\r\n\r\nChoose Chocolate Supreme for a rich chocolate flavour or Creamy Vanilla for a smooth classic. Both mix into a thick, creamy shake.\r\n\r\nEach 924 g tub provides approximately 28 servings. Mix a serving of approximately 33 g with 300–360 ml of cold water, following the instructions on your selected flavour's label.\r\n\r\nSuitable for vegetarians. Contains milk and may contain traces of gluten, eggs, soy, nuts and peanuts. Not suitable for vegans. Use alongside a varied, balanced diet and a healthy lifestyle. Store in a cool, dry place.",
+    "variant_type": "flavour",
+    "category": 4,
+    "brand": 2,
+    "price": "39.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T20:03:00.032Z",
+    "updated_at": "2026-11-24T20:03:00.032Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 36,
+  "fields": {
+    "name": "ESN Designer Whey Protein 908g",
+    "slug": "esn-designer-whey-protein-908g",
+    "description": "Strong sessions. Consistent habits. Protein that fits your routine.\r\n\r\nESN Designer Whey combines whey protein concentrate and whey protein isolate in a creamy shake that makes it easier to meet your daily protein needs. Protein contributes to the growth and maintenance of muscle mass, making it a practical addition to your strength training routine.\r\n\r\nChoose Milk Chocolate for a classic chocolate shake, Cinnamon Cereal for a breakfast-inspired flavour, or White Chocolate Pistachio for something a little different.\r\n\r\nEach 908 g tub provides approximately 30 servings. Mix 30 g of powder with 200 ml of water or milk and shake well. Enjoy after training or whenever a protein shake fits your day. Using milk changes the nutritional values of the prepared drink.\r\n\r\nContains milk. Ingredients, allergens and nutritional values vary by flavour; check the selected product label.",
+    "variant_type": "flavour",
+    "category": 4,
+    "brand": 9,
+    "price": "39.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T20:11:40.397Z",
+    "updated_at": "2026-11-24T20:12:25.868Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 37,
+  "fields": {
+    "name": "ESN Designer Plant Based Protein 960g",
+    "slug": "esn-designer-plant-based-protein-960g",
+    "description": "Plant-powered protein. Built around your training.\r\n\r\nESN Designer Plant Based Protein combines pea, hemp and sunflower protein, enriched with L-leucine and L-methionine for a complete essential amino acid profile. This vegan formula provides a convenient way to support your daily protein intake, with protein contributing to the growth and maintenance of muscle mass.\r\n\r\nChoose Dark Cookies for a chocolate-and-cookie flavour or Cinnamon Cereal for a cinnamon-inspired shake. Enjoy after training or add to porridge and bowls.\r\n\r\nEach tub contains 960 g. Mix 30 g of powder with approximately 300 ml of water or a plant-based drink. Adjust the liquid to your preferred consistency.\r\n\r\nMade without soy or lactose. Check the selected flavour’s label for full ingredients, allergens and nutritional values.",
+    "variant_type": "flavour",
+    "category": 4,
+    "brand": 9,
+    "price": "49.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T20:19:30.196Z",
+    "updated_at": "2026-11-24T20:19:30.196Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 38,
+  "fields": {
+    "name": "ESN Ultrapure Creatine Monohydrate",
+    "slug": "esn-ultrapure-creatine-monohydrate",
+    "description": "Your next strong session starts with consistent habits.\r\n\r\nESN Ultrapure Creatine Monohydrate is a finely milled creatine powder that fits easily into your daily training routine. The unflavoured formula can be mixed with water, juice or your usual protein shake.\r\n\r\nCreatine increases physical performance in successive bursts of short-term, high-intensity exercise. This beneficial effect is obtained with a daily intake of 3 g of creatine, making it a practical addition to routines built around strength training, sprinting and repeated explosive efforts.\r\n\r\nChoose the 250 g tub or the larger 500 g pouch. Both contain the same unflavoured creatine monohydrate formula.\r\n\r\nMix one daily serving of 3.5 g of powder, providing approximately 3 g of creatine, with 100 ml of water or another drink, following the manufacturer's instructions.\r\n\r\nDesigned for adults performing high-intensity exercise. Do not exceed the recommended daily intake. Food supplements should complement a varied, balanced diet and a healthy lifestyle.",
+    "variant_type": "flavour_weight",
+    "category": 5,
+    "brand": 9,
+    "price": "16.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T20:28:42.222Z",
+    "updated_at": "2026-11-24T20:29:55.272Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 39,
+  "fields": {
+    "name": "SiS GO Hydro Electrolyte Tablets",
+    "slug": "sis-go-hydro-electrolyte-tablets",
+    "description": "From your first kilometres to your longest training run, make hydration part of the plan.\r\n\r\nSiS GO Hydro effervescent tablets dissolve in water to create a refreshing, low-calorie electrolyte drink. The formula contains sodium, potassium, calcium and magnesium, with added B vitamins.\r\n\r\nDesigned for convenient hydration around exercise, each tube contains 20 tablets — easy to keep in your training bag and prepare before heading out. Choose Berry or Pineapple & Mango.\r\n\r\nDissolve one tablet in 500 ml of water and allow it to dissolve fully before drinking. Consume the prepared drink within 24 hours and do not exceed four tablets per day, following the manufacturer's directions.\r\n\r\nGO Hydro provides electrolytes rather than substantial carbohydrate fuel. For longer runs, plan your energy intake separately alongside your hydration.",
+    "variant_type": "flavour",
+    "category": 7,
+    "brand": 14,
+    "price": "9.86",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T20:36:18.295Z",
+    "updated_at": "2026-11-24T20:36:18.295Z"
+  }
+},
+{
+  "model": "shop.product",
+  "pk": 40,
+  "fields": {
+    "name": "SiS REGO Rapid Recovery 500g",
+    "slug": "sis-rego-rapid-recovery-500g",
+    "description": "The finish line is part of the journey. Recovery prepares you for what comes next.\r\n\r\nSiS REGO Rapid Recovery combines carbohydrates and soy protein in a convenient post-exercise shake, designed for runners, cyclists and endurance athletes.\r\n\r\nEach 50 g serving provides 21 g of protein, with carbohydrates to support your post-training fuelling routine. Protein contributes to the growth and maintenance of muscle mass. The formula also includes added L-leucine, vitamins and minerals, including vitamin B6, which contributes to the reduction of tiredness and fatigue.\r\n\r\nSuitable for vegans, REGO offers a plant-based recovery option after demanding training sessions and races. Choose Chocolate or Vanilla.\r\n\r\nEach 500 g pouch provides 10 servings. Mix 50 g of powder with 500 ml of cold water and shake thoroughly. Enjoy after exercise as part of your recovery routine, alongside adequate fluids and balanced meals.\r\n\r\nContains soya. Check the selected flavour’s packaging for full ingredients and nutritional information.",
+    "variant_type": "flavour",
+    "category": 7,
+    "brand": 14,
+    "price": "24.90",
+    "stock": 0,
+    "is_active": true,
+    "created_at": "2026-11-24T20:43:06.129Z",
+    "updated_at": "2026-11-24T20:43:06.129Z"
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 1,
+  "fields": {
+    "product": 1,
+    "variant": null,
+    "image": "products/athlos-shaker-black-cobalt.webp",
+    "alt_text": "Black ATHLOS shaker with cobalt blue lid and white logo",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 2,
+  "fields": {
+    "product": 2,
+    "variant": null,
+    "image": "products/athlos-tumbler-pearl-cream.webp",
+    "alt_text": "ATHLOS Thermal Tumbler 1.2L in pearl cream with handle and straw",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 3,
+  "fields": {
+    "product": 2,
+    "variant": 3,
+    "image": "products/athlos-tumbler-cream-gym.webp",
+    "alt_text": "Woman drinking from the Pearl Cream ATHLOS tumbler after a workout",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 4,
+  "fields": {
+    "product": 2,
+    "variant": 5,
+    "image": "products/athlos-tumbler-lilac-office.webp",
+    "alt_text": "Man using the Metallic Lilac ATHLOS tumbler at his office desk",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 5,
+  "fields": {
+    "product": 2,
+    "variant": 4,
+    "image": "products/athlos-tumbler-black-components.webp",
+    "alt_text": "Metallic Black ATHLOS tumbler with its lid and reusable straw shown separately",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 6,
+  "fields": {
+    "product": 2,
+    "variant": 4,
+    "image": "products/athlos-tumbler-black-features.webp",
+    "alt_text": "ATHLOS tumbler features: reusable stainless steel, BPA-free lid and straw, and drinks kept cold for up to 24 hours",
+    "position": 2
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 7,
+  "fields": {
+    "product": 3,
+    "variant": null,
+    "image": "products/athlos-towel-black-main.webp",
+    "alt_text": "Black ATHLOS training towel with RESTING GYM FACE embroidery",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 8,
+  "fields": {
+    "product": 3,
+    "variant": 6,
+    "image": "products/athlos-towel-black-bench.webp",
+    "alt_text": "Black ATHLOS training towel laid across a gym bench",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 9,
+  "fields": {
+    "product": 3,
+    "variant": 7,
+    "image": "products/athlos-towel-magenta-trail.webp",
+    "alt_text": "Trail runner using the magenta ATHLOS towel after finishing a race",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 10,
+  "fields": {
+    "product": 3,
+    "variant": 8,
+    "image": "products/athlos-towel-cobalt-island.webp",
+    "alt_text": "Cobalt blue ATHLOS towel hanging on a Greek island balcony overlooking the sea",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 11,
+  "fields": {
+    "product": 4,
+    "variant": null,
+    "image": "products/athlos-backpack-purple-main.webp",
+    "alt_text": "Sand ATHLOS backpack with large black heroine artwork",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 12,
+  "fields": {
+    "product": 4,
+    "variant": 9,
+    "image": "products/athlos-backpack-sand-gym.webp",
+    "alt_text": "Sand ATHLOS backpack hanging from a wheelchair during a gym break",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 13,
+  "fields": {
+    "product": 4,
+    "variant": 10,
+    "image": "products/athlos-backpack-purple-open.webp",
+    "alt_text": "Open purple ATHLOS backpack showing laptop sleeve, notebook and internal zipped pocket",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 14,
+  "fields": {
+    "product": 5,
+    "variant": null,
+    "image": "products/athlos-tank-mediocre-back.webp",
+    "alt_text": "Black ATHLOS training tank, back view with “The world needs mediocre people too” slogan",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 15,
+  "fields": {
+    "product": 5,
+    "variant": null,
+    "image": "products/athlos-tank-mediocre-front.webp",
+    "alt_text": "Black ATHLOS training tank, front view with small white chest logo",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 16,
+  "fields": {
+    "product": 5,
+    "variant": null,
+    "image": "products/athlos-tank-mediocre-gym.webp",
+    "alt_text": "Man wearing the black ATHLOS Mediocre training tank at the gym",
+    "position": 2
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 17,
+  "fields": {
+    "product": 6,
+    "variant": null,
+    "image": "products/athlos-tank-squat-back.webp",
+    "alt_text": "Cobalt blue ATHLOS training tank, back view with “When life gets heavy, squat that shit” slogan",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 18,
+  "fields": {
+    "product": 6,
+    "variant": null,
+    "image": "products/athlos-tank-squat-front.webp",
+    "alt_text": "Cobalt blue ATHLOS training tank, front view with small white chest logo",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 19,
+  "fields": {
+    "product": 6,
+    "variant": null,
+    "image": "products/athlos-tank-squat-gym.webp",
+    "alt_text": "Woman wearing the cobalt blue ATHLOS Squat training tank at the gym",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 20,
+  "fields": {
+    "product": 7,
+    "variant": null,
+    "image": "products/athlos-duffel-main.webp",
+    "alt_text": "Black ATHLOS training duffel with hot pink zip details",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 21,
+  "fields": {
+    "product": 7,
+    "variant": null,
+    "image": "products/athlos-duffel-football.webp",
+    "alt_text": "Football player carrying the black ATHLOS duffel after a match",
+    "position": 1
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 22,
+  "fields": {
+    "product": 7,
+    "variant": null,
+    "image": "products/athlos-duffel-open.webp",
+    "alt_text": "Open ATHLOS duffel containing a pink shaker and cobalt blue training towel",
+    "position": 2
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 23,
+  "fields": {
+    "product": 9,
+    "variant": null,
+    "image": "products/on-micronised-creatine-317g.webp",
+    "alt_text": "Optimum Nutrition Micronised Creatine Powder, unflavoured 317 g tub",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 24,
+  "fields": {
+    "product": 10,
+    "variant": null,
+    "image": "products/on-creatine-capsules-elite-200.webp",
+    "alt_text": "Optimum Nutrition Creatine Capsules Elite, 200-capsule bottle",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 25,
+  "fields": {
+    "product": 16,
+    "variant": null,
+    "image": "products/myprotein-caffeine-pro-100-tablets.jpg",
+    "alt_text": "Myvitamins Caffeine Pro, 100 tablets",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 26,
+  "fields": {
+    "product": 17,
+    "variant": null,
+    "image": "products/esn-female-cycle-support-90-capsules.webp",
+    "alt_text": "ESN Female Cycle Support bottle containing 90 vegan capsules",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 27,
+  "fields": {
+    "product": 18,
+    "variant": null,
+    "image": "products/esn-athlete-stack-women-powder-peach-390g.webp",
+    "alt_text": "ESN Athlete Stack Women Powder peach flavour 390 g tub",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 28,
+  "fields": {
+    "product": 19,
+    "variant": null,
+    "image": "products/animal-power-balance-30-packs.webp",
+    "alt_text": "Animal Power Balance women's supplement container with 30 daily capsule packs",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 29,
+  "fields": {
+    "product": 20,
+    "variant": null,
+    "image": "products/applied-nutrition-menopause-complex-60-capsules.webp",
+    "alt_text": "Applied Nutrition Menopause Complex bottle containing 60 capsules",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 30,
+  "fields": {
+    "product": 21,
+    "variant": null,
+    "image": "products/esn-testo-support-120-capsules.webp",
+    "alt_text": "ESN Testo Support bottle containing 120 capsules",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 31,
+  "fields": {
+    "product": 22,
+    "variant": null,
+    "image": "products/animal-cuts-42-packs.webp",
+    "alt_text": "Animal Cuts supplement container with 42 capsule packs",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 33,
+  "fields": {
+    "product": 24,
+    "variant": null,
+    "image": "products/viviscal-man-60-tablets.webp",
+    "alt_text": "Viviscal Man hair nourishment supplement box",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 34,
+  "fields": {
+    "product": 26,
+    "variant": null,
+    "image": "products/lamberts-gentle-magnesium-bisglycinate-60-capsules.webp",
+    "alt_text": "Lamberts Gentle Magnesium Bisglycinate bottle containing 60 capsules",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 35,
+  "fields": {
+    "product": 27,
+    "variant": null,
+    "image": "products/solgar-vitamin-d3-1000iu-100-softgels.webp",
+    "alt_text": "Solgar Vitamin D3 1000 IU bottle containing 100 softgels",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 36,
+  "fields": {
+    "product": 28,
+    "variant": null,
+    "image": "products/lamberts-a-z-multi-60-tablets.webp",
+    "alt_text": "Lamberts A-Z Multi multivitamins and minerals bottle containing 60 tablets",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 37,
+  "fields": {
+    "product": 29,
+    "variant": null,
+    "image": "products/solgar-l-theanine-150mg-60-capsules.webp",
+    "alt_text": "Solgar L-Theanine 150 mg bottle containing 60 vegetable capsules",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 38,
+  "fields": {
+    "product": 30,
+    "variant": null,
+    "image": "products/solgar-meta-flex-60-tablets.webp",
+    "alt_text": "Solgar Meta-Flex joint support supplement bottle containing 60 tablets",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productimage",
+  "pk": 39,
+  "fields": {
+    "product": 31,
+    "variant": null,
+    "image": "products/on-collagen-peptides-400g.webp",
+    "alt_text": "Optimum Nutrition Collagen Peptides unflavoured 400 g tub",
+    "position": 0
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 1,
+  "fields": {
+    "product": 1,
+    "name": "Black / Cobalt",
+    "sku": "ATH-SHK700-BLK",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-shaker-black-cobalt.webp",
+    "alt_text": "Black ATHLOS shaker with cobalt blue lid and white logo",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 2,
+  "fields": {
+    "product": 1,
+    "name": "Pink / Black",
+    "sku": "ATH-SHK700-PNK",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-shaker-pink-black.webp",
+    "alt_text": "Pink ATHLOS shaker with black lid and black logo",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 3,
+  "fields": {
+    "product": 2,
+    "name": "Pearl Cream",
+    "sku": "ATH-TMB1200-CRM",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-tumbler-pearl-cream.webp",
+    "alt_text": "ATHLOS Thermal Tumbler 1.2L in pearl cream with handle and straw",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 4,
+  "fields": {
+    "product": 2,
+    "name": "Metallic Black",
+    "sku": "ATH-TMB1200-BLK",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-tumbler-metallic-black.webp",
+    "alt_text": "ATHLOS Thermal Tumbler 1.2L in metallic black with handle and straw",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 5,
+  "fields": {
+    "product": 2,
+    "name": "Metallic Lilac",
+    "sku": "ATH-TMB1200-LIL",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-tumbler-metallic-lilac.webp",
+    "alt_text": "ATHLOS Thermal Tumbler 1.2L in metallic lilac with handle and straw",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 6,
+  "fields": {
+    "product": 3,
+    "name": "Black",
+    "sku": "ATH-TWL50100-BLK",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-towel-black-main.webp",
+    "alt_text": "Black ATHLOS training towel with RESTING GYM FACE embroidery",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 7,
+  "fields": {
+    "product": 3,
+    "name": "Magenta",
+    "sku": "ATH-TWL50100-MAG",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-towel-magenta-main.webp",
+    "alt_text": "Magenta ATHLOS training towel with STRONG OPINIONS. STRONGER LEGS. embroidery",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 8,
+  "fields": {
+    "product": 3,
+    "name": "Cobalt Blue",
+    "sku": "ATH-TWL50100-COB",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-towel-cobalt-main.webp",
+    "alt_text": "Cobalt blue ATHLOS training towel with DO NOT DISTURB embroidery",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 9,
+  "fields": {
+    "product": 4,
+    "name": "Sand / Black",
+    "sku": "ATH-BPK25-SND",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-backpack-sand-main.webp",
+    "alt_text": "Sand ATHLOS backpack with large black heroine artwork",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 10,
+  "fields": {
+    "product": 4,
+    "name": "Purple / Neon Pink",
+    "sku": "ATH-BPK25-PUR",
+    "stock": 15,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/athlos-backpack-purple-main.webp",
+    "alt_text": "Purple ATHLOS backpack with large neon pink heroine artwork",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 11,
+  "fields": {
+    "product": 5,
+    "name": "S",
+    "sku": "ATH-TNK-MED-S",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 12,
+  "fields": {
+    "product": 5,
+    "name": "M",
+    "sku": "ATH-TNK-MED-M",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 13,
+  "fields": {
+    "product": 5,
+    "name": "L",
+    "sku": "ATH-TNK-MED-L",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 14,
+  "fields": {
+    "product": 5,
+    "name": "XL",
+    "sku": "ATH-TNK-MED-XL",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 15,
+  "fields": {
+    "product": 6,
+    "name": "S",
+    "sku": "ATH-TNK-SQT-S",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 16,
+  "fields": {
+    "product": 6,
+    "name": "M",
+    "sku": "ATH-TNK-SQT-M",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 17,
+  "fields": {
+    "product": 6,
+    "name": "L",
+    "sku": "ATH-TNK-SQT-L",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 18,
+  "fields": {
+    "product": 6,
+    "name": "XL",
+    "sku": "ATH-TNK-SQT-XL",
+    "stock": 10,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "",
+    "alt_text": "",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 19,
+  "fields": {
+    "product": 8,
+    "name": "Double Rich Chocolate — 900 g",
+    "sku": "ON-GSW-CHO-900",
+    "stock": 10,
+    "flavour": "Double Rich Chocolate",
+    "weight_grams": 900,
+    "price": "39.90",
+    "image": "products/variants/on-whey-chocolate-small.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey — Double Rich Chocolate, small tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 20,
+  "fields": {
+    "product": 8,
+    "name": "Double Rich Chocolate — 2.27 kg",
+    "sku": "ON-GSW-CHO-2270",
+    "stock": 10,
+    "flavour": "Double Rich Chocolate",
+    "weight_grams": 2270,
+    "price": "74.90",
+    "image": "products/variants/on-whey-chocolate-large.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey — Double Rich Chocolate, large tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 21,
+  "fields": {
+    "product": 8,
+    "name": "French Vanilla Crème — 900 g",
+    "sku": "ON-GSW-VAN-900",
+    "stock": 10,
+    "flavour": "French Vanilla Crème",
+    "weight_grams": 900,
+    "price": "39.90",
+    "image": "products/variants/on-whey-french-vanilla-small.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey — French Vanilla Crème, small tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 22,
+  "fields": {
+    "product": 8,
+    "name": "French Vanilla Crème — 2.27 kg",
+    "sku": "ON-GSW-VAN-2270",
+    "stock": 10,
+    "flavour": "French Vanilla Crème",
+    "weight_grams": 2270,
+    "price": "74.90",
+    "image": "products/variants/on-whey-french-vanilla-large.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey — French Vanilla Crème, large tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 23,
+  "fields": {
+    "product": 8,
+    "name": "Delicious Strawberry — 900 g",
+    "sku": "ON-GSW-STR-900",
+    "stock": 10,
+    "flavour": "Delicious Strawberry",
+    "weight_grams": 900,
+    "price": "39.90",
+    "image": "products/variants/on-whey-strawberry-small.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey — Delicious Strawberry, small tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 24,
+  "fields": {
+    "product": 8,
+    "name": "Delicious Strawberry — 2.27 kg",
+    "sku": "ON-GSW-STR-2270",
+    "stock": 10,
+    "flavour": "Delicious Strawberry",
+    "weight_grams": 2270,
+    "price": "74.90",
+    "image": "products/variants/on-whey-strawberry-large.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey — Delicious Strawberry, large tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 25,
+  "fields": {
+    "product": 8,
+    "name": "Banana Cream — 900 g",
+    "sku": "ON-GSW-BAN-900",
+    "stock": 10,
+    "flavour": "Banana Cream",
+    "weight_grams": 900,
+    "price": "39.90",
+    "image": "products/variants/on-whey-banana-small.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey —Banana Cream, small tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 26,
+  "fields": {
+    "product": 8,
+    "name": "Banana Cream — 2.27 kg",
+    "sku": "ON-GSW-BAN-2270",
+    "stock": 10,
+    "flavour": "Banana Cream",
+    "weight_grams": 2270,
+    "price": "74.90",
+    "image": "products/variants/on-whey-banana-large.webp",
+    "alt_text": "Optimum Nutrition Gold Standard Whey —Banana Cream, large tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 27,
+  "fields": {
+    "product": 9,
+    "name": "Unflavoured — 317 g",
+    "sku": "ON-CRT-317",
+    "stock": 15,
+    "flavour": "Unflavoured",
+    "weight_grams": 317,
+    "price": "24.90",
+    "image": "products/variants/on-micronised-creatine-317g.webp",
+    "alt_text": "Optimum Nutrition Micronised Creatine Powder, unflavoured 317 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 28,
+  "fields": {
+    "product": 9,
+    "name": "Unflavoured — 634 g",
+    "sku": "ON-CRT-634",
+    "stock": 15,
+    "flavour": "Unflavoured",
+    "weight_grams": 634,
+    "price": "39.90",
+    "image": "products/variants/on-micronised-creatine-634g.webp",
+    "alt_text": "Optimum Nutrition Micronised Creatine Powder, unflavoured 634 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 29,
+  "fields": {
+    "product": 11,
+    "name": "Orange",
+    "sku": "AN-ELECTRO-ORANGE-20",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/applied-nutrition-electrolytes-orange-20-tablets.webp",
+    "alt_text": "Applied Nutrition electrolyte tablets, Orange, 20 tablets",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 30,
+  "fields": {
+    "product": 11,
+    "name": "Lemon & Lime",
+    "sku": "AN-ELECTRO-LEMON-LIME-20",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/applied-nutrition-electrolytes-lemon-lime-20-tablets.webp",
+    "alt_text": "Applied Nutrition electrolyte tablets, Lemon & Lime, 20 tablets",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 31,
+  "fields": {
+    "product": 12,
+    "name": "Icy Blue Raz",
+    "sku": "AN-AMINO-BLUE-390",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/applied-nutrition-amino-fuel-icy-blue-raz-390g.webp",
+    "alt_text": "Applied Nutrition Amino Fuel EAA, Icy Blue Raz, 390 g",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 32,
+  "fields": {
+    "product": 12,
+    "name": "Fruit Burst",
+    "sku": "AN-AMINO-FRUIT-390",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/applied-nutrition-amino-fuel-fruit-burst-390g.webp",
+    "alt_text": "Applied Nutrition Amino Fuel EAA, Fruit Burst, 390 g",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 33,
+  "fields": {
+    "product": 13,
+    "name": "Blue Raspberry",
+    "sku": "MP-PRE-BLUE-30",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/myprotein-the-pre-workout-blue-raspberry.png",
+    "alt_text": "Myprotein THE Pre-Workout, Blue Raspberry",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 34,
+  "fields": {
+    "product": 13,
+    "name": "Orange, Mango & Passionfruit",
+    "sku": "MP-PRE-ORANGE-30",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/myprotein-the-pre-workout-orange-mango-passionfruit.jpg",
+    "alt_text": "Myprotein THE Pre-Workout, Orange Mango & Passionfruit",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 35,
+  "fields": {
+    "product": 14,
+    "name": "Blue Raspberry",
+    "sku": "ON-PUMP-BLUE-380",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/on-platinum-pump-blue-raspberry-380g.jpg",
+    "alt_text": "Optimum Nutrition Platinum Pump, Blue Raspberry, 380 g",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 36,
+  "fields": {
+    "product": 14,
+    "name": "Lemon Lime",
+    "sku": "ON-PUMP-LEMON-380",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/on-platinum-pump-lemon-lime-380g.jpg",
+    "alt_text": "Optimum Nutrition Platinum Pump, Lemon Lime, 380 g",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 37,
+  "fields": {
+    "product": 15,
+    "name": "Citrus Mango",
+    "sku": "ON-AMPED-CITRUS-360",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/on-amped-citrus-mango-360g.jpg",
+    "alt_text": "Optimum Nutrition AMPED Pre-Workout, Citrus Mango, 360 g",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 38,
+  "fields": {
+    "product": 15,
+    "name": "Tropical Fury",
+    "sku": "ON-AMPED-TROPICAL-360",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": null,
+    "image": "products/variants/on-amped-tropical-fury-360g.jpg",
+    "alt_text": "Optimum Nutrition AMPED Pre-Workout, Tropical Fury, 360 g",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 39,
+  "fields": {
+    "product": 25,
+    "name": "60 Capsules",
+    "sku": "LAM-FISH-1100-60",
+    "stock": 20,
+    "flavour": "Lamberts Pure Fish Oil 1100 mg bottle containing 60 capsules",
+    "weight_grams": null,
+    "price": "17.90",
+    "image": "products/variants/lamberts-pure-fish-oil-1100mg-60-capsules.webp",
+    "alt_text": "Lamberts Pure Fish Oil 1100 mg bottle containing 60 capsules",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 40,
+  "fields": {
+    "product": 25,
+    "name": "120 Capsules",
+    "sku": "LAM-FISH-1100-120",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": "29.90",
+    "image": "products/variants/lamberts-pure-fish-oil-1100mg-120-capsules.webp",
+    "alt_text": "Lamberts Pure Fish Oil 1100 mg bottle containing 120 capsules",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 41,
+  "fields": {
+    "product": 25,
+    "name": "180 Capsules",
+    "sku": "LAM-FISH-1100-180",
+    "stock": 20,
+    "flavour": "",
+    "weight_grams": null,
+    "price": "39.90",
+    "image": "products/variants/lamberts-pure-fish-oil-1100mg-180-capsules.webp",
+    "alt_text": "Lamberts Pure Fish Oil 1100 mg bottle containing 180 capsules",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 42,
+  "fields": {
+    "product": 32,
+    "name": "Unflavoured — 294 g",
+    "sku": "NP-COLL-UNF-294",
+    "stock": 20,
+    "flavour": "Unflavoured",
+    "weight_grams": 294,
+    "price": "39.90",
+    "image": "products/variants/natures-plus-collagen-unflavoured-294g.webp",
+    "alt_text": "Nature's Plus Collagen Peptides unflavoured 294 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 43,
+  "fields": {
+    "product": 32,
+    "name": "Chocolate — 378 g",
+    "sku": "NP-COLL-CHOC-378",
+    "stock": 20,
+    "flavour": "Chcolate",
+    "weight_grams": 378,
+    "price": "42.90",
+    "image": "products/variants/natures-plus-collagen-chocolate-378g.webp",
+    "alt_text": "Nature's Plus Collagen Peptides chocolate flavour 378 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 44,
+  "fields": {
+    "product": 32,
+    "name": "Berry Lemonade — 364 g",
+    "sku": "NP-COLL-BERRY-364",
+    "stock": 20,
+    "flavour": "Berry Lemonade",
+    "weight_grams": 364,
+    "price": "42.90",
+    "image": "products/variants/natures-plus-collagen-berry-lemonade-364g.webp",
+    "alt_text": "Nature's Plus Collagen Peptides berry lemonade flavour 364 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 45,
+  "fields": {
+    "product": 33,
+    "name": "Gourmet Chocolate",
+    "sku": "DYM-ISO-CHOC-2270",
+    "stock": 20,
+    "flavour": "Gourmet Chocolate",
+    "weight_grams": 2270,
+    "price": "99.90",
+    "image": "products/variants/dymatize-iso100-gourmet-chocolate-5lb.webp",
+    "alt_text": "Dymatize ISO100 Hydrolyzed Gourmet Chocolate 2.27 kg tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 46,
+  "fields": {
+    "product": 33,
+    "name": "Gourmet Vanilla",
+    "sku": "DYM-ISO-VAN-2270",
+    "stock": 20,
+    "flavour": "Gourmet Vanilla",
+    "weight_grams": 2270,
+    "price": "99.90",
+    "image": "products/variants/dymatize-iso100-gourmet-vanilla-5lb.webp",
+    "alt_text": "Dymatize ISO100 Hydrolyzed Gourmet Vanilla 2.27 kg tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 47,
+  "fields": {
+    "product": 34,
+    "name": "Chocolate",
+    "sku": "MP-VEGAN-CHOC-1000",
+    "stock": 20,
+    "flavour": "Chocolate",
+    "weight_grams": 1000,
+    "price": "29.90",
+    "image": "products/variants/myprotein-vegan-chocolate-1kg.webp",
+    "alt_text": "Myprotein Myvegan Vegan Protein Blend chocolate flavour 1 kg pouch",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 48,
+  "fields": {
+    "product": 34,
+    "name": "Strawberry",
+    "sku": "MP-VEGAN-STRAW-1000",
+    "stock": 20,
+    "flavour": "Strawberry",
+    "weight_grams": 1000,
+    "price": "29.90",
+    "image": "products/variants/myprotein-vegan-strawberry-1kg.webp",
+    "alt_text": "Myprotein Myvegan Impact Vegan Protein strawberry flavour 1 kg pouch",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 49,
+  "fields": {
+    "product": 35,
+    "name": "Chocolate Supreme",
+    "sku": "ON-CASEIN-CHOC-924",
+    "stock": 20,
+    "flavour": "Chocolate Supreme",
+    "weight_grams": 924,
+    "price": "39.90",
+    "image": "products/variants/on-casein-chocolate-supreme-924g.webp",
+    "alt_text": "Optimum Nutrition Gold Standard 100% Casein Chocolate Supreme 924 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 50,
+  "fields": {
+    "product": 35,
+    "name": "Creamy Vanilla",
+    "sku": "ON-CASEIN-VAN-924",
+    "stock": 20,
+    "flavour": "Creamy Vanilla",
+    "weight_grams": 924,
+    "price": "39.88",
+    "image": "products/variants/on-casein-creamy-vanilla-924g.webp",
+    "alt_text": "Optimum Nutrition Gold Standard 100% Casein Creamy Vanilla 924 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 51,
+  "fields": {
+    "product": 36,
+    "name": "Milk Chocolate",
+    "sku": "ESN-WHEY-CHOC-908",
+    "stock": 20,
+    "flavour": "Milk Chocolate",
+    "weight_grams": 908,
+    "price": "39.90",
+    "image": "products/variants/esn-designer-whey-milk-chocolate-908g.webp",
+    "alt_text": "ESN Designer Whey Protein Milk Chocolate 908 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 52,
+  "fields": {
+    "product": 36,
+    "name": "Cinnamon Cereal",
+    "sku": "ESN-WHEY-CIN-908",
+    "stock": 20,
+    "flavour": "Cinnamon Cereal",
+    "weight_grams": 908,
+    "price": "39.90",
+    "image": "products/variants/esn-designer-whey-cinnamon-cereal-908g.webp",
+    "alt_text": "ESN Designer Whey Protein Cinnamon Cereal 908 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 53,
+  "fields": {
+    "product": 36,
+    "name": "White Chocolate Pistachio",
+    "sku": "ESN-WHEY-PIST-908",
+    "stock": 20,
+    "flavour": "White Chocolate Pistachio",
+    "weight_grams": 908,
+    "price": "39.90",
+    "image": "products/variants/esn-designer-whey-white-chocolate-pistachio-908g.webp",
+    "alt_text": "ESN Designer Whey Protein White Chocolate Pistachio 908 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 54,
+  "fields": {
+    "product": 37,
+    "name": "Dark Cookies",
+    "sku": "ESN-PLANT-COOKIE-960",
+    "stock": 20,
+    "flavour": "Dark Cookies",
+    "weight_grams": 960,
+    "price": "49.90",
+    "image": "products/variants/esn-designer-plant-based-dark-cookies-960g.webp",
+    "alt_text": "ESN Designer Plant Based Protein Dark Cookies 960 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 55,
+  "fields": {
+    "product": 37,
+    "name": "Cinnamon Cereal",
+    "sku": "ESN-PLANT-CIN-960",
+    "stock": 20,
+    "flavour": "Cinnamon Cereal",
+    "weight_grams": 960,
+    "price": "49.90",
+    "image": "products/variants/esn-designer-plant-based-cinnamon-cereal-960g.webp",
+    "alt_text": "ESN Designer Plant Based Protein Cinnamon Cereal 960 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 56,
+  "fields": {
+    "product": 38,
+    "name": "250 g",
+    "sku": "ESN-CREA-UNF-250",
+    "stock": 20,
+    "flavour": "Unflavoured",
+    "weight_grams": 250,
+    "price": "16.90",
+    "image": "products/variants/esn-ultrapure-creatine-unflavoured-250g.webp",
+    "alt_text": "ESN Ultrapure Creatine Monohydrate Unflavoured 250 g tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 57,
+  "fields": {
+    "product": 38,
+    "name": "500 g",
+    "sku": "ESN-CREA-UNF-500",
+    "stock": 20,
+    "flavour": "Unflavoured",
+    "weight_grams": 500,
+    "price": "26.88",
+    "image": "products/variants/esn-ultrapure-creatine-unflavoured-500g.webp",
+    "alt_text": "ESN Ultrapure Creatine Monohydrate Unflavoured 500 g pouch",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 58,
+  "fields": {
+    "product": 39,
+    "name": "Berry",
+    "sku": "SIS-HYDRO-BERRY-20",
+    "stock": 20,
+    "flavour": "Berry",
+    "weight_grams": null,
+    "price": "9.90",
+    "image": "products/variants/sis-go-hydro-berry-20-tablets.webp",
+    "alt_text": "SiS GO Hydro Berry electrolyte tablets, tube of 20",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 59,
+  "fields": {
+    "product": 39,
+    "name": "Pineapple & Mango",
+    "sku": "SIS-HYDRO-PM-20",
+    "stock": 20,
+    "flavour": "Pineapple & Mango",
+    "weight_grams": null,
+    "price": "9.90",
+    "image": "products/variants/sis-go-hydro-pineapple-mango-20-tablets.webp",
+    "alt_text": "SiS GO Hydro Pineapple and Mango electrolyte tablets, tube of 20",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 60,
+  "fields": {
+    "product": 40,
+    "name": "Chocolate",
+    "sku": "SIS-REGO-CHOC-500",
+    "stock": 20,
+    "flavour": "Chocolate",
+    "weight_grams": 500,
+    "price": "24.90",
+    "image": "products/variants/sis-rego-rapid-recovery-chocolate-500g.webp",
+    "alt_text": "SiS REGO Rapid Recovery Chocolate 500 g pouch",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 61,
+  "fields": {
+    "product": 40,
+    "name": "Vanilla",
+    "sku": "SIS-REGO-VAN-500",
+    "stock": 0,
+    "flavour": "Vanilla",
+    "weight_grams": 500,
+    "price": "24.90",
+    "image": "products/variants/sis-rego-rapid-recovery-vanilla-500g.webp",
+    "alt_text": "SiS REGO Rapid Recovery Vanilla 500 g pouch",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 62,
+  "fields": {
+    "product": 23,
+    "name": "Chocolate Peanut Butter — 2.73 kg",
+    "sku": "ON-MASS-CHOC-2730",
+    "stock": 20,
+    "flavour": "Chocolate Peanut Butter",
+    "weight_grams": 2730,
+    "price": "44.90",
+    "image": "products/variants/on-serious-mass-chocolate-peanut-butter-2730g.webp",
+    "alt_text": "Optimum Nutrition Serious Mass Chocolate Peanut Butter 2.73 kg tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 63,
+  "fields": {
+    "product": 23,
+    "name": "Chocolate Peanut Butter — 5.45 kg",
+    "sku": "ON-MASS-CPB-5450",
+    "stock": 20,
+    "flavour": "Chocolate Peanut Butter",
+    "weight_grams": 5450,
+    "price": "79.90",
+    "image": "products/variants/on-serious-mass-chocolate-peanut-butter-5450g.webp",
+    "alt_text": "Optimum Nutrition Serious Mass Chocolate Peanut Butter 5.45 kg bag",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 64,
+  "fields": {
+    "product": 23,
+    "name": "Cookies & Cream — 2.73 kg",
+    "sku": "ON-MASS-COOKIE-2730",
+    "stock": 20,
+    "flavour": "Cookies & Cream",
+    "weight_grams": 2730,
+    "price": "44.90",
+    "image": "products/variants/on-serious-mass-cookies-cream-2730g.webp",
+    "alt_text": "Optimum Nutrition Serious Mass Cookies and Cream 2.73 kg tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 65,
+  "fields": {
+    "product": 23,
+    "name": "Cookies & Cream — 5.45 kg",
+    "sku": "ON-MASS-COOKIE-5450",
+    "stock": 20,
+    "flavour": "Cookies & Cream",
+    "weight_grams": 5450,
+    "price": "79.90",
+    "image": "products/variants/on-serious-mass-cookies-cream-5450g.webp",
+    "alt_text": "Optimum Nutrition Serious Mass Cookies and Cream 5.45 kg bag",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 66,
+  "fields": {
+    "product": 23,
+    "name": "Banana — 2.73 kg",
+    "sku": "ON-MASS-BAN-2730",
+    "stock": 20,
+    "flavour": "Banana",
+    "weight_grams": 2730,
+    "price": "44.90",
+    "image": "products/variants/on-serious-mass-banana-2730g.webp",
+    "alt_text": "Optimum Nutrition Serious Mass Banana 2.73 kg tub",
+    "is_active": true
+  }
+},
+{
+  "model": "shop.productvariant",
+  "pk": 67,
+  "fields": {
+    "product": 23,
+    "name": "Banana — 5.45 kg",
+    "sku": "ON-MASS-BAN-5450",
+    "stock": 20,
+    "flavour": "Banana",
+    "weight_grams": 5450,
+    "price": "79.90",
+    "image": "products/variants/on-serious-mass-banana-5450g.webp",
+    "alt_text": "Optimum Nutrition Serious Mass Banana 5.45 kg bag",
+    "is_active": true
+  }
+}
+]

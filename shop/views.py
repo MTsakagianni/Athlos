@@ -1,6 +1,11 @@
+from math import ceil
+
 from django.contrib import messages
-from django.db.models import DecimalField, Exists, F, OuterRef, Q, Subquery
+from django.db.models import (
+    Case, DecimalField, Exists, F, IntegerField, Max, OuterRef, Q, Subquery, Value, When,
+)
 from django.db.models.functions import Coalesce
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -8,10 +13,6 @@ from django.views.decorators.http import require_POST
 from .favourites import favourite_key as build_favourite_key, get_favourite_keys
 from .forms import ProductFilterForm
 from .models import Category, Product, ProductVariant
-from django.http import Http404, JsonResponse
-
-from math import ceil
-from django.db.models import Max
 
 
 def product_list(request):
@@ -19,6 +20,13 @@ def product_list(request):
     categories = (
         Category.objects
         .filter(parent__isnull=True)
+        .annotate(navigation_order=Case(
+            When(slug="sports-nutrition", then=Value(0)),
+            When(slug="training-equipment", then=Value(1)),
+            When(slug="athlos-originals", then=Value(2)),
+            default=Value(3), output_field=IntegerField(),
+        ))
+        .order_by("navigation_order", "name")
         .prefetch_related("subcategories")
     )
     selected_category = None
@@ -34,7 +42,7 @@ def product_list(request):
     search_query = request.GET.get("q", "").strip()
     form = ProductFilterForm(request.GET)
 
-    if category_slug:
+    if category_slug and request.GET.get("search_scope") != "all":
         selected_category = get_object_or_404(
             Category,
             slug=category_slug,
@@ -114,6 +122,8 @@ def product_list(request):
     if valid_filters:
         # Remember the catalogue context, not an arbitrary external return URL.
         params = request.GET.copy()
+        if selected_category is None:
+            params.pop("category", None)
         for key in list(params):
             if key not in {"category", "q", "brand", "min_price", "max_price"}:
                 params.pop(key)
@@ -123,7 +133,10 @@ def product_list(request):
         request.session["last_catalogue_url"] = catalogue_url
 
     filter_params = request.GET.copy()
-    filter_params.pop("category", None)
+    # Carry only supported filters into category links.
+    for key in list(filter_params):
+        if key not in {"q", "brand", "min_price", "max_price"}:
+            filter_params.pop(key)
 
     favourite_keys = get_favourite_keys(request)
 
@@ -347,7 +360,10 @@ def product_detail(request, slug):
             group for group in option_groups
             if len(group["choices"]) > 1
         ],
-        "variant_label": product.get_variant_type_display(),
+        "variant_label": (
+            "Weight" if uses_combinations and len(flavours) == 1
+            else product.get_variant_type_display()
+        ),
     }
     return render(request, "shop/product_detail.html", context)
 

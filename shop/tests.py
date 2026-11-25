@@ -100,7 +100,7 @@ class ShopTests(TestCase):
         self.assertEqual(response.context["continue_shopping_url"],
                          "/shop/?category=sports-nutrition&q=Whey&min_price=30")
         response = self.client.get(reverse("shop:product_detail", args=[self.product.slug]))
-        self.assertContains(response, ">Sports Nutrition</a>")
+        self.assertContains(response, '<a href="/shop/?category=sports-nutrition">Sports Nutrition</a>', html=True)
         self.assertEqual(response.context["continue_shopping_url"],
                          "/shop/?category=sports-nutrition&q=Whey&min_price=30")
 
@@ -145,3 +145,79 @@ class ShopTests(TestCase):
                                    {"variant": self.large.sku})
         gallery = response.context["variant_galleries"][self.large.sku]
         self.assertEqual([photo["url"] for photo in gallery], [self.large.image.url])
+
+    def test_catalogue_navigation_uses_business_order(self):
+        Category.objects.create(name="ATHLOS Originals", slug="athlos-originals")
+        Category.objects.create(name="Training Equipment", slug="training-equipment")
+        Category.objects.create(name="Accessories", slug="accessories")
+        response = self.client.get(reverse("shop:product_list"))
+        self.assertEqual([category.slug for category in response.context["categories"]],
+                         ["sports-nutrition", "training-equipment", "athlos-originals", "accessories"])
+
+    def test_category_search_stays_scoped_until_explicitly_changed(self):
+        category = Category.objects.create(name="Creatine", slug="creatine", parent=self.parent)
+        response = self.client.get(reverse("shop:product_list"), {"category": category.slug, "q": "Whey"})
+        self.assertEqual(response.context["product_count"], 0)
+        self.assertContains(response, "Searching in <strong>Creatine</strong>")
+        self.assertContains(response, 'name="search_scope" value="all"')
+
+    def test_search_all_preserves_query_and_brand_but_clears_category(self):
+        category = Category.objects.create(name="Creatine", slug="creatine", parent=self.parent)
+        response = self.client.get(reverse("shop:product_list"), {
+            "category": category.slug, "q": "Whey", "brand": self.brand.pk, "search_scope": "all",
+        })
+        self.assertIsNone(response.context["selected_category"])
+        self.assertEqual(response.context["product_count"], 1)
+        self.assertEqual(response.context["search_query"], "Whey")
+        self.assertNotIn("category=", self.client.session["last_catalogue_url"])
+        self.assertNotIn("search_scope", response.context["filter_query"])
+
+    def test_global_search_still_respects_price_filters(self):
+        response = self.client.get(reverse("shop:product_list"), {
+            "category": self.category.slug, "q": "Whey", "search_scope": "all", "max_price": 20,
+        })
+        self.assertEqual(response.context["product_count"], 0)
+
+    def test_search_text_is_escaped_in_results(self):
+        response = self.client.get(reverse("shop:product_list"), {"q": '<script>alert("x")</script>'})
+        self.assertNotContains(response, '<script>alert("x")</script>')
+        self.assertContains(response, "&lt;script&gt;")
+
+    def test_gold_hero_is_specific_to_its_collection(self):
+        for slug, title in [("for-her", "Her body."), ("for-him", "His goals.")]:
+            Category.objects.create(name=slug.title(), slug=slug, parent=self.parent)
+            response = self.client.get(reverse("shop:product_list"), {"category": slug})
+            self.assertContains(response, title)
+            self.assertContains(response, "Built around your routine")
+            self.assertContains(response, f"shop-catalogue--{slug}")
+        response = self.client.get(reverse("shop:product_list"), {"category": self.category.slug})
+        self.assertNotContains(response, "collection-hero__content")
+        self.assertNotContains(response, "collection-products-title")
+
+    def test_single_flavour_is_labelled_as_weight(self):
+        response = self.client.get(reverse("shop:product_detail", args=[self.product.slug]))
+        self.assertEqual(response.context["variant_label"], "Weight")
+
+    def test_invalid_brand_is_rejected_without_return_url_change(self):
+        self.client.get(reverse("shop:product_list"), {"q": "Whey"})
+        destination = self.client.session["last_catalogue_url"]
+        response = self.client.get(reverse("shop:product_list"), {"brand": 999999})
+        self.assertEqual(response.context["product_count"], 0)
+        self.assertTrue(response.context["filter_form"].errors)
+        self.assertEqual(self.client.session["last_catalogue_url"], destination)
+
+    def test_pack_size_links_use_each_packages_own_gallery(self):
+        self.product.variant_type = Product.VariantType.PACK_SIZE
+        self.product.save()
+        self.small.image = "products/variants/pack-60.webp"
+        self.small.save()
+        response = self.client.get(reverse("shop:product_detail", args=[self.product.slug]),
+                                   {"variant": self.small.sku})
+        self.assertEqual(response.context["selected_variant"], self.small)
+        self.assertEqual(response.context["variant_galleries"][self.small.sku][0]["url"], self.small.image.url)
+        self.assertContains(response, f'data-sku="{self.large.sku}"')
+
+    def test_enter_defaults_to_apply_filters_not_global_search(self):
+        response = self.client.get(reverse("shop:product_list"), {"category": self.category.slug})
+        html = response.content.decode()
+        self.assertLess(html.index('<button class="athlos-button"'), html.index('name="search_scope"'))

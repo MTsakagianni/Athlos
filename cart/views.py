@@ -74,7 +74,7 @@ def cart_add(request, product_id):
         return redirect("shop:favourites")
 
     if request.POST.get("return_to") == "shop":
-        return redirect("shop:product_list")
+        return redirect(request.session.get("last_catalogue_url", reverse("shop:product_list")))
 
     product_url = reverse(
         "shop:product_detail",

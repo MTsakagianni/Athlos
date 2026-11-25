@@ -1,10 +1,10 @@
 {% extends "layout.html" %}
 {% load static %}
 
-{% block title %}Shop | ATHLOS{% endblock %}
+{% block title %}{% if selected_category %}{{ selected_category.name }}{% else %}Shop{% endif %} | ATHLOS{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">
+<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=collections-gold-3">
 <script src="{% static 'shop/js/catalogue.js' %}" defer></script>
 <script src="{% static 'shop/js/shop-actions.js' %}" defer></script>
 <script src="{% static 'shop/js/price-filter.js' %}" defer></script>
@@ -13,7 +13,33 @@
 {% block content %}
 <p id="shop-action-status" class="visually-hidden" role="status"></p>
 
-<section class="shop-catalogue" aria-labelledby="shop-title">
+<section class="shop-catalogue{% if selected_category.slug == "for-her" %} shop-catalogue--for-her{% elif selected_category.slug == "for-him" %} shop-catalogue--for-him{% endif %}" aria-labelledby="shop-title">
+    {% if selected_category.slug == "for-her" or selected_category.slug == "for-him" %}
+    <header class="collection-hero">
+        <div class="collection-hero__content">
+            <p class="collection-hero__eyebrow">{% if selected_category.slug == "for-him" %}For Him{% else %}For Her{% endif %} · The Strong Stuff.</p>
+            <h1 id="shop-title">{% if selected_category.slug == "for-him" %}<span>His goals.</span><span>His drive.</span>{% else %}<span>Her body.</span><span>Her strength.</span>{% endif %}</h1>
+            <p class="collection-hero__description">{% if selected_category.slug == "for-him" %}Targeted nutrition to complement your training, recovery and everyday routine.{% else %}Targeted nutrition for demanding training, changing needs and every stage of your athletic life.{% endif %}</p>
+            <a class="collection-hero__button" href="#collection-products">Explore the collection</a>
+        </div>
+        <picture class="collection-hero__media">
+            {% if selected_category.slug == "for-him" %}
+            <img src="{% static 'shop/images/for-him-gold-wide-2160.webp' %}" srcset="{% static 'shop/images/for-him-gold-wide-1080.webp' %} 1080w, {% static 'shop/images/for-him-gold-wide-2160.webp' %} 2160w" sizes="calc(100vw - 3rem)" alt="AI illustration of a male sprinter launching from starting blocks with sand flying around him." width="2160" height="800" fetchpriority="high" decoding="async">
+            {% else %}
+            <img src="{% static 'shop/images/for-her-gold-wide-2160.webp' %}" srcset="{% static 'shop/images/for-her-gold-wide-1080.webp' %} 1080w, {% static 'shop/images/for-her-gold-wide-2160.webp' %} 2160w" sizes="calc(100vw - 3rem)" alt="Athlete driving forward during training in a warmly lit gym; gym background extended for the banner." width="2160" height="800" fetchpriority="high" decoding="async">
+            {% endif %}
+        </picture>
+    </header>
+    <nav class="collection-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'shop:product_list' %}">Shop</a>
+        {% if selected_category.parent %}
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'shop:product_list' %}?category={{ selected_category.parent.slug|urlencode }}">{{ selected_category.parent.name }}</a>
+        {% endif %}
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ selected_category.name }}</span>
+    </nav>
+    {% else %}
     <header class="shop-catalogue__header">
         <p class="shop-catalogue__eyebrow">The Strong Stuff.</p>
 
@@ -30,6 +56,7 @@
             Find your next training essential.
         </p>
     </header>
+    {% endif %}
 
     <nav class="shop-categories" aria-label="Product categories">
         <a href="{% url 'shop:product_list' %}?{{ filter_query }}"
@@ -41,38 +68,24 @@
 
         {% for category in categories %}
         <div class="shop-categories__group">
-            <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}"
-                {% if selected_category == category %}
-                aria-current="page"
-                {% endif %}
-                {% if selected_category.parent_id == category.pk %}
-                class="shop-categories__parent-active"
-                {% endif %}>
-                {{ category.name }}
-            </a>
-
             {% with children=category.subcategories.all %}
             {% if children %}
             <details class="shop-categories__dropdown" name="shop-category">
-                <summary class="shop-categories__toggle">
-                    <span class="visually-hidden">Subcategories of {{ category.name }}</span>
+                <summary class="shop-categories__toggle{% if selected_category == category or selected_category.parent_id == category.pk %} shop-categories__parent-active{% endif %}">
+                    {{ category.name }}
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                         <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </summary>
                 <ul class="shop-categories__submenu">
+                    <li><a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}" {% if selected_category == category %}aria-current="page"{% endif %}>All {{ category.name }}</a></li>
                     {% for child in children %}
-                    <li>
-                        <a href="{% url 'shop:product_list' %}?category={{ child.slug }}&amp;{{ filter_query }}"
-                            {% if selected_category == child %}
-                            aria-current="page"
-                            {% endif %}>
-                            {{ child.name }}
-                        </a>
-                    </li>
+                    <li><a href="{% url 'shop:product_list' %}?category={{ child.slug }}&amp;{{ filter_query }}" {% if selected_category == child %}aria-current="page"{% endif %}>{{ child.name }}</a></li>
                     {% endfor %}
                 </ul>
             </details>
+            {% else %}
+            <a href="{% url 'shop:product_list' %}?category={{ category.slug }}&amp;{{ filter_query }}" {% if selected_category == category %}aria-current="page"{% endif %}>{{ category.name }}</a>
             {% endif %}
             {% endwith %}
         </div>
@@ -96,6 +109,13 @@
                 {{ filter_form.q.label_tag }}
                 {{ filter_form.q }}
                 {{ filter_form.q.errors }}
+                <p id="search-scope" class="shop-search-scope">
+                    {% if selected_category %}
+                    Searching in <strong>{{ selected_category.name }}</strong>.
+                    {% else %}
+                    Searching all products.
+                    {% endif %}
+                </p>
             </div>
 
             <div class="shop-filters__field">
@@ -160,11 +180,19 @@
                 Apply filters
             </button>
 
+            {% if selected_category %}
+            <button class="shop-search-scope__button" type="submit" name="search_scope" value="all">Search all products</button>
+            {% endif %}
+
             <a href="{% url 'shop:product_list' %}?category={{ selected_category.slug|default:'' }}">
                 Clear filters
             </a>
         </div>
     </form>
+
+    {% if selected_category.slug == "for-her" or selected_category.slug == "for-him" %}
+    <h2 class="collection-products-title">Built around your routine</h2>
+    {% endif %}
 
     <div class="shop-results">
         {% if filter_form.errors %}
@@ -187,7 +215,7 @@
     </div>
     {% endif %}
 
-    <div class="shop-grid">
+    <div class="shop-grid" id="collection-products">
         {% for product in products %}
         <article class="product-card">
             <div class="product-card__media">

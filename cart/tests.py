@@ -1,6 +1,3 @@
-from django.test import TestCase
-
-# Create your tests here.
 from decimal import Decimal
 
 from django.test import Client, TestCase
@@ -105,3 +102,21 @@ class CartTests(TestCase):
         for url in urls:
             self.assertEqual(self.client.get(url).status_code, 405)
             self.assertEqual(Client(enforce_csrf_checks=True).post(url).status_code, 403)
+
+    def test_plain_post_returns_to_the_filtered_catalogue(self):
+        self.client.get(reverse("shop:product_list"), {"q": "Tank"})
+        response = self.client.post(reverse("cart:add", args=[self.product.pk]), {
+            "quantity": 1, "variant_sku": self.variant.sku, "return_to": "shop",
+        })
+        self.assertRedirects(response, "/shop/?q=Tank")
+
+    def test_another_products_variant_cannot_be_added(self):
+        other = Product.objects.create(
+            name="Other", slug="other", description="Other", category=self.product.category,
+            brand=self.product.brand, price=Decimal("10"), stock=5,
+        )
+        response = self.client.post(reverse("cart:add", args=[other.pk]), {
+            "quantity": 1, "variant_sku": self.variant.sku,
+        }, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.client.session["shopping_cart"], {})

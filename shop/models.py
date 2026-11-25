@@ -39,7 +39,9 @@ class Product(models.Model):
     class VariantType(models.TextChoices):
         COLOUR = "colour", "Colour"
         SIZE = "size", "Size"
+        FLAVOUR = "flavour", "Flavour"
         FLAVOUR_WEIGHT = "flavour_weight", "Flavour and weight"
+        PACK_SIZE = "pack_size", "Pack size"
 
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True)

@@ -12,6 +12,7 @@ class ProductFilterForm(forms.Form):
                 "class": "form-control",
                 "placeholder": "Try shaker or ATHLOS",
                 "type": "search",
+                "aria-describedby": "search-scope",
             }
         ),
     )
