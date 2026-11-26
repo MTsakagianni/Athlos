@@ -4,7 +4,8 @@
 {% block title %}Home | ATHLOS{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'home/css/home.css' %}">
+<link rel="stylesheet" href="{% static 'home/css/home.css' %}?v=home-polish-2">
+<link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=teaser-2">
 {% endblock %}
 
 {% block content %}
@@ -56,63 +57,66 @@
         Shop by category
     </h2>
 
-    <div class="home-essentials__grid">
-        <div id="sports-nutrition" class="home-essentials__item">
+    <section id="sports-nutrition" class="home-featured" aria-labelledby="sports-nutrition-title">
+        <header class="home-featured__header">
             <p class="home-essentials__number">01</p>
-            <h3>Sports nutrition</h3>
-            <p>
-                Your favourite brands. Your next great find.
-                Explore proteins, creatine, pre-workouts, hydration,
-                vitamins and everyday supplements — including dedicated
-                For Her and For Him collections. Trusted favourites
-                and the latest releases, at competitive prices.
-            </p>
+            <h2 id="sports-nutrition-title">Sports Nutrition</h2>
+            <p class="home-featured__description">You bring the effort. We bring the essentials.</p>
+            <p class="home-featured__label">Best Sellers</p>
+        </header>
+        <div class="home-featured__grid">
+            {% for item in sports_best_sellers %}
+            {% include "home/includes/featured_product.html" %}
+            {% empty %}
+            <p>Explore our Sports Nutrition collection.</p>
+            {% endfor %}
         </div>
+        <div class="home-featured__actions">
+            <a class="athlos-button" href="{% url 'shop:product_list' %}?category=sports-nutrition">See more<span class="visually-hidden"> Sports Nutrition</span></a>
+        </div>
+    </section>
 
-        <div id="training-equipment" class="home-essentials__item">
-            <p class="home-essentials__number">02</p>
-            <h3>Training equipment</h3>
-            <p>
-                Make room for stronger sessions. Discover free weights,
-                kettlebells, resistance bands, pull-up bars, rings and
-                suspension trainers. From your first home setup to
-                your next equipment upgrade, find the gear for your
-                gym, home and outdoor training.
-            </p>
-        </div>
+        <section id="training-equipment" class="home-featured home-featured--training" aria-labelledby="training-equipment-title">
+            <header class="home-featured__header">
+                <p class="home-essentials__number">02</p>
+                <h2 id="training-equipment-title">Training Equipment</h2>
+                <p class="home-featured__description">Your next challenge starts with the right gear.</p>
+                <p class="home-featured__label">Best Sellers</p>
+            </header>
+            <div class="home-featured__grid">
+                {% for item in training_featured %}
+                {% include "home/includes/featured_product.html" %}
+                {% endfor %}
+            </div>
+            <div class="home-featured__actions">
+                <a class="athlos-button" href="{% url 'shop:product_list' %}?category=training-equipment">See more<span class="visually-hidden"> Training Equipment</span></a>
+            </div>
+        </section>
 
-        <div id="athlos-originals" class="home-essentials__item">
-            <p class="home-essentials__number">03</p>
-            <h3>ATHLOS Originals</h3>
-            <p>
-                The Strong Stuff, made yours. Shop ATHLOS shakers,
-                bottles, towels and training accessories featuring
-                our original designs. Give your everyday kit
-                its own identity — in the gym and everywhere
-                you take it.
-            </p>
-        </div>
-    </div>
+        <section id="athlos-originals" class="home-featured home-featured--originals" aria-labelledby="athlos-originals-title">
+            <header class="home-featured__header">
+                <p class="home-essentials__number">03</p>
+                <h2 id="athlos-originals-title">ATHLOS Originals</h2>
+                <p class="home-featured__description">The Strong Stuff. Made yours.</p>
+                <p class="home-featured__label">Best Sellers</p>
+            </header>
+            <div class="home-featured__grid">
+                {% for item in originals_featured %}
+                {% include "home/includes/featured_product.html" %}
+                {% endfor %}
+            </div>
+            <div class="home-featured__actions">
+                <a class="athlos-button" href="{% url 'shop:product_list' %}?category=athlos-originals">See more<span class="visually-hidden"> ATHLOS Originals</span></a>
+            </div>
+        </section>
 </section>
 
-<section id="my-athlos" class="home-athlos" aria-labelledby="my-athlos-title">
-    <h2 id="my-athlos-title">My ATHLOS</h2>
-
-    <div class="home-athlos__content">
-        <p class="home-athlos__lead">
-            Your ambition. A plan to match.
-        </p>
-
-        <p class="home-athlos__description">
-            Discover training plans created by coaches,
-            matched to your goals, experience and available
-            equipment. Build strength, improve your running
-            or prepare for your next outdoor challenge —
-            with a clear path forward and a place to track
-            your progress.
-        </p>
-
-
-    </div>
+<section id="my-athlos" class="athlos-teaser" aria-labelledby="my-athlos-title">
+    <p class="athlos-teaser__eyebrow">My ATHLOS</p>
+    <h2 id="my-athlos-title" class="athlos-teaser__title">
+        <span>Let’s see what</span>
+        <span>you’re made of.</span>
+    </h2>
+    <a class="athlos-teaser__button" href="{% url 'home:my_athlos' %}">Challenge Accepted</a>
 </section>
 {% endblock %}

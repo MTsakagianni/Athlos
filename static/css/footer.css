@@ -1,0 +1,70 @@
+/* Shared shop footer. Pending destinations remain plain text until implemented. */
+.site-footer--shop {
+    padding: 3.5rem clamp(1.5rem, 3vw, 4rem) 1.25rem;
+}
+.shop-footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+}
+.shop-footer__brand-link { display: inline-block; }
+.site-footer--shop .site-footer__logo { width: 13rem; }
+.shop-footer__intro {
+    max-width: 20rem;
+    margin: 1.25rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+}
+.shop-footer__column { min-width: 0; }
+.shop-footer__column h2 {
+    margin: 0 0 1.1rem;
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.shop-footer__links,
+.shop-footer__socials,
+.shop-footer__legal {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.shop-footer__links { display: grid; gap: 0.8rem; font-size: 0.875rem; }
+.site-footer--shop .shop-footer__links a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.shop-footer__pending { color: rgb(255 255 255 / 75%); }
+.shop-footer__socials { display: flex; gap: 0.65rem; }
+.shop-footer__socials a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 50%);
+    border-radius: 50%;
+}
+.shop-footer__socials a:hover { background: rgb(255 255 255 / 14%); border-color: #fff; }
+.shop-footer__payments { margin-top: 1.75rem; }
+.shop-footer__payment-logos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.shop-footer__payments p { margin: 0.65rem 0 0; font-size: 0.6875rem; line-height: 1.6; }
+.shop-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 30%);
+    font-size: 0.75rem;
+}
+.shop-footer__bottom p { margin: 0; }
+.shop-footer__legal { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+@media (min-width: 576px) {
+    .shop-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 992px) {
+    .shop-footer__grid { grid-template-columns: 1.4fr 1fr 1fr 1.1fr; gap: 2rem; }
+}

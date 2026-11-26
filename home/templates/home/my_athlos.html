@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block title %}My ATHLOS | ATHLOS{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=teaser-2">
+{% endblock %}
+{% block content %}
+<section class="my-athlos-intro" aria-labelledby="challenge-title">
+    <p class="athlos-teaser__eyebrow">My ATHLOS</p>
+    <h1 id="challenge-title">Challenge Accepted.</h1>
+    <p>Twelve challenges inspired by the labours of Hercules. A new way to discover what you’re capable of.</p>
+    <p class="my-athlos-intro__levels">Beginner · Intermediate · Advanced</p>
+    <p>The challenges are being prepared. Your next ATHLOS is on its way.</p>
+    <a class="athlos-teaser__button" href="{% url 'home:index' %}">Back to ATHLOS</a>
+</section>
+{% endblock %}

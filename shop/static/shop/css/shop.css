@@ -108,15 +108,6 @@
     }
 }
 
-/* Highlight the selected category. */
-.shop-categories a[aria-current="page"] {
-    color: var(--athlos-blue);
-    text-decoration: underline;
-    text-decoration-color: var(--athlos-pink);
-    text-underline-offset: 0.4em;
-    text-decoration-thickness: 2px;
-}
-
 /* Search, brand and price filters. */
 .shop-filters {
     margin-bottom: 2rem;
@@ -408,21 +399,28 @@
     min-width: 0;
 }
 
-.product-detail__gallery img {
+.product-gallery > img {
+    position: absolute;
+    inset: 0;
     display: block;
+    box-sizing: border-box;
     width: 100%;
-    height: auto;
-    max-height: 34rem;
-    padding: 1.5rem;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
     background-color: #fff;
     object-fit: contain;
+    object-position: center;
 }
 
 .product-detail__placeholder {
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 16rem;
+    min-height: 0;
     background-color: #fff;
     color: #52545a;
 }
@@ -775,14 +773,6 @@
     border-radius: 0.25rem;
 }
 
-/* Override the large gallery image dimensions only for thumbnails. */
-.product-detail__gallery .product-card__thumbnail img,
-.product-detail__gallery .variant-choice img {
-    height: 100%;
-    max-height: none;
-    padding: 0;
-}
-
 .product-card__thumbnail[aria-pressed="true"],
 .product-card__thumbnail[aria-current="true"],
 .variant-choice[aria-current="true"],
@@ -842,10 +832,13 @@
     }
 }
 
-/* One gallery supports colour changes, keyboard navigation and touch swipes. */
+/* Reserve a square frame so changing photos never shifts the page layout. */
 .product-gallery {
     position: relative;
     min-width: 0;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: #fff;
     touch-action: pan-y pinch-zoom;
 }
 
@@ -974,16 +967,6 @@
     white-space: normal;
 }
 
-.shop-categories .shop-categories__submenu a:hover,
-.shop-categories .shop-categories__submenu a[aria-current="page"] {
-    color: #244bff;
-    background: #f7f6f2;
-}
-
-.shop-categories .shop-categories__parent-active {
-    color: #244bff;
-}
-
 .shop-categories__toggle:focus-visible,
 .shop-categories__submenu a:focus-visible {
     outline: 2px solid var(--athlos-blue);
@@ -1098,10 +1081,6 @@
 
 /* Shared gold accents for these two collections only. */
 :is(.shop-catalogue--for-her, .shop-catalogue--for-him) { --athlos-blue: #806018; --collection-gold: #c9a24f; accent-color: #c9a24f; }
-:is(.shop-catalogue--for-her, .shop-catalogue--for-him) .shop-categories__parent-active,
-:is(.shop-catalogue--for-her, .shop-catalogue--for-him) .shop-categories__submenu a:hover,
-:is(.shop-catalogue--for-her, .shop-catalogue--for-him) .shop-categories__submenu a[aria-current="page"] { color: #806018; }
-:is(.shop-catalogue--for-her, .shop-catalogue--for-him) .shop-categories a[aria-current="page"] { text-decoration-color: #806018; }
 :is(.shop-catalogue--for-her, .shop-catalogue--for-him) .athlos-button,
 :is(.shop-catalogue--for-her, .shop-catalogue--for-him) .action-icon-button--cart { background-color: #c9a24f; border-color: #c9a24f; color: #111318; }
 :is(.shop-catalogue--for-her, .shop-catalogue--for-him) .athlos-button:hover,
@@ -1138,9 +1117,112 @@
 }
 .shop-search-scope__button:focus-visible { outline: 2px solid var(--athlos-blue); outline-offset: 3px; }
 /* Gold hover and disabled states must stay consistent with each collection. */
-:is(.shop-catalogue--for-her, .shop-catalogue--for-him) .shop-categories a:hover { color: #806018; }
 :is(.shop-catalogue--for-her, .shop-catalogue--for-him) .action-icon-button--cart:disabled {
     border-color: var(--athlos-border);
     background: var(--athlos-border);
     color: #52545a;
+}
+
+/* Uniform image frames across all product cards. */
+.shop-grid .product-card__media {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #fff;
+}
+
+.shop-grid .product-card__image-link {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.shop-grid .product-card__media img {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 1.25rem;
+    object-fit: contain;
+    object-position: center;
+}
+
+/* Subtle product zoom on devices with a mouse. */
+@media (hover: hover) and (pointer: fine) {
+    .shop-grid .product-card__media img {
+        transition: transform 250ms ease;
+    }
+
+    .shop-grid .product-card__image-link:hover img {
+        transform: scale(1.05);
+    }
+}
+
+/* Respect the user's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+    .shop-grid .product-card__media img {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* Category menu colours are independent of the collection page theme. */
+.shop-categories > a,
+.shop-categories > a:is(:visited, :hover, :focus-visible, :active) {
+    color: #111318;
+}
+
+.shop-categories .shop-categories__parent-active {
+    color: #244bff;
+}
+
+.shop-categories .shop-categories__submenu a:is(
+    :hover, :focus-visible, [aria-current="page"]
+) {
+    color: #244bff;
+    background-color: #f7f6f2;
+}
+
+/* These two collection labels stay gold, including on hover. */
+.shop-categories .shop-categories__submenu a:is(
+    [href*="category=for-her"], [href*="category=for-him"]
+) {
+    color: #806018;
+}
+
+/* Restore the hover background for both gold collection links. */
+.shop-categories .shop-categories__submenu a:is(
+    [href*="category=for-her"], [href*="category=for-him"]
+):is(:hover, :focus-visible, [aria-current="page"]) {
+    color: #806018;
+    background-color: #f7f6f2;
+}
+
+/* Mark both the selected item and its parent with the pink underline. */
+.shop-categories a[aria-current="page"],
+.shop-categories .shop-categories__parent-active {
+    text-decoration-line: underline;
+    text-decoration-color: var(--athlos-pink, #ff2d85);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+}
+
+/* No underline inside dropdown menus. */
+.shop-categories .shop-categories__submenu a {
+    text-decoration: none;
+}
+
+/* Equal spacing between the featured sections. */
+.home-essentials__grid {
+    row-gap: 0;
 }

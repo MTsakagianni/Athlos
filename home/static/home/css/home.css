@@ -67,15 +67,14 @@
 
 /* Training categories below the hero. */
 .home-essentials {
-    padding: 2rem clamp(1.5rem, 3vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+    padding: 3rem clamp(1.5rem, 3vw, 4rem) 3.5rem;
     border-top: 1px solid var(--athlos-border);
     border-bottom: 1px solid var(--athlos-border);
 }
 
-.home-essentials__grid {
-    display: grid;
-    gap: 1.5rem;
-}
 
 .home-essentials__number {
     margin-bottom: 0.5rem;
@@ -137,17 +136,6 @@
     }
 }
 
-/* Tablet category layout. */
-@media (min-width: 768px) {
-    .home-essentials__grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .home-essentials__item+.home-essentials__item {
-        padding-left: 1.5rem;
-        border-left: 1px solid var(--athlos-border);
-    }
-}
 
 /* Desktop hero proportions. */
 @media (min-width: 992px) {
@@ -166,4 +154,90 @@
 
 .home-essentials__item {
     scroll-margin-top: 8rem;
+}
+
+/* Curated home collections use one reusable product-card layout. */
+.home-featured {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    scroll-margin-top: 8rem;
+}
+.home-featured__header { margin-bottom: 1.25rem; }
+.home-featured__description { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.5; }
+.home-featured__header h2 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+.home-featured__label {
+    margin: 0;
+    color: var(--athlos-pink);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.home-featured__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.home-product { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--athlos-border); }
+.home-product__image-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #fff;
+}
+.home-product__image-link img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(var(--home-image-scale, 1));
+}
+/* Balance packaging with different proportions inside the same square frame. */
+.home-product--whey { --home-image-scale: 1.12; }
+.home-product--creatine { --home-image-scale: 1.22; }
+
+.home-product__content { display: flex; flex-direction: column; flex: 1; padding: 1.25rem; }
+.home-product__brand { margin-bottom: 0.5rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.home-product h3 { margin-bottom: 1rem; font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+.home-product h3 a { color: var(--athlos-text); text-decoration: none; }
+.home-product h3 a:hover { color: var(--athlos-blue); }
+.home-product h3 a:focus-visible { outline: 2px solid var(--athlos-blue); outline-offset: 4px; }
+.home-product__price { margin: auto 0 0; font-size: 1.25rem; font-weight: 700; }
+.home-product__placeholder { padding: 1rem; color: #52545a; }
+.home-featured__actions { display: flex; justify-content: center; margin-top: 2rem; }
+@media (min-width: 576px) { .home-featured__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .home-featured__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (hover: hover) and (pointer: fine) {
+    .home-product__image-link img { transition: transform 250ms ease; }
+    .home-product__image-link:hover img { transform: scale(calc(var(--home-image-scale, 1) + 0.04)); }
+}
+@media (prefers-reduced-motion: reduce) { .home-product__image-link img { transition: none; } }
+
+
+.home-product--training .home-product__image-link img {
+    padding: 0;
+    object-fit: cover;
+}
+
+
+/* Featured collections span the entire page grid without divider lines. */
+.home-product--originals .home-product__image-link img { padding: 1rem; }
+.home-product--originals-towel .home-product__image-link img { padding: 0; object-fit: cover; }
+
+
+/* Hero actions share their dimensions, including the outline border. */
+.home-hero__actions .athlos-button {
+    box-sizing: border-box;
+    width: 13.5rem;
+    max-width: 100%;
+    min-height: 3.5rem;
+    text-align: center;
 }

@@ -1,37 +1,59 @@
 {% load static %}
-
-<footer class="site-footer">
-    <div class="site-footer__main">
-        <a href="{% url 'home:index' %}">
-            <img
-                class="site-footer__logo"
-                src="{% static 'images/athlos-inscription-white.svg' %}"
-                width="308"
-                height="88"
-                alt="ATHLOS — The Strong Stuff. — Home">
-        </a>
-
-        <nav aria-label="Footer navigation">
-            <ul class="site-footer__links">
-                <li>
-                    <a href="{% url 'home:index' %}">Home</a>
-                </li>
-                <li>
-                    <a href="{% url 'home:index' %}#shop-essentials">
-                        Shop essentials
-                    </a>
-                </li>
-                <li>
-                    <a href="{% url 'home:index' %}#my-athlos">
-                        My ATHLOS
-                    </a>
-                </li>
+<footer class="site-footer site-footer--shop">
+    <div class="shop-footer__grid">
+        <div class="shop-footer__brand">
+            <a class="shop-footer__brand-link" href="{% url 'home:index' %}">
+                <img class="site-footer__logo" src="{% static 'images/athlos-inscription-white.svg' %}"
+                    width="308" height="88" alt="ATHLOS — The Strong Stuff. — Home" loading="lazy">
+            </a>
+            <p class="shop-footer__intro">For the way you train.<br>And everything you’re becoming.</p>
+            <nav aria-label="Social platforms">
+                <ul class="shop-footer__socials">
+                    <li><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram — opens in a new tab"><img src="{% static 'images/footer/instagram.svg' %}" width="22" height="22" alt="" loading="lazy"></a></li>
+                    <li><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook — opens in a new tab"><img src="{% static 'images/footer/facebook.svg' %}" width="22" height="22" alt="" loading="lazy"></a></li>
+                    <li><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" aria-label="TikTok — opens in a new tab"><img src="{% static 'images/footer/tiktok.svg' %}" width="22" height="22" alt="" loading="lazy"></a></li>
+                </ul>
+            </nav>
+        </div>
+        <nav class="shop-footer__column" aria-labelledby="footer-shop-title">
+            <h2 id="footer-shop-title">Shop</h2>
+            <ul class="shop-footer__links">
+                <li><a href="{% url 'shop:product_list' %}">All products</a></li>
+                <li><a href="{% url 'shop:product_list' %}?category=sports-nutrition">Sports Nutrition</a></li>
+                <li><a href="{% url 'shop:product_list' %}?category=training-equipment">Training Equipment</a></li>
+                <li><a href="{% url 'shop:product_list' %}?category=athlos-originals">ATHLOS Originals</a></li>
             </ul>
         </nav>
+        <nav class="shop-footer__column" aria-labelledby="footer-your-title">
+            <h2 id="footer-your-title">Your ATHLOS</h2>
+            <ul class="shop-footer__links">
+                <li><a href="{% url 'home:my_athlos' %}">My ATHLOS</a></li>
+                <li><span class="shop-footer__pending">My Account</span></li>
+                <li><a href="{% url 'shop:favourites' %}">Favourites</a></li>
+                <li><a href="{% url 'cart:detail' %}">Cart</a></li>
+            </ul>
+        </nav>
+        <section class="shop-footer__column" aria-labelledby="footer-care-title">
+            <h2 id="footer-care-title">Customer Care</h2>
+            <ul class="shop-footer__links">
+                <li><span class="shop-footer__pending">Contact</span></li>
+                <li><span class="shop-footer__pending">Shipping &amp; Returns</span></li>
+                <li><span class="shop-footer__pending">FAQs</span></li>
+            </ul>
+            <div class="shop-footer__payments">
+                <div class="shop-footer__payment-logos" aria-label="Payment brands for demo checkout">
+                    <img src="{% static 'images/footer/visa.svg' %}" width="60" height="37" alt="Visa" loading="lazy">
+                    <img src="{% static 'images/footer/mastercard.svg' %}" width="60" height="37" alt="Mastercard" loading="lazy">
+                </div>
+                <p>Demo checkout · No real payments</p>
+            </div>
+        </section>
     </div>
-
-    <p class="site-footer__copyright">
-        &copy; {% now "Y" %} ATHLOS.
-        Academic demonstration project.
-    </p>
+    <div class="shop-footer__bottom">
+        <p>&copy; {% now "Y" %} ATHLOS · Academic demonstration project.</p>
+        <ul class="shop-footer__legal" aria-label="Legal information">
+            <li><span class="shop-footer__pending">Privacy</span></li>
+            <li><span class="shop-footer__pending">Terms</span></li>
+        </ul>
+    </div>
 </footer>

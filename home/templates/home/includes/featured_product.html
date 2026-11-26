@@ -1,0 +1,14 @@
+<article class="home-product home-product--{{ item.image_style }}">
+    <a class="home-product__image-link" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+        {% if item.image_url %}
+        <img src="{{ item.image_url }}" alt="{{ item.image_alt }}" width="600" height="600" loading="lazy" decoding="async">
+        {% else %}
+        <span class="home-product__placeholder">Image coming soon</span>
+        {% endif %}
+    </a>
+    <div class="home-product__content">
+        <p class="home-product__brand">{{ item.product.brand.name }}</p>
+        <h3><a href="{{ item.url }}">{{ item.display_name }}</a></h3>
+        <p class="home-product__price">€{{ item.price|floatformat:2 }}</p>
+    </div>
+</article>
