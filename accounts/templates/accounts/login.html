@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Log In | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<section class="container account-page" aria-labelledby="login-title">
+    <div class="account-panel">
+        <header class="account-panel__header">
+            <h1 id="login-title">Welcome back</h1>
+            <p>Your next ATHLOS is waiting.</p>
+        </header>
+
+        <form method="post" action="{% url 'accounts:login' %}">
+            {% csrf_token %}
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="account-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="account-field mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="required-marker" aria-hidden="true">*</span>
+                            <span class="visually-hidden">(required)</span>
+                        {% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="account-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="account-form__actions">
+                <button class="athlos-button account-submit" type="submit">
+                    Log in
+                </button>
+            </div>
+        </form>
+
+        <p class="text-center mt-4">
+            New to ATHLOS?
+            <a href="{% url 'accounts:register' %}">Create an account</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

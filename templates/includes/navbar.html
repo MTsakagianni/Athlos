@@ -92,16 +92,54 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <button class="nav-link site-navigation__icon" type="button" aria-label="Account" disabled>
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                            focusable="false">
-                            <circle cx="12" cy="7.5" r="3.5"></circle>
-                            <path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2z"></path>
-                        </svg>
+                <li class="nav-item dropdown">
+    <button
+        class="nav-link site-navigation__icon"
+        type="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        aria-label="Account menu">
+        <svg width="22" height="22" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true" focusable="false">
+            <circle cx="12" cy="7.5" r="3.5"></circle>
+            <path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2z"></path>
+        </svg>
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end">
+        {% if request.user.is_authenticated %}
+            <li>
+                <span class="dropdown-item-text">
+                    {{ request.user.username }}
+                </span>
+            </li>
+            <li>
+                <hr class="dropdown-divider">
+            </li>
+            <li>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="dropdown-item" type="submit">
+                        Log out
                     </button>
-                </li>
+                </form>
+            </li>
+        {% else %}
+            <li>
+                <a class="dropdown-item" href="{% url 'accounts:login' %}">
+                    Log in
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="{% url 'accounts:register' %}">
+                    Create account
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</li>
 
                 <li class="nav-item">
                     <a class="nav-link site-navigation__icon site-navigation__favourites"

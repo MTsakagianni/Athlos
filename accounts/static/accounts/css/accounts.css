@@ -1,0 +1,121 @@
+/* Registration layout. */
+.account-page {
+    padding-block: 3rem 4rem;
+}
+
+.account-panel {
+    max-width: 36rem;
+    margin-inline: auto;
+}
+
+.account-panel__header {
+    margin-bottom: 2rem;
+}
+
+.account-panel__header h1 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(2.25rem, 5vw, 3rem);
+    font-weight: 700;
+}
+
+.account-panel__header p {
+    margin: 0;
+}
+
+.account-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.account-field {
+    min-width: 0;
+}
+
+.account-field .form-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.required-marker {
+    color: #c62828;
+}
+
+.account-field .form-control {
+    min-height: 3rem;
+    padding: 0.75rem;
+    border: 1px solid #bcbcc3;
+    border-radius: 0.25rem;
+    background-color: #fff;
+    font-size: 1rem;
+}
+
+.account-field .form-control:focus {
+    border-color: var(--athlos-blue);
+    box-shadow: 0 0 0 0.15rem rgb(36 75 255 / 12%);
+}
+
+.account-field .form-control.is-invalid {
+    border-color: #c62828;
+    background-image: none;
+}
+
+.account-field .form-control.is-invalid:focus {
+    box-shadow: 0 0 0 0.15rem rgb(198 40 40 / 12%);
+}
+
+.account-help {
+    margin-top: 0.5rem;
+    color: #575962;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.account-errors {
+    margin-top: 0.5rem;
+    color: #c62828;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.account-errors ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.account-form__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.account-submit {
+    min-width: 13.5rem;
+    min-height: 3.5rem;
+    border: 0;
+}
+
+@media (min-width: 576px) {
+    .account-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .account-field {
+        grid-column: 1 / -1;
+    }
+
+    .account-field--half {
+        grid-column: auto;
+    }
+}
+
+.account-password-rules {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.account-password-rules li + li {
+    margin-top: 0.25rem;
+}

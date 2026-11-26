@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Create Account | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=2">
+<script src="{% static 'accounts/js/register.js' %}?v=2" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="container account-page" aria-labelledby="register-title">
+    <div class="account-panel">
+        <header class="account-panel__header">
+            <h1 id="register-title">Create your account</h1>
+            <p>Your next ATHLOS starts here.</p>
+        </header>
+
+        <form method="post" action="{% url 'accounts:register' %}">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="account-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="account-fields">
+                {% for field in form %}
+                    <div class="account-field{% if field.name == 'first_name' or field.name == 'last_name' %} account-field--half{% endif %}">
+                        <label class="form-label" for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span class="required-marker" aria-hidden="true">*</span>
+                                <span class="visually-hidden">(required)</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.name == "password1" %}
+                            <div id="{{ field.auto_id }}_helptext" class="account-help" data-input-help="{{ field.id_for_label }}">
+                                <ul class="account-password-rules">
+                                    <li>At least 8 characters</li>
+                                    <li>At least one letter</li>
+                                    <li>At least one number</li>
+                                    <li>At least one special character, e.g. ! @ # $</li>
+                                </ul>
+                            </div>
+                        {% endif %}
+
+                        {% if field.help_text %}
+                            <div id="{{ field.auto_id }}_helptext" class="account-help" data-input-help="{{ field.id_for_label }}">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div id="{{ field.auto_id }}_error" class="account-errors">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="account-form__actions">
+                <button class="athlos-button account-submit" type="submit">
+                    Create account
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
