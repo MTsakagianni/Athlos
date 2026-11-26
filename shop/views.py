@@ -12,8 +12,7 @@ from django.views.decorators.http import require_POST
 
 from .favourites import favourite_key as build_favourite_key, get_favourite_keys
 from .forms import ProductFilterForm
-from .models import Category, Product, ProductVariant
-
+from .models import Category, Favourite, Product, ProductVariant
 
 def product_list(request):
     # Load subcategories together to avoid a query for each dropdown.
@@ -400,18 +399,38 @@ def toggle_favourite(request, product_id):
         error_message = "Please choose an option first."
     else:
         favourite_key = f"product_{product.pk}"
+
     is_favourite = False
 
     if error_message is None:
-        favourite_keys = get_favourite_keys(request)
+        if request.user.is_authenticated:
+            # The key comes from the validated product or variant above.
+            variant_id = (
+                int(favourite_key.split("_", 1)[1])
+                if favourite_key.startswith("variant_")
+                else None
+            )
 
-        if favourite_key in favourite_keys:
-            favourite_keys.remove(favourite_key)
+            saved_favourite, created = Favourite.objects.get_or_create(
+                user=request.user,
+                product=product,
+                variant_id=variant_id,
+            )
+
+            if created:
+                is_favourite = True
+            else:
+                saved_favourite.delete()
         else:
-            favourite_keys.append(favourite_key)
-            is_favourite = True
+            favourite_keys = get_favourite_keys(request)
 
-        request.session["favourite_items"] = favourite_keys
+            if favourite_key in favourite_keys:
+                favourite_keys.remove(favourite_key)
+            else:
+                favourite_keys.append(favourite_key)
+                is_favourite = True
+
+            request.session["favourite_items"] = favourite_keys
 
     if is_async:
         if error_message:

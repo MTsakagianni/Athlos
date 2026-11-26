@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.exceptions import ValidationError
+from django.conf import settings
 
 
 class Category(models.Model):
@@ -219,3 +220,58 @@ class ProductVariant(models.Model):
 
     def __str__(self):
         return f"{self.product.name} — {self.name}"
+
+class Favourite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favourites",
+    )
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="favourites",
+    )
+
+    variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.CASCADE,
+        related_name="favourites",
+        blank=True,
+        null=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"],
+                condition=models.Q(variant__isnull=True),
+                name="shop_unique_user_favourite_product",
+            ),
+            models.UniqueConstraint(
+                fields=["user", "variant"],
+                condition=models.Q(variant__isnull=False),
+                name="shop_unique_user_favourite_variant",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+
+        if self.variant_id and self.product_id:
+            if self.variant.product_id != self.product_id:
+                raise ValidationError({
+                    "variant": "Choose a variant belonging to this product.",
+                })
+
+            if self.product.variant_type == Product.VariantType.SIZE:
+                raise ValidationError({
+                    "variant": "Save this product without a specific size.",
+                })
+
+    def __str__(self):
+        return f"{self.user} — {self.product}"        
