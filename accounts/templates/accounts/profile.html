@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}My Account | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<section class="container account-page" aria-labelledby="profile-title">
+    <div class="account-panel">
+        <header class="account-panel__header">
+            <h1 id="profile-title">My Account</h1>
+            <p>Your details. Your ATHLOS.</p>
+        </header>
+
+{% for message in messages %}
+    <div class="alert alert-success" role="status">
+        {{ message }}
+    </div>
+{% endfor %}
+
+        <p>
+            Signed in as <strong>{{ request.user.username }}</strong>
+        </p>
+
+        <form method="post" action="{% url 'accounts:profile' %}">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="account-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="account-fields">
+                {% for field in form %}
+                    <div class="account-field{% if field.name == 'first_name' or field.name == 'last_name' %} account-field--half{% endif %}">
+                        <label class="form-label" for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                                <span class="required-marker" aria-hidden="true">*</span>
+                                <span class="visually-hidden">(required)</span>
+                            {% endif %}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div id="{{ field.auto_id }}_error" class="account-errors">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="account-form__actions">
+                <button class="athlos-button account-submit" type="submit">
+                    Save changes
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

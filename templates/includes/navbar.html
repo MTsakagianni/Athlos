@@ -118,6 +118,12 @@
             <li>
                 <hr class="dropdown-divider">
             </li>
+
+            <li>
+    <a class="dropdown-item" href="{% url 'accounts:profile' %}">
+        My Account
+    </a>
+</li>
             <li>
                 <form method="post" action="{% url 'accounts:logout' %}">
                     {% csrf_token %}
