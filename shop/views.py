@@ -33,7 +33,7 @@ def product_list(request):
     products = (
         Product.objects
         .filter(is_active=True)
-        .select_related("brand", "category__parent")
+        .select_related("brand", "category__parent", "variant_type")
         .prefetch_related("images", "variants")
     )
 
@@ -144,7 +144,7 @@ def product_list(request):
         active_variants = [variant for variant in all_variants if variant.is_active]
         # A single flavour needs only a weight selector.
         product.weight_only = (
-            product.variant_type == Product.VariantType.FLAVOUR_WEIGHT
+            product.variant_type_id == Product.VariantType.FLAVOUR_WEIGHT
             and len({variant.flavour for variant in active_variants}) == 1
         )
         product.has_variants = bool(all_variants)
@@ -164,7 +164,7 @@ def product_list(request):
         # Colours and combinations can start with a SKU; sizes stay unselected.
         product.selected_variant = (
             product.available_variants[0]
-            if product.available_variants and product.variant_type != Product.VariantType.SIZE
+            if product.available_variants and product.variant_type_id != Product.VariantType.SIZE
             else None
         )
         product.favourite_variant = product.selected_variant
@@ -214,7 +214,7 @@ def product_list(request):
 def product_detail(request, slug):
     product = get_object_or_404(
         Product.objects
-        .select_related("brand", "category__parent")
+        .select_related("brand", "category__parent", "variant_type")
         .prefetch_related("images", "variants"),
         slug=slug,
         is_active=True,
@@ -224,9 +224,9 @@ def product_detail(request, slug):
     variants = [variant for variant in all_variants if variant.is_active]
     images = list(product.images.all())
     common_images = [image for image in images if image.variant_id is None]
-    uses_sizes = product.variant_type == Product.VariantType.SIZE
+    uses_sizes = product.variant_type_id == Product.VariantType.SIZE
     uses_combinations = (
-        product.variant_type == Product.VariantType.FLAVOUR_WEIGHT
+        product.variant_type_id == Product.VariantType.FLAVOUR_WEIGHT
     )
 
     selected_variant = variants[0] if variants else None
@@ -382,7 +382,7 @@ def toggle_favourite(request, product_id):
     favourite_key = None
 
     # Sizes describe a purchase choice; colours identify a saved appearance.
-    if product.variant_type == Product.VariantType.SIZE:
+    if product.variant_type_id == Product.VariantType.SIZE:
         favourite_key = f"product_{product.pk}"
         variant_sku = ""
     elif variant_sku:
@@ -527,7 +527,7 @@ def favourite_list(request):
                 continue
 
             needs_size = (
-                product.variant_type == Product.VariantType.SIZE
+                product.variant_type_id == Product.VariantType.SIZE
             )
             product_variants = list(product.variants.all())
 

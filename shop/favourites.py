@@ -4,7 +4,7 @@ from .models import Favourite, Product, ProductVariant
 
 
 def favourite_key(product, variant=None):
-    if variant is not None and product.variant_type != Product.VariantType.SIZE:
+    if variant is not None and product.variant_type_id != Product.VariantType.SIZE:
         return f"variant_{variant.pk}"
 
     return f"product_{product.pk}"
@@ -27,7 +27,7 @@ def get_favourite_keys(request):
             if (
                 variant is not None
                 and not variant.is_active
-                and favourite.product.variant_type != Product.VariantType.SIZE
+                and favourite.product.variant_type_id != Product.VariantType.SIZE
             ):
                 continue
 
@@ -88,7 +88,7 @@ def get_favourite_keys(request):
             # An inactive size can still resolve to its active shirt.
             if (
                 not variant.is_active
-                and variant.product.variant_type != Product.VariantType.SIZE
+                and variant.product.variant_type_id != Product.VariantType.SIZE
             ):
                 continue
 

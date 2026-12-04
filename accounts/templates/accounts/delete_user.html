@@ -1,0 +1,22 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}Delete User | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<div class="admin-panel admin-editor admin-confirmation">
+<header class="admin-heading">
+    <h1 id="administration-heading">Delete User</h1>
+</header>
+    <p data-delete-question>Are you sure you want to delete <strong>{{ account.username }}</strong>?</p>
+
+    <form method="post" class="admin-actions" data-confirm-delete>
+        {% csrf_token %}
+
+        <button class="athlos-button admin-delete-button" type="submit">Delete</button>
+        <a class="athlos-button athlos-button--outline"
+           href="{% url 'accounts:manage_users' %}">
+            Cancel
+        </a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Variant | ATHLOS{% endblock %}
+
+{% block content %}
+<section class="container py-5" aria-labelledby="edit-variant-title">
+    <h1 id="edit-variant-title">Edit Variant</h1>
+    <p>Product: <strong>{{ product.name }}</strong></p>
+    <p>Variant: <strong>{{ variant.name }}</strong></p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button class="athlos-button" type="submit">Save changes</button>
+        <a class="athlos-button athlos-button--outline"
+           href="{% url 'accounts:edit_product' product.pk %}">
+            Back to product
+        </a>
+    </form>
+</section>
+{% endblock %}

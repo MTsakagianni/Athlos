@@ -1,0 +1,31 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}Delete Brand | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<div class="admin-panel admin-editor admin-confirmation">
+<header class="admin-heading">
+    <h1 id="administration-heading">Delete Brand</h1>
+</header>
+
+    {% if has_products %}
+        <p><strong>{{ brand.name }}</strong> is used by products in the catalogue.</p>
+        <p>Assign those products to another brand before deleting this one.</p>
+    {% else %}
+        <p data-delete-question>Are you sure you want to delete <strong>{{ brand.name }}</strong>?</p>
+
+        <form method="post" class="admin-actions" data-confirm-delete>
+            {% csrf_token %}
+            <a class="athlos-button athlos-button--outline" href="{% url 'accounts:manage_brands' %}">Cancel</a>
+            <button class="athlos-button admin-delete-button" type="submit">Delete</button>
+        </form>
+    {% endif %}
+
+    {% if has_products or has_subcategories %}
+    <a class="athlos-button athlos-button--outline mt-3"
+       href="{% url 'accounts:manage_brands' %}">
+        Back to brands
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

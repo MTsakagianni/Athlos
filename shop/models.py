@@ -1,11 +1,44 @@
-from django.db import models
+from django.db import IntegrityError, models, router, transaction
+from django.utils.text import slugify
 from django.core.exceptions import ValidationError
 from django.conf import settings
 
 
-class Category(models.Model):
+class NamedSlugModel(models.Model):
+    slug = models.SlugField(max_length=120, unique=True, blank=True, editable=False)
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if self.slug or kwargs.get("update_fields") is not None:
+            return super().save(*args, **kwargs)
+
+        database = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        kwargs["using"] = database
+        existing = type(self)._base_manager.using(database).exclude(pk=self.pk)
+        base = slugify(self.name) or self._meta.model_name
+        limit = self._meta.get_field("slug").max_length
+        number = 1
+
+        while True:
+            suffix = "" if number == 1 else f"-{number}"
+            candidate = f"{base[:limit - len(suffix)]}{suffix}"
+            if not existing.filter(slug=candidate).exists():
+                self.slug = candidate
+                try:
+                    # Roll back only this write if another request reserves the slug.
+                    with transaction.atomic(using=database):
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    self.slug = ""
+                    if not existing.filter(slug=candidate).exists():
+                        raise
+            number += 1
+
+
+class Category(NamedSlugModel):
     name = models.CharField(max_length=100)
-    slug = models.SlugField(max_length=120, unique=True)
     description = models.TextField(blank=True)
 
     parent = models.ForeignKey(
@@ -24,9 +57,8 @@ class Category(models.Model):
         return self.name
 
 
-class Brand(models.Model):
+class Brand(NamedSlugModel):
     name = models.CharField(max_length=100, unique=True)
-    slug = models.SlugField(max_length=120, unique=True)
     description = models.TextField(blank=True)
 
     class Meta:
@@ -36,22 +68,38 @@ class Brand(models.Model):
         return self.name
 
 
-class Product(models.Model):
-    class VariantType(models.TextChoices):
+class VariantType(NamedSlugModel):
+    class BuiltIn(models.TextChoices):
         COLOUR = "colour", "Colour"
         SIZE = "size", "Size"
         FLAVOUR = "flavour", "Flavour"
         FLAVOUR_WEIGHT = "flavour_weight", "Flavour and weight"
         PACK_SIZE = "pack_size", "Pack size"
 
+    name = models.CharField(max_length=100, unique=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
+
+    def __str__(self):
+        return self.name
+
+
+class Product(NamedSlugModel):
+    VariantType = VariantType.BuiltIn
+
     name = models.CharField(max_length=200)
-    slug = models.SlugField(max_length=220, unique=True)
+    slug = models.SlugField(max_length=220, unique=True, blank=True, editable=False)
+    sku = models.CharField("SKU", max_length=50, unique=True, blank=True, null=True)
     description = models.TextField()
 
     # The option type determines which selection controls the shop displays.
-    variant_type = models.CharField(
-        max_length=20,
-        choices=VariantType.choices,
+    variant_type = models.ForeignKey(
+        "VariantType",
+        to_field="slug",
+        db_column="variant_type",
+        on_delete=models.PROTECT,
+        related_name="products",
         default=VariantType.COLOUR,
     )
 
@@ -82,6 +130,47 @@ class Product(models.Model):
                 name="shop_product_price_positive",
             ),
         ]
+
+    def save(self, *args, **kwargs):
+        if self.sku or kwargs.get("update_fields") is not None:
+            return super().save(*args, **kwargs)
+
+        database = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        kwargs["using"] = database
+        existing = type(self)._base_manager.using(database).exclude(pk=self.pk)
+        base = (slugify(self.name).replace("_", "-") or "product")
+        limit = self._meta.get_field("sku").max_length
+        number = 1
+        original_slug = self.slug
+
+        while True:
+            suffix = "" if number == 1 else f"-{number}"
+            candidate = f"{base[:limit - len(suffix)]}{suffix}"
+            if not existing.filter(sku__iexact=candidate).exists():
+                self.sku = candidate
+                try:
+                    with transaction.atomic(using=database):
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    self.sku = None
+                    self.slug = original_slug
+                    if not existing.filter(sku__iexact=candidate).exists():
+                        raise
+            number += 1
+
+    def get_variant_type_display(self):
+        return self.variant_type.name
+
+    def clean(self):
+        super().clean()
+        if self.pk and self.variant_type_id == self.VariantType.FLAVOUR_WEIGHT:
+            incomplete = self.variants.filter(
+                models.Q(flavour="") | models.Q(weight_grams__isnull=True)
+            )
+            if incomplete.exists():
+                raise ValidationError({
+                    "variant_type": "Enter flavour and weight on all existing variants first.",
+                })
 
     def __str__(self):
         return self.name
@@ -203,7 +292,7 @@ class ProductVariant(models.Model):
         if not self.product_id:
             return
 
-        if self.product.variant_type != Product.VariantType.FLAVOUR_WEIGHT:
+        if self.product.variant_type_id != Product.VariantType.FLAVOUR_WEIGHT:
             return
 
         errors = {}
@@ -268,7 +357,7 @@ class Favourite(models.Model):
                     "variant": "Choose a variant belonging to this product.",
                 })
 
-            if self.product.variant_type == Product.VariantType.SIZE:
+            if self.product.variant_type_id == Product.VariantType.SIZE:
                 raise ValidationError({
                     "variant": "Save this product without a specific size.",
                 })

@@ -1,0 +1,18 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}Administration | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<header class="admin-heading">
+    <h1 id="administration-heading">Administration</h1>
+    <p>Signed in as <strong>{{ request.user.username }}</strong></p>
+</header>
+<div class="admin-cards">
+    {% include "accounts/includes/administration_card.html" with link="accounts:manage_products" title="Products" description="Manage the catalogue, prices and stock." %}
+    {% include "accounts/includes/administration_card.html" with link="accounts:manage_categories" title="Categories" description="Organise products into categories and subcategories." %}
+    {% include "accounts/includes/administration_card.html" with link="accounts:manage_brands" title="Brands" description="Manage the brands in the catalogue." %}
+    {% include "accounts/includes/administration_card.html" with link="accounts:manage_variant_types" title="Variant Types" description="Define option types such as Material." %}
+    {% if show_user_management %}
+    {% include "accounts/includes/administration_card.html" with link="accounts:manage_users" title="Users" description="Manage accounts and assign ATHLOS roles." %}
+{% endif %}
+{% endblock %}

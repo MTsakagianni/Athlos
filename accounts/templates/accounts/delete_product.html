@@ -1,0 +1,21 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}Delete Product | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<div class="admin-panel admin-editor admin-confirmation">
+<header class="admin-heading">
+    <h1 id="administration-heading">Delete Product</h1>
+</header>
+    <p data-delete-question>Are you sure you want to delete <strong>{{ product.name }}</strong>?</p>
+
+    <form method="post" class="admin-actions" data-confirm-delete>
+        {% csrf_token %}
+        <a class="athlos-button athlos-button--outline"
+           href="{{ back_href }}">
+            Cancel
+        </a>
+        <button class="athlos-button admin-delete-button" type="submit">Delete</button>
+    </form>
+</div>
+{% endblock %}

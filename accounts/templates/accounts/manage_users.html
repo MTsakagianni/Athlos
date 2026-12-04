@@ -1,0 +1,33 @@
+{% extends "accounts/administration_table.html" %}
+
+{% block columns %}
+    <th scope="col">Username</th>
+    <th scope="col">Email</th>
+    <th scope="col">Role</th>
+    <th scope="col">Status</th>
+    <th scope="col">Actions</th>
+{% endblock %}
+
+{% block rows %}
+    {% for account in page_obj %}
+        <tr>
+            <th scope="row">{% if account.can_edit %}{% url 'accounts:edit_user' account.pk as edit_url %}<a class="admin-record-link" href="{{ edit_url }}">{{ account.username }}</a>{% else %}{{ account.username }}{% endif %}</th>
+            <td>{{ account.email|default:"—" }}</td>
+            <td>{{ account.role_label }}</td>
+            <td>{{ account.is_active|yesno:"Active,Inactive" }}</td>
+            <td>
+                {% if account.can_edit %}
+                    {% url 'accounts:edit_user' account.pk as edit_url %}
+                    {% if account.can_delete %}
+                        {% url 'accounts:delete_user' account.pk as delete_url %}
+                        {% include "accounts/includes/admin_row_actions.html" with label=account.username %}
+                    {% else %}
+                        {% include "accounts/includes/admin_row_actions.html" with label=account.username delete_url="" %}
+                    {% endif %}
+                {% else %}—{% endif %}
+            </td>
+        </tr>
+    {% empty %}
+        {% include "accounts/includes/empty_admin_table.html" with columns=5 %}
+    {% endfor %}
+{% endblock %}

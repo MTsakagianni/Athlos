@@ -1,0 +1,22 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}Delete Variant Type | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<div class="admin-panel admin-editor admin-confirmation">
+    <header class="admin-heading">
+        <h1 id="administration-heading">Delete Variant Type</h1>
+    </header>
+    {% if blocked %}
+        <p><strong>{{ variant_type.name }}</strong> is a built-in type or is assigned to a product.</p>
+        <a class="athlos-button athlos-button--outline" href="{% url 'accounts:manage_variant_types' %}">Back to variant types</a>
+    {% else %}
+        <p data-delete-question>Delete <strong>{{ variant_type.name }}</strong>?</p>
+        <form method="post" class="admin-actions" data-confirm-delete>
+            {% csrf_token %}
+            <a class="athlos-button athlos-button--outline" href="{% url 'accounts:manage_variant_types' %}">Cancel</a>
+            <button class="athlos-button admin-delete-button" type="submit">Delete</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

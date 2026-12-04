@@ -1,0 +1,7 @@
+{% extends "accounts/administration_form.html" %}
+
+{% block form_context %}
+<p>{{ product.name }} · {{ product.get_variant_type_display }}</p>
+{% endblock %}
+
+{% block back_url %}{% url 'accounts:edit_product' product.pk %}{{ list_query }}{% endblock %}

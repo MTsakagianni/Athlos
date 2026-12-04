@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Coach Workspace | ATHLOS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<section class="container account-page" aria-labelledby="coach-title">
+    <header class="account-panel__header">
+        <h1 id="coach-title">Coach Workspace</h1>
+        <p>Your expertise. Their next ATHLOS.</p>
+    </header>
+
+    <p>
+        Signed in as <strong>{{ request.user.username }}</strong>
+    </p>
+
+    <a class="athlos-button" href="{% url 'home:index' %}">
+        Back to home
+    </a>
+</section>
+{% endblock %}

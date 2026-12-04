@@ -229,7 +229,7 @@
                 </p>
             </div>
 
-            {% if product.available_variants and product.variant_type == "colour" %}
+            {% if product.available_variants and product.variant_type_id == "colour" %}
             <div class="product-card__thumbnails" data-card-options aria-label="Choose product colour" hidden>
                 {% for variant in product.available_variants %}
                 {% if variant.image %}
@@ -279,8 +279,8 @@
                         </label>
 
                         <select class="form-select" id="variant-{{ product.pk }}" name="variant_sku"
-                            data-variant-type="{{ product.variant_type }}" data-card-variant required>
-                            {% if product.variant_type == "size" %}
+                            data-variant-type="{{ product.variant_type_id }}" data-card-variant required>
+                            {% if product.variant_type_id == "size" %}
                             <option value="">Choose a size</option>
                             {% endif %}
 
@@ -303,7 +303,7 @@
                             {% endfor %}
                         </select>
 
-                        {% if product.variant_type == "size" %}
+                        {% if product.variant_type_id == "size" %}
                         <div class="variant-options--size" data-card-options hidden>
                             <div class="variant-choices" aria-label="Choose product size">
                                 {% for variant in product.available_variants %}
@@ -323,7 +323,7 @@
                     <p class="product-card__stock" data-card-stock role="status">
                         {% if not product.can_purchase %}
                         Out of stock
-                        {% elif product.variant_type == "size" %}
+                        {% elif product.variant_type_id == "size" %}
                         Choose a size
                         {% else %}
                         In stock

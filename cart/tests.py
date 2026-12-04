@@ -13,7 +13,7 @@ class CartTests(TestCase):
         category = Category.objects.create(name="Essentials", slug="essentials")
         cls.product = Product.objects.create(
             name="Tank", slug="tank", description="Training tank", category=category,
-            brand=brand, price=Decimal("24.90"), variant_type="size",
+            brand=brand, price=Decimal("24.90"), variant_type_id="size",
         )
         cls.variant = ProductVariant.objects.create(
             product=cls.product, name="S", sku="TANK-S", stock=5, price=Decimal("29.90"),

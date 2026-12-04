@@ -1,0 +1,35 @@
+{% extends "accounts/administration_table.html" %}
+
+{% block table_class %}admin-product-table{% endblock %}
+
+{% block columns %}
+    <th scope="col">Product</th>
+    <th scope="col">SKU</th>
+    <th scope="col">Brand</th>
+    <th scope="col">Category</th>
+    <th scope="col">Base price</th>
+    <th scope="col">Status</th>
+    <th scope="col">Actions</th>
+{% endblock %}
+
+{% block rows %}
+    {% for product in page_obj %}
+        <tr>
+            <th scope="row">
+                <a href="{% url 'accounts:edit_product' product.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">{{ product.name }}</a>
+            </th>
+            <td class="admin-product-sku">{{ product.sku|lower|default:"—" }}</td>
+            <td>{{ product.brand.name }}</td>
+            <td>{{ product.category.name }}</td>
+            <td>€{{ product.price|floatformat:2 }}</td>
+            <td>{{ product.is_active|yesno:"Active,Inactive" }}</td>
+            <td>
+                {% url 'accounts:edit_product' product.pk as edit_url %}
+                {% url 'accounts:delete_product' product.pk as delete_url %}
+                {% include "accounts/includes/admin_row_actions.html" with label=product.name action_query=request.GET.urlencode %}
+            </td>
+        </tr>
+    {% empty %}
+        {% include "accounts/includes/empty_admin_table.html" with columns=7 %}
+    {% endfor %}
+{% endblock %}

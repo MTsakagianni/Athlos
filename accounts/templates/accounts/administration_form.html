@@ -1,0 +1,19 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}{{ title }} | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<header class="admin-heading">
+    <h1 id="administration-heading">{{ title }}</h1>
+    {% block form_context %}{% endblock %}
+</header>
+<form class="admin-panel admin-editor{% if form.visible_fields|length == 1 %} admin-editor--compact{% endif %}" method="post"{% if uploads %} enctype="multipart/form-data"{% endif %}>
+    {% csrf_token %}
+    {% block fields %}{% include "accounts/includes/form_fields.html" %}{% endblock %}
+    <div class="admin-actions">
+        <button class="athlos-button" type="submit">{{ submit_label|default:"Save changes" }}</button>
+        <a class="athlos-button athlos-button--outline" href="{% block back_url %}{% if back_href %}{{ back_href }}{% else %}{% url return_url %}{% endif %}{% endblock %}">{{ back_label }}</a>
+    </div>
+</form>
+{% block related_content %}{% endblock %}
+{% endblock %}

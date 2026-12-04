@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Brand, Category, Product, ProductImage, ProductVariant
+from .models import Brand, Category, Product, ProductImage, ProductVariant, VariantType
 
 
 @admin.register(Category)
@@ -8,13 +8,13 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ["name", "parent"]
     list_filter = ["parent"]
     search_fields = ["name"]
-    prepopulated_fields = {"slug": ("name",)}
+    readonly_fields = ["slug"]
 
 
 @admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
     search_fields = ["name"]
-    prepopulated_fields = {"slug": ("name",)}
+    readonly_fields = ["slug"]
 
 
 class ProductImageInline(admin.TabularInline):
@@ -77,5 +77,12 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ["name", "brand", "category", "price", "stock", "is_active"]
     list_filter = ["is_active", "category", "brand"]
     search_fields = ["name", "description", "brand__name"]
-    prepopulated_fields = {"slug": ("name",)}
+    readonly_fields = ["slug"]
     inlines = [ProductImageInline, ProductVariantInline]
+
+
+@admin.register(VariantType)
+class VariantTypeAdmin(admin.ModelAdmin):
+    list_display = ["name", "slug"]
+    search_fields = ["name", "slug"]
+    readonly_fields = ["slug"]

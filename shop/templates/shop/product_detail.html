@@ -11,7 +11,7 @@
 
 {% block content %}
 <p id="shop-action-status" class="visually-hidden" role="status"></p>
-<section class="product-detail" data-variant-type="{{ product.variant_type }}" aria-labelledby="product-title">
+<section class="product-detail" data-variant-type="{{ product.variant_type_id }}" aria-labelledby="product-title">
     <nav class="product-detail__breadcrumb" aria-label="Breadcrumb">
         <a href="{% url 'shop:product_list' %}">Shop</a>
         <span aria-hidden="true">/</span>

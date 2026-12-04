@@ -15,7 +15,7 @@ class ShopTests(TestCase):
         cls.category = Category.objects.create(name="Protein", slug="protein", parent=cls.parent)
         cls.product = Product.objects.create(
             name="Whey", slug="whey", description="Protein powder", category=cls.category,
-            brand=cls.brand, price=Decimal("39.90"), variant_type="flavour_weight",
+            brand=cls.brand, price=Decimal("39.90"), variant_type_id="flavour_weight",
         )
         cls.small = ProductVariant.objects.create(
             product=cls.product, name="Chocolate — 900 g", sku="WHEY-900", flavour="Chocolate",
@@ -27,7 +27,7 @@ class ShopTests(TestCase):
         )
         cls.shirt = Product.objects.create(
             name="Tank", slug="tank", description="Training tank", category=cls.category,
-            brand=cls.brand, price=Decimal("24.90"), variant_type="size",
+            brand=cls.brand, price=Decimal("24.90"), variant_type_id="size",
         )
         cls.size = ProductVariant.objects.create(product=cls.shirt, name="S", sku="TANK-S", stock=3)
 
@@ -207,7 +207,7 @@ class ShopTests(TestCase):
         self.assertEqual(self.client.session["last_catalogue_url"], destination)
 
     def test_pack_size_links_use_each_packages_own_gallery(self):
-        self.product.variant_type = Product.VariantType.PACK_SIZE
+        self.product.variant_type_id = Product.VariantType.PACK_SIZE
         self.product.save()
         self.small.image = "products/variants/pack-60.webp"
         self.small.save()

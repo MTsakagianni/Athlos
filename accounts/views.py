@@ -1,11 +1,30 @@
-from django.shortcuts import redirect, render
-
-from .forms import ProfileForm, RegistrationForm
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.db.models import Max
+from django.db.models.deletion import ProtectedError
+from django.urls import reverse
+from django.shortcuts import get_object_or_404, redirect, render
+
+from shop.forms import (
+    BrandForm, CategoryForm, ProductForm, ProductImageForm, ProductVariantForm,
+    VariantTypeForm,
+)
+from shop.models import Brand, Category, Product, ProductImage, ProductVariant, VariantType
+
+from .administration import (
+    BrandFilters, CategoryFilters, ProductFilters, UserFilters, VariantTypeFilters,
+    product_list_url, render_editor, render_table, table_context,
+)
+from .decorators import catalogue_required, coach_required, owner_required
+from .forms import AdminUserCreateForm, AdminUserEditForm, ProfileForm, RegistrationForm
+from .roles import account_role, assign_role
+
 
 def register(request):
-    """Display the registration form and create valid user accounts."""
+    """Create a regular user account and assign the User group."""
     if request.user.is_authenticated:
         return redirect("home:index")
 
@@ -13,7 +32,10 @@ def register(request):
         form = RegistrationForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                user = form.save()
+                assign_role(user, "User")
+
             return redirect("home:index")
     else:
         form = RegistrationForm()
@@ -34,3 +56,428 @@ def profile(request):
         form = ProfileForm(instance=request.user)
 
     return render(request, "accounts/profile.html", {"form": form})
+
+@catalogue_required
+def administration(request):
+    """Display the in-site administration landing page."""
+    return render(request, "accounts/administration.html")
+
+@catalogue_required
+def manage_products(request):
+    products = Product.objects.select_related("brand", "category").order_by("name", "pk")
+    return render_table(
+        request, "manage_products", products, ProductFilters,
+        ("name", "sku", "variants__sku", "description", "brand__name", "category__name"),
+        "Manage Products", "Search", ("accounts:add_product", "Add Product"),
+    )
+
+
+@catalogue_required
+def manage_categories(request):
+    categories = Category.objects.select_related("parent").order_by("name", "pk")
+    return render_table(
+        request, "manage_categories", categories, CategoryFilters,
+        ("name", "slug", "parent__name"),
+        "Manage Categories", "Search by category name", ("accounts:add_category", "Add Category"),
+    )
+
+
+@owner_required
+def manage_users(request):
+    users = get_user_model().objects.prefetch_related("groups").order_by("username", "pk")
+    context = table_context(
+        request, users, UserFilters, ("username", "email", "first_name", "last_name"),
+        "Search",
+    )
+    context["filters"].fields["q"].widget.attrs["placeholder"] = "Username, name or email"
+    for account in context["page_obj"]:
+        account.role_label = account_role(account)
+        account.can_edit = can_edit_account(request.user, account, account.role_label)
+        account.can_edit = account.can_edit and account.role_label != "Admin"
+    context.update(
+        title="Manage Users", add_url="accounts:add_user", add_label="Add User",
+    )
+    return render(request, "accounts/manage_users.html", context)
+
+
+def can_edit_account(actor, account, role):
+    if actor.pk == account.pk or account.is_staff or account.is_superuser:
+        return False
+    return role != "Owner"
+
+
+@owner_required
+def add_user(request):
+    form = AdminUserCreateForm(
+        request.POST if request.method == "POST" else None,
+        
+    )
+    if form.is_valid():
+        with transaction.atomic():
+            account = form.save()
+            assign_role(account, form.cleaned_data["role"])
+        return redirect("accounts:manage_users")
+
+    return render_editor(
+        request, "add_user", "Add User", "accounts:manage_users",
+        "Back to users", submit_label="Create account", form=form,
+    )
+
+
+@owner_required
+@transaction.atomic
+def edit_user(request, user_id):
+    accounts = get_user_model().objects
+    if request.method == "POST":
+        accounts = accounts.select_for_update()
+    account = get_object_or_404(accounts, pk=user_id)
+    if not can_edit_account(request.user, account, account_role(account)):
+        raise PermissionDenied
+
+    form = AdminUserEditForm(
+        request.POST if request.method == "POST" else None,
+        instance=account,
+    )
+    if form.is_valid():
+        assign_role(form.save(), form.cleaned_data["role"])
+        return redirect("accounts:manage_users")
+
+    return render_editor(
+        request, "edit_user", "Edit User", "accounts:manage_users",
+        "Back to users", account=account, form=form,
+    )
+
+
+@owner_required
+@transaction.atomic
+def delete_user(request, user_id):
+    accounts = get_user_model().objects
+    if request.method == "POST":
+        accounts = accounts.select_for_update()
+    account = get_object_or_404(accounts, pk=user_id)
+    role = account_role(account)
+    if not can_edit_account(request.user, account, role):
+        raise PermissionDenied
+      
+
+    if request.method == "POST":
+        account.delete()
+        return redirect("accounts:manage_users")
+
+    return render(
+        request,
+        "accounts/delete_user.html",
+        {"account": account},
+    )
+
+@catalogue_required
+def manage_brands(request):
+    return render_table(
+        request, "manage_brands", Brand.objects.order_by("name", "pk"),
+        BrandFilters, ("name",),
+        "Manage Brands", "Search by brand name", ("accounts:add_brand", "Add Brand"),
+    )
+
+
+@catalogue_required
+def manage_variant_types(request):
+    return render_table(
+        request, "manage_variant_types", VariantType.objects.all(),
+        VariantTypeFilters, ("name",),
+        "Manage Variant Types", "Search by type name", ("accounts:add_variant_type", "Add Variant Type"),
+    )
+
+
+@catalogue_required
+def add_variant_type(request):
+    form = VariantTypeForm(request.POST if request.method == "POST" else None)
+    if form.is_valid():
+        form.save()
+        return redirect("accounts:manage_variant_types")
+    return render_editor(
+        request, "add_variant_type", "Add Variant Type", "accounts:manage_variant_types",
+        "Back to variant types", submit_label="Save variant type", form=form,
+    )
+
+
+@catalogue_required
+def edit_variant_type(request, type_id):
+    variant_type = get_object_or_404(VariantType, pk=type_id)
+    form = VariantTypeForm(
+        request.POST if request.method == "POST" else None, instance=variant_type,
+    )
+    if form.is_valid():
+        form.save()
+        return redirect("accounts:manage_variant_types")
+    return render_editor(
+        request, "edit_variant_type", "Edit Variant Type", "accounts:manage_variant_types",
+        "Back to variant types", form=form,
+    )
+
+
+@catalogue_required
+def delete_variant_type(request, type_id):
+    variant_type = get_object_or_404(VariantType, pk=type_id)
+    blocked = variant_type.slug in VariantType.BuiltIn.values or variant_type.products.exists()
+    if request.method == "POST" and not blocked:
+        try:
+            variant_type.delete()
+        except ProtectedError:
+            blocked = True
+        else:
+            return redirect("accounts:manage_variant_types")
+    return render(request, "accounts/delete_variant_type.html", {
+        "variant_type": variant_type, "blocked": blocked,
+    })
+
+
+@catalogue_required
+def manage_product_variants(request):
+    product_id = request.GET.get("product", "")
+    if product_id.isascii() and product_id.isdecimal() and len(product_id) <= 18:
+        return redirect("accounts:edit_product", product_id=int(product_id))
+    return redirect("accounts:manage_products")
+
+
+@catalogue_required
+def add_brand(request):
+    if request.method == "POST":
+        form = BrandForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("accounts:manage_brands")
+    else:
+        form = BrandForm()
+
+    return render_editor(
+        request, "add_brand", "Add Brand", "accounts:manage_brands",
+        "Back to brands", submit_label="Save brand", form=form,
+    )
+
+@catalogue_required
+def edit_brand(request, brand_id):
+    brand = get_object_or_404(Brand, pk=brand_id)
+
+    if request.method == "POST":
+        form = BrandForm(request.POST, instance=brand)
+        if form.is_valid():
+            form.save()
+            return redirect("accounts:manage_brands")
+    else:
+        form = BrandForm(instance=brand)
+
+    return render_editor(
+        request, "edit_brand", "Edit Brand", "accounts:manage_brands",
+        "Back to brands", form=form,
+    )
+
+@catalogue_required
+def delete_brand(request, brand_id):
+    brand = get_object_or_404(Brand, pk=brand_id)
+    has_products = Product.objects.filter(brand=brand).exists()
+
+    if request.method == "POST" and not has_products:
+        try:
+            brand.delete()
+        except ProtectedError:
+            has_products = True
+        else:
+            return redirect("accounts:manage_brands")
+
+    return render(
+        request,
+        "accounts/delete_brand.html",
+        {"brand": brand, "has_products": has_products},
+    )
+
+@catalogue_required
+def add_category(request):
+    if request.method == "POST":
+        form = CategoryForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("accounts:manage_categories")
+    else:
+        form = CategoryForm()
+
+    return render_editor(
+        request, "add_category", "Add Category", "accounts:manage_categories",
+        "Back to categories", submit_label="Save category", form=form,
+    )
+
+@catalogue_required
+def edit_category(request, category_id):
+    category = get_object_or_404(Category, pk=category_id)
+
+    if request.method == "POST":
+        form = CategoryForm(request.POST, instance=category)
+        if form.is_valid():
+            form.save()
+            return redirect("accounts:manage_categories")
+    else:
+        form = CategoryForm(instance=category)
+
+    return render_editor(
+        request, "edit_category", "Edit Category", "accounts:manage_categories",
+        "Back to categories", form=form,
+    )
+
+@catalogue_required
+def delete_category(request, category_id):
+    category = get_object_or_404(Category, pk=category_id)
+
+    has_products = category.products.exists()
+    has_subcategories = Category.objects.filter(parent=category).exists()
+
+    if request.method == "POST" and not has_products and not has_subcategories:
+        try:
+            category.delete()
+        except ProtectedError:
+            has_products = category.products.exists()
+            has_subcategories = category.subcategories.exists()
+        else:
+            return redirect("accounts:manage_categories")
+
+    return render(
+        request,
+        "accounts/delete_category.html",
+        {
+            "category": category,
+            "has_products": has_products,
+            "has_subcategories": has_subcategories,
+        },
+    )
+
+def query_suffix(request):
+    query = product_list_url(request).partition("?")[2]
+    return f"?{query}" if query else ""
+
+
+@catalogue_required
+def add_product(request):
+    if request.method == "POST":
+        form = ProductForm(request.POST)
+        image_form = ProductImageForm(request.POST, request.FILES)
+
+        product_is_valid = form.is_valid()
+        image_is_valid = image_form.is_valid()
+
+        if product_is_valid and image_is_valid:
+            with transaction.atomic():
+                product = form.save()
+                product_image = image_form.save(commit=False)
+                product_image.product = product
+                product_image.save()
+
+            return redirect(product_list_url(request))
+    else:
+        form = ProductForm()
+        image_form = ProductImageForm()
+
+    return render_editor(
+        request, "add_product", "Add Product", "accounts:manage_products",
+        "Back to products", back_href=product_list_url(request), image_form=image_form, uploads=True, submit_label="Save product", form=form,
+    )
+
+@catalogue_required
+def edit_product(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+
+    if request.method == "POST":
+        form = ProductForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            return redirect(product_list_url(request))
+    else:
+        form = ProductForm(instance=product)
+
+    return render_editor(
+        request, "edit_product", "Edit Product", "accounts:manage_products",
+        "Back to products", back_href=product_list_url(request), product=product, form=form, list_query=query_suffix(request),
+    )
+
+@catalogue_required
+def edit_product_image(request, product_id, image_id=None):
+    product = get_object_or_404(Product, pk=product_id)
+    adding = image_id is None
+    photo = ProductImage(product=product) if adding else get_object_or_404(
+        product.images.all(), pk=image_id,
+    )
+
+    if request.method == "POST":
+        image_form = ProductImageForm(
+            request.POST, request.FILES, instance=photo
+        )
+        if image_form.is_valid():
+            with transaction.atomic():
+                if adding:
+                    Product.objects.select_for_update().get(pk=product.pk)
+                    last_position = product.images.aggregate(last=Max("position"))["last"]
+                    photo.position = 0 if last_position is None else last_position + 1
+                image_form.save()
+            return redirect(reverse("accounts:edit_product", args=[product.pk]) + query_suffix(request))
+    else:
+        image_form = ProductImageForm(instance=photo)
+
+    return render_editor(
+        request, "edit_product_image", "Add Photo" if adding else "Edit Photo",
+        back_label="Back to product", uploads=True, submit_label="Save photo",
+        image_form=image_form, product=product, list_query=query_suffix(request),
+    )
+
+@catalogue_required
+def add_product_variant(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+    variant = ProductVariant(product=product)
+
+    if request.method == "POST":
+        form = ProductVariantForm(request.POST, request.FILES, instance=variant)
+        if form.is_valid():
+            form.save()
+            return redirect(reverse("accounts:edit_product", args=[product.pk]) + query_suffix(request))
+    else:
+        form = ProductVariantForm(instance=variant)
+
+    return render_editor(
+        request, "add_product_variant", "Add Variant",
+        back_label="Back to product", uploads=True, submit_label="Save variant",
+        form=form, product=product, list_query=query_suffix(request),
+    )
+
+@catalogue_required
+def edit_product_variant(request, product_id, variant_id):
+    product = get_object_or_404(Product, pk=product_id)
+    variant = get_object_or_404(product.variants.all(), pk=variant_id)
+
+    if request.method == "POST":
+        form = ProductVariantForm(request.POST, request.FILES, instance=variant)
+        if form.is_valid():
+            form.save()
+            return redirect(reverse("accounts:edit_product", args=[product.pk]) + query_suffix(request))
+    else:
+        form = ProductVariantForm(instance=variant)
+
+    return render_editor(
+        request, "add_product_variant", "Edit Variant",
+        back_label="Back to product", uploads=True, submit_label="Save variant",
+        form=form, product=product, list_query=query_suffix(request),
+    )
+
+@catalogue_required
+def delete_product(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+
+    if request.method == "POST":
+        product.delete()
+        return redirect(product_list_url(request))
+
+    return render(
+        request,
+        "accounts/delete_product.html",
+        {"product": product, "back_href": product_list_url(request)},
+    )
+
+@coach_required
+def coach_dashboard(request):
+    """Display the coach workspace."""
+    return render(request, "accounts/coach_dashboard.html")

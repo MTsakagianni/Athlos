@@ -1,0 +1,25 @@
+{% extends "accounts/administration_table.html" %}
+
+{% block columns %}
+    <th scope="col">Category</th>
+    <th scope="col">Slug</th>
+    <th scope="col">Parent category</th>
+    <th scope="col">Actions</th>
+{% endblock %}
+
+{% block rows %}
+    {% for category in page_obj %}
+        {% url 'accounts:edit_category' category.pk as edit_url %}
+        <tr>
+            <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ category.name }}</a></th>
+            <td>{{ category.slug }}</td>
+            <td>{{ category.parent.name|default:"—" }}</td>
+            <td>
+                {% url 'accounts:delete_category' category.pk as delete_url %}
+                {% include "accounts/includes/admin_row_actions.html" with label=category.name %}
+            </td>
+        </tr>
+    {% empty %}
+        {% include "accounts/includes/empty_admin_table.html" with columns=4 %}
+    {% endfor %}
+{% endblock %}

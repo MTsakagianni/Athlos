@@ -1,0 +1,44 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}{{ title }} | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<a class="admin-back" href="{% url 'accounts:administration' %}">Back to Administration</a>
+<header class="admin-heading admin-toolbar">
+    <h1 id="administration-heading">{{ title }}</h1>
+    {% if add_url %}
+        <a class="athlos-button" href="{% url add_url %}{% if add_url == 'accounts:add_product' and request.GET %}?{{ request.GET.urlencode }}{% endif %}">{{ add_label }}</a>
+    {% endif %}
+</header>
+
+<form class="admin-panel admin-filters" method="get" aria-label="Filter results" data-admin-filters>
+    {% include "accounts/includes/form_fields.html" with form=filters %}
+    <div class="admin-actions">
+        <button class="athlos-button" type="submit">{% if filters.visible_fields|length == 1 %}Search{% else %}Apply filters{% endif %}</button>
+        <a class="athlos-button athlos-button--outline" href="{{ request.path }}">{% if filters.visible_fields|length == 1 %}Clear search{% else %}Clear filters{% endif %}</a>
+    </div>
+</form>
+
+<p class="admin-count">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</p>
+<div class="admin-panel table-responsive" tabindex="0" role="region" aria-label="{{ title }}">
+    <table class="table admin-table align-middle {% block table_class %}{% endblock %}" aria-labelledby="administration-heading">
+        <thead>
+            <tr>{% block columns %}{% endblock %}</tr>
+        </thead>
+        <tbody>
+            {% block rows %}{% endblock %}
+        </tbody>
+    </table>
+</div>
+{% if page_obj.has_other_pages %}
+    <nav class="admin-actions admin-pagination" aria-label="Result pages">
+        {% if page_obj.has_previous %}
+            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+        <span aria-current="page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+    </nav>
+{% endif %}
+{% endblock %}

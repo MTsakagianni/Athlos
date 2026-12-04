@@ -1,0 +1,23 @@
+{% extends "accounts/administration_table.html" %}
+
+{% block columns %}
+    <th scope="col">Brand</th>
+    <th scope="col">Slug</th>
+    <th scope="col">Actions</th>
+{% endblock %}
+
+{% block rows %}
+    {% for brand in page_obj %}
+        {% url 'accounts:edit_brand' brand.pk as edit_url %}
+        <tr>
+            <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ brand.name }}</a></th>
+            <td>{{ brand.slug }}</td>
+            <td>
+                {% url 'accounts:delete_brand' brand.pk as delete_url %}
+                {% include "accounts/includes/admin_row_actions.html" with label=brand.name %}
+            </td>
+        </tr>
+    {% empty %}
+        {% include "accounts/includes/empty_admin_table.html" with columns=3 %}
+    {% endfor %}
+{% endblock %}

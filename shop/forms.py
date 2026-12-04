@@ -1,6 +1,7 @@
 from django import forms
 
-from .models import Brand
+from .models import Brand, Category, Product, ProductImage, ProductVariant, VariantType
+
 
 
 class ProductFilterForm(forms.Form):
@@ -68,3 +69,108 @@ class ProductFilterForm(forms.Form):
             )
 
         return cleaned_data
+
+class ProductForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["sku"].disabled = True
+        self.fields["sku"].widget.attrs["placeholder"] = "Generated from the product name"
+        if not self.instance.sku:
+            self.fields["name"].widget.attrs["data-generate-sku"] = ""
+
+    class Meta:
+        model = Product
+        fields = [
+            "name",
+            "sku",
+            "description",
+            "category",
+            "brand",
+            "price",
+            "stock",
+            "variant_type",
+            "is_active",
+        ]
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+
+class ProductImageForm(forms.ModelForm):
+    class Meta:
+        model = ProductImage
+        fields = ["image", "alt_text"]
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name", "parent"]
+
+    def clean_parent(self):
+        parent = self.cleaned_data.get("parent")
+
+        if parent is None:
+            return None
+
+        if parent.pk == self.instance.pk:
+            raise forms.ValidationError("A category cannot be its own parent.")
+
+        if parent.parent_id is not None:
+            raise forms.ValidationError("Choose a top-level category as the parent.")
+
+        if self.instance.pk and Category.objects.filter(parent=self.instance).exists():
+            raise forms.ValidationError(
+                "A category with subcategories must remain a top-level category."
+            )
+
+        return parent
+
+class BrandForm(forms.ModelForm):
+    class Meta:
+        model = Brand
+        fields = ["name"]
+
+class ProductVariantForm(forms.ModelForm):
+    class Meta:
+        model = ProductVariant
+        fields = [
+            "name",
+            "sku",
+            "stock",
+            "flavour",
+            "weight_grams",
+            "price",
+            "image",
+            "alt_text",
+            "is_active",
+        ]
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        if not self.instance.product_id:
+            return cleaned_data
+
+        variants = ProductVariant.objects.filter(
+            product_id=self.instance.product_id
+        )
+        if self.instance.pk is not None:
+            variants = variants.exclude(pk=self.instance.pk)
+
+        name = cleaned_data.get("name")
+        if name and variants.filter(name=name).exists():
+            self.add_error("name", "This product already has a variant with that name.")
+
+        flavour = cleaned_data.get("flavour")
+        weight = cleaned_data.get("weight_grams")
+        if flavour and weight is not None:
+            if variants.filter(flavour=flavour, weight_grams=weight).exists():
+                self.add_error(
+                    "weight_grams",
+                    "This product already has a variant with that flavour and weight.",
+                )
+
+        return cleaned_data
+
+
+class VariantTypeForm(forms.ModelForm):
+    class Meta:
+        model = VariantType
+        fields = ["name"]

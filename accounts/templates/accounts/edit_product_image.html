@@ -1,0 +1,5 @@
+{% extends "accounts/administration_form.html" %}
+
+{% block form_context %}<p>{{ product.name }}</p>{% endblock %}
+{% block fields %}{% include "accounts/includes/form_fields.html" with form=image_form %}{% endblock %}
+{% block back_url %}{% url 'accounts:edit_product' product.pk %}{{ list_query }}{% endblock %}

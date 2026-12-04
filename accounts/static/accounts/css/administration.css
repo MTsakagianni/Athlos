@@ -1,0 +1,274 @@
+.athlos-admin {
+    padding-block: clamp(1.75rem, 5vw, 4rem);
+}
+
+.admin-heading {
+    margin-block: 0.75rem 1.5rem;
+}
+
+.admin-heading h1,
+.admin-card h2,
+.admin-editor h2 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+}
+
+.admin-heading h1 {
+    font-size: clamp(2.25rem, 5vw, 3rem);
+    line-height: 1;
+    margin: 0;
+}
+
+.admin-heading p {
+    margin: 0.75rem 0 0;
+}
+
+.admin-toolbar,
+.admin-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+}
+
+.admin-toolbar {
+    justify-content: space-between;
+}
+
+.admin-cards,
+.admin-fields {
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.admin-card,
+.admin-panel {
+    background: #fff;
+    border: 1px solid #d7deee;
+    border-radius: 0.875rem;
+}
+
+.admin-card {
+    border-top: 0.28rem solid var(--athlos-blue);
+    color: #141a31;
+    padding: 1.5rem;
+    text-decoration: none;
+}
+
+.admin-card:hover,
+.admin-card:focus-visible {
+    border-top-color: var(--athlos-pink);
+    color: var(--athlos-blue);
+}
+
+.admin-card p {
+    color: #434d64;
+    margin: 0;
+}
+
+.admin-filters,
+.admin-editor {
+    padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.admin-editor {
+    max-width: 58rem;
+    margin-bottom: 1rem;
+}
+
+.admin-filters .admin-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+}
+
+.admin-fields + .admin-actions,
+.admin-editor .admin-actions,
+.admin-editor fieldset,
+.admin-pagination {
+    margin-top: 1rem;
+}
+
+.admin-field {
+    min-width: 0;
+}
+
+.admin-field--wide {
+    grid-column: 1 / -1;
+}
+
+.admin-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.admin-field :is(input, select, textarea):not([type="checkbox"]) {
+    width: 100%;
+    max-width: 100%;
+    min-height: 2.65rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid #79829a;
+    border-radius: 0.45rem;
+    background-color: #fff;
+    color: #141a31;
+}
+
+/* Use the browser's select arrow even when Bootstrap styles the field. */
+.admin-field select {
+    appearance: auto;
+    background-image: none;
+}
+
+.athlos-admin button.athlos-button {
+    border: 0;
+    font: 600 1rem/1.6 var(--font-body);
+}
+
+.admin-field :is(input, select, textarea) {
+    font-family: var(--font-body);
+}
+
+.admin-field textarea {
+    resize: vertical;
+}
+
+.admin-field input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--athlos-blue);
+}
+
+.admin-help {
+    margin-top: 0.35rem;
+    color: #434d64;
+    font-size: 0.9rem;
+}
+
+.admin-panel .errorlist {
+    color: #a31635;
+    margin: 0.4rem 0;
+}
+
+.admin-count {
+    margin-block: 1.25rem 0.5rem;
+    font-weight: 600;
+}
+
+.admin-table {
+    margin: 0;
+}
+
+.admin-table > :not(caption) > * > * {
+    padding: 0.8rem 1rem;
+    vertical-align: middle;
+}
+
+.admin-table thead th {
+    background: #eef2ff;
+    white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.admin-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-images li {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.admin-images img {
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.athlos-admin :focus-visible {
+    outline: 2px solid var(--athlos-blue);
+    outline-offset: 2px;
+}
+
+@media (min-width: 620px) {
+    .admin-editor .admin-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.admin-options {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.admin-options li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.65rem;
+}
+
+.admin-options li + li {
+    border-top: 1px solid #d7deee;
+}
+
+.admin-options small {
+    display: block;
+    color: #434d64;
+}
+
+.admin-editor--compact {
+    max-width: 32rem;
+}
+
+.admin-editor--compact .admin-fields {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.athlos-admin .admin-delete-button {
+    background: #b42335;
+}
+
+.athlos-admin .admin-delete-button:hover {
+    background: #8d1928;
+}
+
+.admin-product-description {
+    display: block;
+    min-width: 10rem;
+    color: #434d64;
+    font-weight: 400;
+}
+
+.admin-confirmation {
+    max-width: 30rem;
+}
+
+.admin-product-table th,
+.admin-product-table td {
+    padding-inline: clamp(0.35rem, 1vw, 0.8rem);
+}
+
+.admin-product-table .admin-product-sku {
+    overflow-wrap: anywhere;
+}
+
+.admin-product-table td:last-child .admin-actions {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+}
+
+/* Keep controls on one baseline when a filter label wraps. */
+.admin-filters .admin-fields {
+    align-items: end;
+}

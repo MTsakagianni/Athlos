@@ -35,7 +35,7 @@ INSTALLED_APPS = [
     "cart.apps.CartConfig",
     "home.apps.HomeConfig",
     "shop.apps.ShopConfig",
-    'django.contrib.admin',
+    'config.technical_admin.TechnicalAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -68,6 +68,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 "cart.context_processors.cart_counter",
                 "shop.context_processors.shopping_navigation",
+                "accounts.context_processors.administration_menu",
                 
             ],
         },

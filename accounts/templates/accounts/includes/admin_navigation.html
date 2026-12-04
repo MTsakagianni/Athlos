@@ -1,0 +1,16 @@
+{% with route=request.resolver_match.url_name %}
+<nav class="admin-sidebar" aria-label="Administration navigation">
+    {% url 'accounts:administration' as overview %}
+    {% url 'accounts:manage_products' as products %}
+    {% url 'accounts:manage_categories' as categories %}
+    {% url 'accounts:manage_brands' as brands %}
+    {% url 'accounts:manage_variant_types' as types %}
+    {% url 'accounts:manage_users' as users %}
+    <a href="{{ overview }}"{% if route == "administration" %} aria-current="page"{% endif %}>Overview</a>
+    <a href="{{ products }}"{% if "product" in route %} aria-current="location"{% endif %}>Products</a>
+    <a href="{{ categories }}"{% if "categor" in route %} aria-current="location"{% endif %}>Categories</a>
+    <a href="{{ brands }}"{% if "brand" in route %} aria-current="location"{% endif %}>Brands</a>
+    <a href="{{ types }}"{% if "variant_type" in route %} aria-current="location"{% endif %}>Variant Types</a>
+    <a href="{{ users }}"{% if "user" in route %} aria-current="location"{% endif %}>Users</a>
+</nav>
+{% endwith %}

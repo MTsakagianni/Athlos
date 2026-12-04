@@ -1,0 +1,9 @@
+{% extends "accounts/administration_form.html" %}
+
+{% block fields %}
+    {{ block.super }}
+    <fieldset>
+        <legend>Product image</legend>
+        {% include "accounts/includes/form_fields.html" with form=image_form %}
+    </fieldset>
+{% endblock %}

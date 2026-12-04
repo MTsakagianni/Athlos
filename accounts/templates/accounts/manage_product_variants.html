@@ -1,0 +1,32 @@
+{% extends "accounts/administration_table.html" %}
+
+{% block columns %}
+    <th scope="col">Variant</th>
+    <th scope="col">SKU</th>
+    <th scope="col">Product</th>
+    <th scope="col">Type</th>
+    <th scope="col">Price</th>
+    <th scope="col">Stock</th>
+    <th scope="col">Status</th>
+    <th scope="col">Actions</th>
+{% endblock %}
+
+{% block rows %}
+    {% for variant in page_obj %}
+        {% url 'accounts:edit_product_variant' variant.product_id variant.pk as edit_url %}
+        <tr>
+            <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ variant.name }}</a></th>
+            <td>{{ variant.sku }}</td>
+            <td>{{ variant.product.name }}</td>
+            <td>{{ variant.product.get_variant_type_display }}</td>
+            <td>€{{ variant.effective_price|floatformat:2 }}</td>
+            <td>{{ variant.stock }}</td>
+            <td>{{ variant.is_active|yesno:"Active,Inactive" }}</td>
+            <td>
+                {% include "accounts/includes/admin_row_actions.html" with label=variant.name %}
+            </td>
+        </tr>
+    {% empty %}
+        {% include "accounts/includes/empty_admin_table.html" with columns=8 %}
+    {% endfor %}
+{% endblock %}

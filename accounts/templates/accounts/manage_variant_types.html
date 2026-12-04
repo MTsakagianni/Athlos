@@ -1,0 +1,23 @@
+{% extends "accounts/administration_table.html" %}
+
+{% block columns %}
+    <th scope="col">Variant type</th>
+    <th scope="col">Slug</th>
+    <th scope="col">Actions</th>
+{% endblock %}
+
+{% block rows %}
+    {% for variant_type in page_obj %}
+        {% url 'accounts:edit_variant_type' variant_type.pk as edit_url %}
+        <tr>
+            <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ variant_type.name }}</a></th>
+            <td>{{ variant_type.slug }}</td>
+            <td>
+                {% url 'accounts:delete_variant_type' variant_type.pk as delete_url %}
+                {% include "accounts/includes/admin_row_actions.html" with label=variant_type.name %}
+            </td>
+        </tr>
+    {% empty %}
+        {% include "accounts/includes/empty_admin_table.html" with columns=3 %}
+    {% endfor %}
+{% endblock %}

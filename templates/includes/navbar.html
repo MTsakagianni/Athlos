@@ -124,6 +124,17 @@
         My Account
     </a>
 </li>
+{% if show_coach_link %}
+<li><a class="dropdown-item" href="{% url 'accounts:coach_dashboard' %}">Coach Workspace</a></li>
+{% endif %}
+{% if show_administration_link %}
+            <li>
+    <a class="dropdown-item" href="{% url 'accounts:administration' %}">
+        Administration
+    </a>
+</li>
+{% endif %}
+
             <li>
                 <form method="post" action="{% url 'accounts:logout' %}">
                     {% csrf_token %}

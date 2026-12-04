@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
+from .roles import account_role
+
 
 class ShopPasswordValidator:
     """Require letters, numbers and a special character."""
@@ -48,14 +50,7 @@ class RegistrationForm(UserCreationForm):
         self.fields["password2"].help_text = ""
 
         for name, field in self.fields.items():
-            has_errors = self.is_bound and name in self.errors
-
-            field.widget.attrs["class"] = (
-                "form-control is-invalid" if has_errors else "form-control"
-            )
-
-            if has_errors:
-                field.widget.attrs["aria-invalid"] = "true"
+            field.widget.attrs["class"] = "form-control"
     class Meta:
         model = User
         fields = (
@@ -104,14 +99,7 @@ class ProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         for name, field in self.fields.items():
-            has_errors = self.is_bound and name in self.errors
-
-            field.widget.attrs["class"] = (
-                "form-control is-invalid" if has_errors else "form-control"
-            )
-
-            if has_errors:
-                field.widget.attrs["aria-invalid"] = "true"
+            field.widget.attrs["class"] = "form-control"
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -126,3 +114,36 @@ class ProfileForm(forms.ModelForm):
             )
 
         return email
+
+def user_role_field():
+    return forms.ChoiceField(
+        label="Role",
+        choices=[
+            ("User", "Customer"),
+            ("Coach", "Coach"),
+            ("Catalogue Manager", "Catalogue Manager"),
+        ],
+        initial="User",
+    )
+
+
+class AdminUserCreateForm(RegistrationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["role"] = user_role_field()
+
+
+class AdminUserEditForm(ProfileForm):
+    class Meta(ProfileForm.Meta):
+        fields = [*ProfileForm.Meta.fields, "is_active"]
+
+    def __init__(self, *args, allow_admin=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["role"] = user_role_field()
+        self.initial["role"] = account_role(self.instance)
+        self.fields["is_active"] = forms.TypedChoiceField(
+            label="Status",
+            choices=[("active", "Active"), ("inactive", "Inactive")],
+            coerce=lambda value: value == "active",
+        )
+        self.initial["is_active"] = "active" if self.instance.is_active else "inactive"
