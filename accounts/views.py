@@ -1,12 +1,14 @@
+import re
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Case, Max, Value, When
 from django.db.models.deletion import ProtectedError
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.http import JsonResponse
 
 from shop.forms import (
     BrandForm, CategoryForm, ProductForm, ProductImageForm, ProductVariantForm,
@@ -70,6 +72,30 @@ def manage_products(request):
         ("name", "sku", "variants__sku", "description", "brand__name", "category__name"),
         "Manage Products", "Search", ("accounts:add_product", "Add Product"),
     )
+
+@catalogue_required
+def product_suggestions(request):
+    filters = ProductFilters(request.GET)
+    if not filters.is_valid() or len(filters.cleaned_data["q"]) < 2:
+        return JsonResponse({"suggestions": []})
+
+    term = filters.cleaned_data["q"]
+    products = filters.apply(Product.objects.all(), ("name",))
+
+    rank = Case(
+        When(name__iexact=term, then=Value(0)),
+        When(name__istartswith=term, then=Value(1)),
+        When(name__iregex=rf"\b{re.escape(term)}", then=Value(2)),
+        default=Value(3),
+    )
+
+    names = (
+        products.alias(suggestion_rank=rank)
+        .order_by("suggestion_rank", "name")
+        .values_list("name", flat=True)
+        .distinct()[:8]
+    )
+    return JsonResponse({"suggestions": list(names)})
 
 
 @catalogue_required
@@ -391,9 +417,54 @@ def edit_product(request, product_id):
     else:
         form = ProductForm(instance=product)
 
+        list_query = query_suffix(request)
+    gallery_photos = []
+    gallery_paths = set()
+
+    for number, photo in enumerate(product.images.all(), start=1):
+        if not photo.image:
+            continue
+
+        gallery_paths.add(photo.image.name)
+        gallery_photos.append({
+            "url": photo.image.url,
+            "alt": photo.alt_text or product.name,
+            "label": f"Edit image {number}",
+            "edit_href": reverse(
+                "accounts:edit_product_image",
+                args=[product.pk, photo.pk],
+            ) + list_query,
+        })
+
+    for variant in product.variants.all():
+        if not variant.image:
+            continue
+
+        variant_path = variant.image.name
+        gallery_path = variant_path.replace("products/variants/", "products/", 1)
+
+        if variant_path in gallery_paths or gallery_path in gallery_paths:
+            continue
+
+        gallery_paths.add(variant_path)
+        gallery_photos.append({
+            "url": variant.image.url,
+            "alt": variant.alt_text or f"{product.name} — {variant.name}",
+            "label": f"Edit {variant.name}",
+            "edit_href": reverse(
+                "accounts:edit_product_variant",
+                args=[product.pk, variant.pk],
+            ) + list_query,
+        })
+
     return render_editor(
         request, "edit_product", "Edit Product", "accounts:manage_products",
-        "Back to products", back_href=product_list_url(request), product=product, form=form, list_query=query_suffix(request),
+        "Back to products",
+        back_href=product_list_url(request),
+        product=product,
+        form=form,
+        list_query=list_query,
+        gallery_photos=gallery_photos,
     )
 
 @catalogue_required
@@ -424,6 +495,30 @@ def edit_product_image(request, product_id, image_id=None):
         back_label="Back to product", uploads=True, submit_label="Save photo",
         image_form=image_form, product=product, list_query=query_suffix(request),
     )
+
+@catalogue_required
+def delete_product_image(request, product_id, image_id):
+    product = get_object_or_404(Product, pk=product_id)
+    photo = get_object_or_404(
+        product.images.select_related("variant"), pk=image_id
+    )
+    list_query = query_suffix(request)
+    product_href = (
+        reverse("accounts:edit_product", args=[product.pk]) + list_query
+    )
+
+    if request.method == "POST":
+        photo.delete()
+        return redirect(product_href)
+
+    edit_href = reverse(
+        "accounts:edit_product_image", args=[product.pk, photo.pk]
+    ) + list_query
+    return render(request, "accounts/delete_product_image.html", {
+        "product": product,
+        "photo": photo,
+        "back_href": edit_href,
+    })
 
 @catalogue_required
 def add_product_variant(request, product_id):

@@ -135,16 +135,28 @@ class ShopTests(TestCase):
         self.assertContains(response, "Choose a size")
         self.assertContains(response, "In stock")
 
-    def test_only_selected_package_photos_are_in_gallery(self):
+    def test_gallery_shows_selected_package_and_shared_photos(self):
         self.small.image = "products/variants/small.webp"
         self.small.save()
         self.large.image = "products/variants/large.webp"
         self.large.save()
-        ProductImage.objects.create(product=self.product, image="products/shared.webp", alt_text="Shared")
-        response = self.client.get(reverse("shop:product_detail", args=[self.product.slug]),
-                                   {"variant": self.large.sku})
+
+        shared_photo = ProductImage.objects.create(
+            product=self.product,
+            image="products/shared.webp",
+            alt_text="Shared",
+        )
+
+        response = self.client.get(
+            reverse("shop:product_detail", args=[self.product.slug]),
+            {"variant": self.large.sku},
+        )
+
         gallery = response.context["variant_galleries"][self.large.sku]
-        self.assertEqual([photo["url"] for photo in gallery], [self.large.image.url])
+        self.assertEqual(
+            [photo["url"] for photo in gallery],
+            [self.large.image.url, shared_photo.image.url],
+        )
 
     def test_catalogue_navigation_uses_business_order(self):
         Category.objects.create(name="ATHLOS Originals", slug="athlos-originals")

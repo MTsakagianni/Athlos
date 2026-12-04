@@ -1,6 +1,23 @@
 {% extends "accounts/administration_table.html" %}
+{% load static %}
 
 {% block table_class %}admin-product-table{% endblock %}
+
+{% block search_suggestions %}
+<ul id="product-suggestions"
+    class="admin-search-suggestions"
+    data-suggestions-url="{% url 'accounts:product_suggestions' %}"
+    aria-label="Product suggestions"
+    hidden></ul>
+{% endblock %}
+
+{% block heading_illustration %}
+<img class="d-none d-md-block flex-shrink-0"
+     src="{% static 'accounts/images/manage-products.webp' %}"
+     width="64"
+     height="48"
+     alt="">
+{% endblock %}
 
 {% block columns %}
     <th scope="col">Product</th>

@@ -289,13 +289,13 @@ def product_detail(request, slug):
         )
 
         # Sizes share photos; other options can supply their own gallery.
-        galleries[variant.sku] = (
-            common_gallery if uses_sizes else build_gallery(
-                variant.display_image_url,
-                variant.display_alt,
-                images_by_variant.get(variant.pk, []),
-            )
+        variant_images = images_by_variant.get(variant.pk, [])
+        galleries[variant.sku] = build_gallery(
+            variant.display_image_url,
+            variant.display_alt,
+            [*variant_images, *common_images],
         )
+        
 
     if selected_variant is not None:
         image_url = selected_variant.display_image_url

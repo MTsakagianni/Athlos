@@ -5,7 +5,10 @@
 {% block administration_content %}
 <a class="admin-back" href="{% url 'accounts:administration' %}">Back to Administration</a>
 <header class="admin-heading admin-toolbar">
-    <h1 id="administration-heading">{{ title }}</h1>
+        <div class="d-flex align-items-center gap-3">
+        <h1 id="administration-heading">{{ title }}</h1>
+        {% block heading_illustration %}{% endblock %}
+    </div>
     {% if add_url %}
         <a class="athlos-button" href="{% url add_url %}{% if add_url == 'accounts:add_product' and request.GET %}?{{ request.GET.urlencode }}{% endif %}">{{ add_label }}</a>
     {% endif %}
@@ -13,10 +16,12 @@
 
 <form class="admin-panel admin-filters" method="get" aria-label="Filter results" data-admin-filters>
     {% include "accounts/includes/form_fields.html" with form=filters %}
+    
     <div class="admin-actions">
         <button class="athlos-button" type="submit">{% if filters.visible_fields|length == 1 %}Search{% else %}Apply filters{% endif %}</button>
         <a class="athlos-button athlos-button--outline" href="{{ request.path }}">{% if filters.visible_fields|length == 1 %}Clear search{% else %}Clear filters{% endif %}</a>
     </div>
+    {% block search_suggestions %}{% endblock %}
 </form>
 
 <p class="admin-count">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</p>

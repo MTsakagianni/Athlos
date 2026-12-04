@@ -96,7 +96,26 @@ class ProductForm(forms.ModelForm):
 class ProductImageForm(forms.ModelForm):
     class Meta:
         model = ProductImage
-        fields = ["image", "alt_text"]
+        fields = ["image", "alt_text", "variant"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        field = self.fields["variant"]
+        field.label = "Show this photo for"
+        field.empty_label = "All options"
+        field.queryset = ProductVariant.objects.none()
+        field.label_from_instance = lambda variant: variant.name
+
+        if self.instance.product_id:
+            product = self.instance.product
+            field.queryset = product.variants.all()
+
+            if product.variant_type_id == Product.VariantType.COLOUR:
+                field.empty_label = "All colours"
+
+        if not field.queryset.exists():
+            field.widget = forms.HiddenInput()
 
 class CategoryForm(forms.ModelForm):
     class Meta:

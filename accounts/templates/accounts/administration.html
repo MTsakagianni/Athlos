@@ -1,11 +1,19 @@
 {% extends "accounts/administration_layout.html" %}
-
+{% load static %}
 {% block title %}Administration | ATHLOS{% endblock %}
 
 {% block administration_content %}
-<header class="admin-heading">
-    <h1 id="administration-heading">Administration</h1>
-    <p>Signed in as <strong>{{ request.user.username }}</strong></p>
+<header class="admin-heading admin-overview-heading d-flex align-items-center justify-content-between">
+    <div>
+        <h1 id="administration-heading">Administration</h1>
+        <p>Signed in as <strong>{{ request.user.username }}</strong></p>
+    </div>
+
+    <img class="admin-overview-illustration"
+     src="{% static 'accounts/images/administration.webp' %}"
+     width="120"
+     height="114"
+     alt="">
 </header>
 <div class="admin-cards">
     {% include "accounts/includes/administration_card.html" with link="accounts:manage_products" title="Products" description="Manage the catalogue, prices and stock." %}

@@ -118,6 +118,11 @@ urlpatterns = [
         name="add_product",
     ),
     path(
+        "administration/products/suggestions/",
+        views.product_suggestions,
+        name="product_suggestions",
+    ),
+    path(
         "administration/products/<int:product_id>/edit/",
         views.edit_product,
         name="edit_product",
@@ -131,6 +136,11 @@ urlpatterns = [
         "administration/products/<int:product_id>/images/add/",
         views.edit_product_image,
         name="add_product_image",
+    ),
+        path(
+        "administration/products/<int:product_id>/images/<int:image_id>/delete/",
+        views.delete_product_image,
+        name="delete_product_image",
     ),
     path(
         "administration/products/<int:product_id>/images/<int:image_id>/edit/",

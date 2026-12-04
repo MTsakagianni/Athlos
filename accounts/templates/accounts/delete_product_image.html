@@ -1,0 +1,35 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}Delete Photo | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<div class="admin-panel admin-editor admin-confirmation">
+    <header class="admin-heading">
+        <h1 id="administration-heading">Delete Photo</h1>
+    </header>
+
+    <p>
+        <strong>{{ product.name }}</strong>
+        · {% if photo.variant %}{{ photo.variant.name }}{% else %}All options{% endif %}
+    </p>
+
+    {% if photo.image %}
+        <img class="img-fluid mb-3"
+             src="{{ photo.image.url }}"
+             alt="{{ photo.alt_text }}"
+             width="160">
+    {% endif %}
+
+    <p>Remove this photo from the product gallery?</p>
+
+    <form method="post" class="admin-actions">
+        {% csrf_token %}
+        <a class="athlos-button athlos-button--outline" href="{{ back_href }}">
+            Cancel
+        </a>
+        <button class="athlos-button admin-delete-button" type="submit">
+            Delete photo
+        </button>
+    </form>
+</div>
+{% endblock %}

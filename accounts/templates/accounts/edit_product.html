@@ -1,20 +1,67 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
+{% block editor_layout_class %}row g-3{% endblock %}
+{% block editor_column_class %}col-12 col-xl-8 admin-edit-product-fields{% endblock %}
+{% block admin_page_class %}admin-edit-product-page{% endblock %}
+
+{% block before_editor_heading %}
+<a class="d-inline-block mb-2" href="{{ back_href }}">Back to products</a>
+{% endblock %}
+
+{% block editor_heading_illustration %}
+<div class="col-4 text-center">
+    <img
+        class="img-fluid"
+        src="{% static 'accounts/images/edit-product-bench.webp' %}"
+        width="180"
+        height="108"
+        alt=""
+    >
+</div>
+{% endblock %}
+
+{% block form_context %}
+<p class="mb-0">{{ product.name }}</p>
+{% endblock %}
+
+{% block editor_back_action %}{% endblock %}
+
+{% block extra_form_actions %}
+    {% if image_form.instance.pk %}
+        <a class="text-danger ms-md-auto align-self-center"
+           href="{% url 'accounts:delete_product_image' product.pk image_form.instance.pk %}{{ list_query }}">
+            Delete photo
+        </a>
+    {% endif %}
+{% endblock %}
 
 {% block related_content %}
+<div class="col-12 col-xl-4">
+    
 <section class="admin-panel admin-editor" aria-labelledby="product-images-heading">
-    <header class="admin-toolbar">
-        <h2 id="product-images-heading">Product images</h2>
-        <a class="athlos-button" href="{% url 'accounts:add_product_image' product.pk %}{{ list_query }}">Add Photo</a>
-    </header>
-    <ul class="admin-images">
-        {% for photo in product.images.all %}
-            <li>
-                <img src="{{ photo.image.url }}" alt="{{ photo.alt_text }}" width="120">
-                <a href="{% url 'accounts:edit_product_image' product.pk photo.pk %}{{ list_query }}">Edit image {{ forloop.counter }}</a>
-            </li>
-        {% empty %}
-            <li>No images have been added yet.</li>
-        {% endfor %}
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <h2 id="product-images-heading" class="mb-0">Product images</h2>
+
+    <a class="athlos-button athlos-button--outline admin-add-photo"
+       href="{% url 'accounts:add_product_image' product.pk %}{{ list_query }}">
+         + Add Photo
+    </a>
+</header>
+    <ul class="admin-images admin-edit-product-images">
+        {% for photo in gallery_photos %}
+    <li>
+        <button type="button"
+                class="btn p-0 border-0 text-start"
+                data-bs-toggle="modal"
+                data-bs-target="#product-photo-preview"
+                aria-label="View image {{ forloop.counter }} at full size">
+            <img src="{{ photo.url }}" alt="{{ photo.alt }}" width="120">
+        </button>
+        <a href="{{ photo.edit_href }}">{{ photo.label }}</a>
+    </li>
+{% empty %}
+    <li>No images have been added yet.</li>
+{% endfor %}
     </ul>
 </section>
 {% with variants=product.variants.all %}
@@ -25,12 +72,32 @@
                 {% for variant in variants %}
                     <li>
                         <span>{{ variant.name }} <small>{{ variant.sku }}</small></span>
-                        <a href="{% url 'accounts:edit_product_variant' product.pk variant.pk %}{{ list_query }}"
-                           aria-label="Edit {{ variant.name }}">Edit</a>
+                      <a href="{% url 'accounts:edit_product_variant' product.pk variant.pk %}{{ list_query }}"
+   aria-label="Edit {{ variant.name }}">
+    Edit
+</a>
                     </li>
                 {% endfor %}
             </ul>
         </section>
     {% endif %}
 {% endwith %}
+</div>
+<div class="modal fade" id="product-photo-preview" tabindex="-1"
+     aria-labelledby="product-photo-preview-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="product-photo-preview-title">
+                    Product photo
+                </h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img class="img-fluid" data-preview-image alt="">
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

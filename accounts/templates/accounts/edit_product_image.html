@@ -1,5 +1,67 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
 
 {% block form_context %}<p>{{ product.name }}</p>{% endblock %}
 {% block fields %}{% include "accounts/includes/form_fields.html" with form=image_form %}{% endblock %}
 {% block back_url %}{% url 'accounts:edit_product' product.pk %}{{ list_query }}{% endblock %}
+
+{% block extra_form_actions %}
+    {% if image_form.instance.pk %}
+        <button type="button"
+                class="btn btn-link text-danger ms-md-auto align-self-center p-0"
+                data-bs-toggle="modal"
+                data-bs-target="#delete-photo-modal">
+            Delete photo
+        </button>
+    {% endif %}
+{% endblock %}
+
+{% block related_content %}
+    {% if image_form.instance.pk %}
+        {% with photo=image_form.instance %}
+            <div class="modal fade" id="delete-photo-modal" tabindex="-1"
+                 aria-labelledby="delete-photo-title" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" method="post"
+                          action="{% url 'accounts:delete_product_image' product.pk photo.pk %}{{ list_query }}">
+                        {% csrf_token %}
+                        <div class="modal-header">
+                            <h2 class="modal-title fs-5" id="delete-photo-title">
+                                Delete photo?
+                            </h2>
+                            <button type="button" class="btn-close"
+                                    data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        {% block editor_heading_illustration %}
+<div class="col-4 text-end admin-photo-illustration">
+    <img class="img-fluid"
+         src="{% if image_form.instance.pk %}{% static 'accounts/images/edit-photo.webp' %}{% else %}{% static 'accounts/images/add-photo.webp' %}{% endif %}"
+         width="132"
+         height="108"
+         alt="">
+</div>
+{% endblock %}
+
+                        <div class="modal-body">
+                            {% if photo.image %}
+                                <img class="img-fluid mb-3"
+                                     src="{{ photo.image.url }}"
+                                     alt="{{ photo.alt_text }}" width="160">
+                            {% endif %}
+                            <p class="mb-0">Remove this photo from the product gallery?</p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="athlos-button athlos-button--outline"
+                                    data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="athlos-button admin-delete-button">
+                                Delete photo
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endwith %}
+    {% endif %}
+{% endblock %}
