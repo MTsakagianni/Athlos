@@ -1,0 +1,48 @@
+{% url 'accounts:administration' as overview_url %}
+{% url 'accounts:manage_products' as products_url %}
+{% url 'accounts:manage_categories' as categories_url %}
+{% url 'accounts:manage_brands' as brands_url %}
+{% url 'accounts:manage_variant_types' as variant_types_url %}
+
+<nav class="admin-section-nav mb-3" aria-label="Administration sections">
+    <button type="button"
+            class="athlos-button athlos-button--outline d-md-none mb-2"
+            data-bs-toggle="collapse"
+            data-bs-target="#admin-section-links"
+            aria-expanded="false"
+            aria-controls="admin-section-links">
+        Admin sections
+    </button>
+
+    <div class="collapse d-md-block" id="admin-section-links">
+        <ul class="nav nav-pills flex-column flex-md-row flex-wrap gap-1">
+            <li class="nav-item">
+                <a class="nav-link{% if request.path == overview_url %} active{% endif %}"
+                   href="{{ overview_url }}"{% if request.path == overview_url %} aria-current="page"{% endif %}>Overview</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{% if products_url in request.path %} active{% endif %}"
+                   href="{{ products_url }}"{% if products_url in request.path %} aria-current="true"{% endif %}>Products</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{% if categories_url in request.path %} active{% endif %}"
+                   href="{{ categories_url }}"{% if categories_url in request.path %} aria-current="true"{% endif %}>Categories</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{% if brands_url in request.path %} active{% endif %}"
+                   href="{{ brands_url }}"{% if brands_url in request.path %} aria-current="true"{% endif %}>Brands</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link{% if variant_types_url in request.path %} active{% endif %}"
+                   href="{{ variant_types_url }}"{% if variant_types_url in request.path %} aria-current="true"{% endif %}>Variant types</a>
+            </li>
+            {% if show_user_management %}
+                {% url 'accounts:manage_users' as users_url %}
+                <li class="nav-item">
+                    <a class="nav-link{% if users_url in request.path %} active{% endif %}"
+                       href="{{ users_url }}"{% if users_url in request.path %} aria-current="true"{% endif %}>Users</a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>

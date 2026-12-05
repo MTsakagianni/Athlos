@@ -1,12 +1,18 @@
 {% extends "accounts/administration_form.html" %}
 {% load static %}
 
-{% block form_context %}<p>{{ product.name }}</p>{% endblock %}
+{% block form_context %}
+<p>
+    <a href="{% url 'accounts:edit_product' product.pk %}{{ list_query }}">
+        {{ product.name }}
+    </a>
+</p>
+{% endblock %}
 {% block fields %}{% include "accounts/includes/form_fields.html" with form=image_form %}{% endblock %}
 {% block back_url %}{% url 'accounts:edit_product' product.pk %}{{ list_query }}{% endblock %}
 
 {% block extra_form_actions %}
-    {% if image_form.instance.pk %}
+   {% if image_form.instance.pk and not is_variant_main_photo %}
         <button type="button"
                 class="btn btn-link text-danger ms-md-auto align-self-center p-0"
                 data-bs-toggle="modal"
@@ -33,14 +39,16 @@
                                     data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
 
-                        {% block editor_heading_illustration %}
-<div class="col-4 text-end admin-photo-illustration">
-    <img class="img-fluid"
-         src="{% if image_form.instance.pk %}{% static 'accounts/images/edit-photo.webp' %}{% else %}{% static 'accounts/images/add-photo.webp' %}{% endif %}"
-         width="132"
-         height="108"
-         alt="">
-</div>
+                       {% block editor_heading_illustration %}
+    {% if image_form.instance.pk %}
+        <div class="d-none admin-photo-illustration"></div>
+    {% else %}
+        <div class="col-4 text-end admin-photo-illustration">
+            <img class="img-fluid"
+                 src="{% static 'accounts/images/add-photo.webp' %}"
+                 width="132" height="108" alt="">
+        </div>
+    {% endif %}
 {% endblock %}
 
                         <div class="modal-body">

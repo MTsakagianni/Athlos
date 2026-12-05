@@ -12,7 +12,7 @@ from django.http import JsonResponse
 
 from shop.forms import (
     BrandForm, CategoryForm, ProductForm, ProductImageForm, ProductVariantForm,
-    VariantTypeForm,
+    VariantTypeForm, VariantMainPhotoForm,
 )
 from shop.models import Brand, Category, Product, ProductImage, ProductVariant, VariantType
 
@@ -101,11 +101,33 @@ def product_suggestions(request):
 @catalogue_required
 def manage_categories(request):
     categories = Category.objects.select_related("parent").order_by("name", "pk")
-    return render_table(
-        request, "manage_categories", categories, CategoryFilters,
+    context = table_context(
+        request,
+        categories,
+        CategoryFilters,
         ("name", "slug", "parent__name"),
-        "Manage Categories", "Search by category name", ("accounts:add_category", "Add Category"),
+        "Search by category name",
     )
+    
+    context["title"] = "Manage Categories"
+    context["add_url"] = "accounts:add_category"
+    context["add_label"] = "Add Category"
+
+    return render(request, "accounts/manage_categories.html", context)
+
+@catalogue_required
+def category_suggestions(request):
+    term = request.GET.get("q", "").strip()
+    if not 2 <= len(term) <= 200:
+        return JsonResponse({"suggestions": []})
+
+    categories = Category.objects.order_by("name", "pk")
+    filters = CategoryFilters(request.GET)
+    matches = filters.apply(categories, ("name",))
+
+    return JsonResponse({
+        "suggestions": list(matches.values_list("name", flat=True)[:8]),
+    })
 
 
 @owner_required
@@ -427,6 +449,11 @@ def edit_product(request, product_id):
 
         gallery_paths.add(photo.image.name)
         gallery_photos.append({
+            "applies_to": photo.variant.name if photo.variant_id else (
+                "All colours"
+                if product.variant_type_id == Product.VariantType.COLOUR
+                else "All options"
+            ),
             "url": photo.image.url,
             "alt": photo.alt_text or product.name,
             "label": f"Edit image {number}",
@@ -448,11 +475,12 @@ def edit_product(request, product_id):
 
         gallery_paths.add(variant_path)
         gallery_photos.append({
+            "applies_to": f"{variant.name} · Main photo",
             "url": variant.image.url,
             "alt": variant.alt_text or f"{product.name} — {variant.name}",
             "label": f"Edit {variant.name}",
             "edit_href": reverse(
-                "accounts:edit_product_variant",
+                "accounts:edit_variant_main_photo",
                 args=[product.pk, variant.pk],
             ) + list_query,
         })
@@ -521,6 +549,35 @@ def delete_product_image(request, product_id, image_id):
     })
 
 @catalogue_required
+def edit_variant_main_photo(request, product_id, variant_id):
+    product = get_object_or_404(Product, pk=product_id)
+    variant = get_object_or_404(product.variants.all(), pk=variant_id)
+    list_query = query_suffix(request)
+    product_href = reverse("accounts:edit_product", args=[product.pk]) + list_query
+
+    if request.method == "POST":
+        image_form = VariantMainPhotoForm(
+            request.POST, request.FILES, instance=variant
+        )
+        if image_form.is_valid():
+            image_form.save()
+            return redirect(product_href)
+    else:
+        image_form = VariantMainPhotoForm(instance=variant)
+
+    return render_editor(
+        request, "edit_product_image", "Edit Photo",
+        back_label="Back to product",
+        back_href=product_href,
+        uploads=True,
+        submit_label="Save photo",
+        image_form=image_form,
+        product=product,
+        list_query=list_query,
+        is_variant_main_photo=True,
+    )
+
+@catalogue_required
 def add_product_variant(request, product_id):
     product = get_object_or_404(Product, pk=product_id)
     variant = ProductVariant(product=product)
@@ -545,6 +602,26 @@ def edit_product_variant(request, product_id, variant_id):
     variant = get_object_or_404(product.variants.all(), pk=variant_id)
 
     if request.method == "POST":
+        if request.POST.get("action") == "delete_variant":
+            try:
+                variant.delete()
+            except ProtectedError:
+                messages.error(
+                    request,
+                    "This variant is in use. You can deactivate it instead.",
+                )
+                return redirect(
+                    reverse(
+                        "accounts:edit_product_variant",
+                        args=[product.pk, variant_id],
+                    ) + query_suffix(request)
+                )
+
+            return redirect(
+                reverse("accounts:edit_product", args=[product.pk])
+                + query_suffix(request)
+            )
+
         form = ProductVariantForm(request.POST, request.FILES, instance=variant)
         if form.is_valid():
             form.save()

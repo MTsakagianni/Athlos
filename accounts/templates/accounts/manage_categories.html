@@ -1,4 +1,13 @@
 {% extends "accounts/administration_table.html" %}
+{% load static %}
+
+{% block heading_illustration %}
+<img class="d-none d-md-block flex-shrink-0"
+     src="{% static 'accounts/images/manage-categories.webp' %}"
+     width="112"
+     height="84"
+     alt="">
+{% endblock %}
 
 {% block columns %}
     <th scope="col">Category</th>
@@ -13,13 +22,32 @@
         <tr>
             <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ category.name }}</a></th>
             <td>{{ category.slug }}</td>
-            <td>{{ category.parent.name|default:"—" }}</td>
+            <td>{{ category.parent.name|default:"Top-level category" }}</td>
             <td>
-                {% url 'accounts:delete_category' category.pk as delete_url %}
-                {% include "accounts/includes/admin_row_actions.html" with label=category.name %}
-            </td>
+    <a href="{{ edit_url }}" aria-label="Edit {{ category.name }}">Edit</a>
+    <button type="button" class="btn btn-link text-danger p-0 ms-3"
+            data-bs-toggle="modal"
+            data-bs-target="#delete-category-modal-{{ category.pk }}"
+            aria-label="Delete {{ category.name }}">
+        Delete
+    </button>
+</td>
         </tr>
     {% empty %}
         {% include "accounts/includes/empty_admin_table.html" with columns=4 %}
+    {% endfor %}
+{% endblock %}
+
+{% block search_suggestions %}
+<ul id="category-suggestions"
+    class="admin-search-suggestions"
+    data-suggestions-url="{% url 'accounts:category_suggestions' %}"
+    aria-label="Category suggestions"
+    hidden></ul>
+{% endblock %}
+
+{% block table_dialogs %}
+    {% for category in page_obj %}
+        {% include "accounts/includes/delete_category_modal.html" with category=category %}
     {% endfor %}
 {% endblock %}

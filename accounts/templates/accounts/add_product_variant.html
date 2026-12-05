@@ -1,7 +1,72 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
 
 {% block form_context %}
-<p>{{ product.name }} · {{ product.get_variant_type_display }}</p>
+<p>
+    <a href="{% url 'accounts:edit_product' product.pk %}{{ list_query }}">
+        {{ product.name }}
+    </a>
+    · {{ product.get_variant_type_display }}
+</p>
 {% endblock %}
 
+
 {% block back_url %}{% url 'accounts:edit_product' product.pk %}{{ list_query }}{% endblock %}
+
+{% block editor_heading_illustration %}
+<div class="col-4 text-end admin-photo-illustration admin-variant-illustration">
+    <img class="img-fluid"
+         src="{% if form.instance.pk %}{% static 'accounts/images/edit-variant.webp' %}{% else %}{% static 'accounts/images/add-variant-original.webp' %}{% endif %}"
+         width="132" height="108" alt="">
+</div>
+{% endblock %}
+
+{% block extra_form_actions %}
+    {% if form.instance.pk %}
+        <button type="button"
+                class="btn btn-link text-danger ms-md-auto align-self-center p-0"
+                data-bs-toggle="modal"
+                data-bs-target="#delete-variant-modal">
+            Delete variant
+        </button>
+    {% endif %}
+{% endblock %}
+
+{% block related_content %}
+    {% if form.instance.pk %}
+        <div class="modal fade" id="delete-variant-modal" tabindex="-1"
+             aria-labelledby="delete-variant-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_variant">
+
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="delete-variant-title">
+                            Delete variant?
+                        </h2>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>Delete <strong>{{ form.instance.name }}</strong>
+                           from {{ product.name }}?</p>
+                        <p class="mb-0">
+                            This also removes the gallery photos and favourites
+                            linked to this variant.
+                        </p>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="athlos-button athlos-button--outline"
+                                data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="athlos-button admin-delete-button">
+                            Delete variant
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

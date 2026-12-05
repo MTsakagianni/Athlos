@@ -3,7 +3,7 @@
 {% block title %}{{ title }} | ATHLOS{% endblock %}
 
 {% block administration_content %}
-<a class="admin-back" href="{% url 'accounts:administration' %}">Back to Administration</a>
+
 <header class="admin-heading admin-toolbar">
         <div class="d-flex align-items-center gap-3">
         <h1 id="administration-heading">{{ title }}</h1>
@@ -16,6 +16,7 @@
 
 <form class="admin-panel admin-filters" method="get" aria-label="Filter results" data-admin-filters>
     {% include "accounts/includes/form_fields.html" with form=filters %}
+    
     
     <div class="admin-actions">
         <button class="athlos-button" type="submit">{% if filters.visible_fields|length == 1 %}Search{% else %}Apply filters{% endif %}</button>
@@ -38,12 +39,33 @@
 {% if page_obj.has_other_pages %}
     <nav class="admin-actions admin-pagination" aria-label="Result pages">
         {% if page_obj.has_previous %}
-            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
         {% endif %}
-        <span aria-current="page">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        <ul class="pagination flex-wrap mb-0">
+            {% for number in page_obj.paginator.page_range %}
+                {% if number == page_obj.number %}
+                    <li class="page-item active">
+                        <span class="page-link" aria-current="page">{{ number }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ number }}"
+                           aria-label="Page {{ number }}">{{ number }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+
         {% if page_obj.has_next %}
-            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+            <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                Next
+            </a>
         {% endif %}
-    </nav>
+        </nav>
 {% endif %}
+{% block table_dialogs %}{% endblock %}
 {% endblock %}

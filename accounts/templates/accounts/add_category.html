@@ -1,1 +1,12 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
+
+{% block editor_heading_illustration %}
+<div class="col-4 text-end admin-photo-illustration">
+    <img class="img-fluid"
+         src="{% static 'accounts/images/add-category.webp' %}"
+         width="132"
+         height="108"
+         alt="">
+</div>
+{% endblock %}

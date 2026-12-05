@@ -403,3 +403,80 @@ if (photoPreview) {
     max-width: 58rem;
     margin-inline: auto;
 }
+
+.admin-heading:has(.admin-photo-illustration),
+.athlos-admin:has(.admin-photo-illustration) form.admin-editor,
+.admin-heading:has(.admin-add-variant-illustration),
+.athlos-admin:has(.admin-add-variant-illustration) form.admin-editor {
+    max-width: 58rem;
+    margin-inline: auto;
+}
+
+.athlos-admin:has(.admin-variant-illustration) .admin-field:has(> #id_is_active),
+.athlos-admin:has(.admin-variant-illustration) .admin-field:has(> #id_alt_text) {
+    grid-column: 1 / -1;
+}
+
+.athlos-admin:has(.admin-variant-illustration) .admin-field:has(> #id_is_active) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.athlos-admin:has(.admin-variant-illustration) label[for="id_is_active"],
+.athlos-admin:has(.admin-variant-illustration) #id_is_active {
+    margin: 0;
+}
+
+.admin-variant-main-photo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 0.25rem 1rem;
+}
+
+.admin-variant-photo-help {
+    grid-column: 2;
+}
+
+.admin-filters > .admin-actions {
+    margin-top: 1rem;
+}
+
+.athlos-admin:has(.admin-add-product-illustration) .admin-field:has(> #id_is_active) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.athlos-admin:has(.admin-add-product-illustration) label[for="id_is_active"],
+.athlos-admin:has(.admin-add-product-illustration) #id_is_active {
+    margin: 0;
+}
+
+.admin-add-product-image .admin-field {
+    grid-column: 1 / -1;
+}
+
+.admin-section-nav {
+    border-bottom: 1px solid #dfe1ed;
+    padding-bottom: 0.5rem;
+}
+
+.admin-section-nav .nav-link {
+    color: #24283c;
+    font-weight: 600;
+    padding: 0.55rem 0.85rem;
+}
+
+.admin-section-nav .nav-link:hover {
+    background-color: #eef0ff;
+    color: #2633cc;
+}
+
+.admin-section-nav .nav-link.active {
+    background-color: #eef0ff;
+    color: #2633cc;
+    box-shadow: inset 0 -3px 0 #ed3885;
+}

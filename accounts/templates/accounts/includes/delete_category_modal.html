@@ -1,0 +1,48 @@
+{% with has_products=category.products.exists has_subcategories=category.subcategories.exists %}
+<div class="modal fade"
+     id="delete-category-modal-{{ category.pk }}"
+     tabindex="-1"
+     aria-labelledby="delete-category-title-{{ category.pk }}"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post"
+              action="{% url 'accounts:delete_category' category.pk %}">
+            {% csrf_token %}
+
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="delete-category-title-{{ category.pk }}">
+                    Delete category?
+                </h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                {% if has_products or has_subcategories %}
+                    <p><strong>{{ category.name }}</strong> cannot be deleted yet.</p>
+                    {% if has_products %}
+                        <p>Move its products to another category first.</p>
+                    {% endif %}
+                    {% if has_subcategories %}
+                        <p>Move its subcategories to another category first.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="mb-0">Delete <strong>{{ category.name }}</strong>?</p>
+                {% endif %}
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="athlos-button athlos-button--outline"
+                        data-bs-dismiss="modal">
+                    {% if has_products or has_subcategories %}Close{% else %}Cancel{% endif %}
+                </button>
+                {% if not has_products and not has_subcategories %}
+                    <button type="submit" class="athlos-button admin-delete-button">
+                        Delete category
+                    </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endwith %}

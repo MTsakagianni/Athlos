@@ -41,12 +41,60 @@
             <td>€{{ product.price|floatformat:2 }}</td>
             <td>{{ product.is_active|yesno:"Active,Inactive" }}</td>
             <td>
-                {% url 'accounts:edit_product' product.pk as edit_url %}
-                {% url 'accounts:delete_product' product.pk as delete_url %}
-                {% include "accounts/includes/admin_row_actions.html" with label=product.name action_query=request.GET.urlencode %}
-            </td>
+    <div class="d-inline-flex align-items-center gap-2 text-nowrap">
+        <a href="{% url 'accounts:edit_product' product.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
+           aria-label="Edit {{ product.name }}">Edit</a>
+        <button type="button"
+                class="btn btn-link text-danger p-0"
+                data-bs-toggle="modal"
+                data-bs-target="#delete-product-modal-{{ product.pk }}"
+                aria-label="Delete {{ product.name }}">
+            Delete
+        </button>
+    </div>
+</td>
         </tr>
     {% empty %}
         {% include "accounts/includes/empty_admin_table.html" with columns=7 %}
+    {% endfor %}
+{% endblock %}
+
+{% block table_dialogs %}
+    {% for product in page_obj %}
+        <div class="modal fade"
+             id="delete-product-modal-{{ product.pk }}"
+             tabindex="-1"
+             aria-labelledby="delete-product-title-{{ product.pk }}"
+             aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form class="modal-content" method="post"
+                      action="{% url 'accounts:delete_product' product.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+                    {% csrf_token %}
+
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="delete-product-title-{{ product.pk }}">
+                            Delete product?
+                        </h2>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p class="mb-0">Delete <strong>{{ product.name }}</strong>?</p>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="athlos-button athlos-button--outline"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                        <button type="submit" class="athlos-button admin-delete-button">
+                            Delete product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     {% endfor %}
 {% endblock %}

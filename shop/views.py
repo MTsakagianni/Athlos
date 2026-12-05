@@ -262,12 +262,29 @@ def product_detail(request, slug):
 
         # A main photo may also occur in the gallery's extra images.
         for url, alt in candidates:
-            if url and url not in seen_urls:
-                gallery.append({"url": url, "alt": alt})
-                seen_urls.add(url)
+            if not url:
+                continue
+
+            photo_key = url.replace("/products/variants/", "/products/", 1)
+            if photo_key in seen_urls:
+                continue
+
+            gallery.append({"url": url, "alt": alt})
+            seen_urls.add(photo_key)
         return gallery
 
     common_gallery = build_gallery(fallback_url, fallback_alt, common_images)
+    variant_main_paths = {
+        variant.image.name.replace("products/variants/", "products/", 1)
+        for variant in all_variants
+        if variant.image
+    }
+
+    shared_images = [
+        photo for photo in common_images
+        if photo.image.name.replace("products/variants/", "products/", 1)
+        not in variant_main_paths
+    ]
     galleries = {"": common_gallery}
 
     for variant in variants:
@@ -293,7 +310,7 @@ def product_detail(request, slug):
         galleries[variant.sku] = build_gallery(
             variant.display_image_url,
             variant.display_alt,
-            [*variant_images, *common_images],
+            [*variant_images, *shared_images],
         )
         
 

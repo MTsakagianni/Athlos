@@ -45,6 +45,11 @@ urlpatterns = [
         name="manage_brands",
     ),
     path(
+        "administration/categories/suggestions/",
+        views.category_suggestions,
+        name="category_suggestions",
+    ),
+    path(
         "administration/brands/add/",
         views.add_brand,
         name="add_brand",
@@ -156,6 +161,11 @@ urlpatterns = [
         "administration/products/<int:product_id>/variants/<int:variant_id>/edit/",
         views.edit_product_variant,
         name="edit_product_variant",
+    ),
+    path(
+        "administration/products/<int:product_id>/variants/<int:variant_id>/photo/edit/",
+        views.edit_variant_main_photo,
+        name="edit_variant_main_photo",
     ),
         
 ]

@@ -1,7 +1,7 @@
 document.querySelectorAll("[data-admin-filters]").forEach((form) => {
     form.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && !event.isComposing &&
-            event.target.matches("input[type='search'], select")) {
+            event.target.matches("input[type='search']:not([list]), select")) {
             event.preventDefault();
             form.requestSubmit();
         }
@@ -32,8 +32,8 @@ document.querySelectorAll("[data-generate-sku]").forEach((name) => {
     previewSku();
 });
 
-function setupProductSuggestions() {
-    const suggestions = document.querySelector("#product-suggestions");
+function setupAdminSearchSuggestions() {
+    const suggestions = document.querySelector("[data-suggestions-url]");
     if (!suggestions) return;
 
     const form = suggestions.closest("form");
@@ -107,7 +107,7 @@ function setupProductSuggestions() {
     });
 }
 
-setupProductSuggestions();
+setupAdminSearchSuggestions();
 
 const photoPreview = document.querySelector("#product-photo-preview");
 
@@ -122,3 +122,4 @@ if (photoPreview) {
         previewImage.alt = thumbnail.alt;
     });
 }
+

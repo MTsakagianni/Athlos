@@ -56,32 +56,42 @@
                 data-bs-target="#product-photo-preview"
                 aria-label="View image {{ forloop.counter }} at full size">
             <img src="{{ photo.url }}" alt="{{ photo.alt }}" width="120">
-        </button>
-        <a href="{{ photo.edit_href }}">{{ photo.label }}</a>
-    </li>
+           </button>
+    <small class="d-block">{{ photo.applies_to }}</small>
+    <a href="{{ photo.edit_href }}"
+   aria-label="Edit photo — {{ photo.applies_to }}">Edit</a>
+</li>
 {% empty %}
     <li>No images have been added yet.</li>
 {% endfor %}
     </ul>
 </section>
-{% with variants=product.variants.all %}
-    {% if variants %}
-        <section class="admin-panel admin-editor" aria-labelledby="product-options-heading">
-            <h2 id="product-options-heading">{{ product.get_variant_type_display }} options</h2>
-            <ul class="admin-options">
-                {% for variant in variants %}
-                    <li>
-                        <span>{{ variant.name }} <small>{{ variant.sku }}</small></span>
-                      <a href="{% url 'accounts:edit_product_variant' product.pk variant.pk %}{{ list_query }}"
-   aria-label="Edit {{ variant.name }}">
-    Edit
-</a>
-                    </li>
-                {% endfor %}
-            </ul>
-        </section>
-    {% endif %}
-{% endwith %}
+{% if product.variant_type_id %}
+    <section class="admin-panel admin-editor"
+             aria-labelledby="product-options-heading">
+        <header class="admin-toolbar">
+            <h2 id="product-options-heading">
+                {{ product.get_variant_type_display }} options
+            </h2>
+            <a class="athlos-button athlos-button--outline admin-add-photo"
+               href="{% url 'accounts:add_product_variant' product.pk %}{{ list_query }}">
+                + Add Option
+            </a>
+        </header>
+
+        <ul class="admin-options">
+            {% for variant in product.variants.all %}
+                <li>
+                    <span>{{ variant.name }} <small>{{ variant.sku }}</small></span>
+                    <a href="{% url 'accounts:edit_product_variant' product.pk variant.pk %}{{ list_query }}"
+                       aria-label="Edit {{ variant.name }}">Edit</a>
+                </li>
+            {% empty %}
+                <li>No options have been added yet.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
 </div>
 <div class="modal fade" id="product-photo-preview" tabindex="-1"
      aria-labelledby="product-photo-preview-title" aria-hidden="true">

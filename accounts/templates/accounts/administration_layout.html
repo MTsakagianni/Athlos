@@ -4,11 +4,13 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'accounts/css/administration.css' %}">
 <script src="{% static 'accounts/js/administration.js' %}?v=photo-preview-1" defer></script>
+<script src="{% static 'accounts/js/edit-photo-preview.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
 <section class="container athlos-admin {% block admin_page_class %}{% endblock %}"
          aria-labelledby="administration-heading">
+        {% include "accounts/includes/administration_nav.html" %}
     {% block administration_content %}{% endblock %}
 </section>
 {% endblock %}

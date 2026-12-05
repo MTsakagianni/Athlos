@@ -78,6 +78,16 @@ class ProductForm(forms.ModelForm):
         if not self.instance.sku:
             self.fields["name"].widget.attrs["data-generate-sku"] = ""
 
+        if self.instance.pk is None:
+            self.fields["category"].empty_label = "Select a category"
+            self.fields["brand"].empty_label = "Select a brand"
+            self.fields["is_active"].label = "Active in store"
+            self.fields["variant_type"].help_text = (
+                "Choose the option type, such as colour or size. "
+                "After saving, add the specific options in Edit Product."
+            
+            )
+
     class Meta:
         model = Product
         fields = [
@@ -100,6 +110,8 @@ class ProductImageForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["image"].widget.template_name = "shop/widgets/edit_photo_input.html"
 
         field = self.fields["variant"]
         field.label = "Show this photo for"
@@ -117,10 +129,42 @@ class ProductImageForm(forms.ModelForm):
         if not field.queryset.exists():
             field.widget = forms.HiddenInput()
 
+class VariantMainPhotoForm(forms.ModelForm):
+    class Meta:
+        model = ProductVariant
+        fields = ["image", "alt_text"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["image"].required = True
+        self.fields["image"].widget.template_name = "shop/widgets/edit_photo_input.html"
+
 class CategoryForm(forms.ModelForm):
     class Meta:
         model = Category
         fields = ["name", "parent"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["name"].label = "Category name"
+
+        parent = self.fields["parent"]
+        parent.label = "Parent category"
+        parent.empty_label = "None (top-level category)"
+        parent.help_text = "Choose a parent to create a subcategory."
+        parent.queryset = parent.queryset.filter(parent__isnull=True)
+
+        if self.instance.pk is None:
+            return
+
+        parent.queryset = parent.queryset.exclude(pk=self.instance.pk)
+        parent.help_text = "Choose a parent to move this category under it."
+
+        if self.instance.subcategories.exists():
+            parent.disabled = True
+            parent.help_text = (
+                "Move this category's subcategories before assigning it a parent."
+            )
 
     def clean_parent(self):
         parent = self.cleaned_data.get("parent")
@@ -156,10 +200,37 @@ class ProductVariantForm(forms.ModelForm):
             "flavour",
             "weight_grams",
             "price",
+            "is_active",
             "image",
             "alt_text",
-            "is_active",
         ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["sku"].label = "SKU"
+        self.fields["price"].label = "Variant price (optional)"
+        self.fields["price"].help_text = "Leave blank to use the product price."
+        self.fields["image"].label = "Main photo"
+        self.fields["is_active"].label = "Active in store"
+
+        image_widget = self.fields["image"].widget
+        image_widget.template_name = "shop/widgets/variant_main_photo.html"
+        image_widget.input_text = "Replace main photo"
+
+        if not self.instance.product_id:
+            return
+
+        product = self.instance.product
+
+        if product.variant_type_id == Product.VariantType.FLAVOUR_WEIGHT:
+            self.fields["weight_grams"].label = "Weight (g)"
+            return
+
+        self.fields.pop("flavour")
+        self.fields.pop("weight_grams")
+
+        if product.variant_type_id:
+            self.fields["name"].label = product.get_variant_type_display()
 
     def clean(self):
         cleaned_data = super().clean()

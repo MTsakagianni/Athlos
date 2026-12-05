@@ -1,0 +1,34 @@
+{% if widget.is_initial %}
+    <div class="admin-variant-main-photo mb-3">
+        <a href="{{ widget.value.url }}" aria-label="View current main photo">
+            <img class="img-thumbnail d-block"
+                 src="{{ widget.value.url }}"
+                 width="96"
+                 alt="Current main photo">
+        </a>
+
+        {% if not widget.required %}
+            <div class="form-check mb-0">
+                <input type="checkbox"
+                       class="form-check-input"
+                       name="{{ widget.checkbox_name }}"
+                       id="{{ widget.checkbox_id }}"
+                       aria-describedby="{{ widget.checkbox_id }}-help"
+                       {% if widget.attrs.disabled %}disabled{% endif %}
+                       {% if widget.attrs.checked %}checked{% endif %}>
+                <label class="form-check-label mb-0" for="{{ widget.checkbox_id }}">
+                    Remove main photo
+                </label>
+            </div>
+
+            <div class="form-text admin-variant-photo-help"
+                 id="{{ widget.checkbox_id }}-help">
+                Applies when you save the variant.
+            </div>
+        {% endif %}
+    </div>
+
+    <label for="{{ widget.attrs.id }}">Replace main photo</label>
+{% endif %}
+
+<input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>

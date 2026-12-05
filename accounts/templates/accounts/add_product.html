@@ -1,9 +1,31 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
+
+{% block editor_heading_illustration %}
+<div class="col-4 text-end admin-photo-illustration admin-add-product-illustration">
+    <img class="img-fluid"
+         src="{% static 'accounts/images/add-product-shelf.webp' %}"
+         width="240"
+         height="104"
+         alt="">
+</div>
+{% endblock %}
 
 {% block fields %}
     {{ block.super }}
-    <fieldset>
-        <legend>Product image</legend>
+    <fieldset class="admin-add-product-image" data-edit-photo-preview>
+        <legend class="float-none w-100 fs-5 fw-semibold mb-3">
+            Product image (required)
+        </legend>
+
         {% include "accounts/includes/form_fields.html" with form=image_form %}
+
+        <div class="mt-3" data-new-photo-panel hidden>
+            <p class="fw-semibold mb-2">Photo preview</p>
+            <img class="img-thumbnail d-block"
+                 data-new-photo-image
+                 width="120"
+                 alt="Preview of the selected product photo">
+        </div>
     </fieldset>
 {% endblock %}

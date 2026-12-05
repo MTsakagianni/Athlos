@@ -1,0 +1,24 @@
+<div data-edit-photo-preview>
+    <div class="row g-3 mb-3">
+        {% if widget.is_initial %}
+            <div class="col-12 col-sm-auto">
+                <p class="fw-semibold mb-2">Current photo</p>
+                <img class="img-thumbnail d-block"
+                     src="{{ widget.value.url }}"
+                     width="120"
+                     alt="Current photo">
+            </div>
+        {% endif %}
+
+        <div class="col-12 col-sm-auto" data-new-photo-panel hidden>
+            <p class="fw-semibold mb-2">New photo preview</p>
+            <img class="img-thumbnail d-block"
+                 data-new-photo-image
+                 width="120"
+                 alt="Preview of the selected photo">
+        </div>
+    </div>
+
+    <label for="{{ widget.attrs.id }}">Replace photo</label>
+    <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+</div>
