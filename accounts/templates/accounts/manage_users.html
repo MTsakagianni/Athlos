@@ -1,5 +1,23 @@
 {% extends "accounts/administration_table.html" %}
 
+{% load static %}
+
+{% block heading_illustration %}
+<img class="d-none d-md-block flex-shrink-0"
+     src="{% static 'accounts/images/manage-users.webp' %}"
+     width="78"
+     height="56"
+     alt="">
+{% endblock %}
+
+{% block search_suggestions %}
+<ul id="user-suggestions"
+    class="admin-search-suggestions"
+    data-suggestions-url="{% url 'accounts:user_suggestions' %}"
+    aria-label="User suggestions"
+    hidden></ul>
+{% endblock %}
+
 {% block columns %}
     <th scope="col">Username</th>
     <th scope="col">Email</th>
@@ -10,24 +28,52 @@
 
 {% block rows %}
     {% for account in page_obj %}
+        {% if account.can_edit %}
+            {% url 'accounts:edit_user' account.pk as edit_url %}
+        {% endif %}
+
         <tr>
-            <th scope="row">{% if account.can_edit %}{% url 'accounts:edit_user' account.pk as edit_url %}<a class="admin-record-link" href="{{ edit_url }}">{{ account.username }}</a>{% else %}{{ account.username }}{% endif %}</th>
+            <th scope="row">
+                {% if account.can_edit %}
+                    <a class="admin-record-link" href="{{ edit_url }}">{{ account.username }}</a>
+                {% else %}
+                    {{ account.username }}
+                {% endif %}
+            </th>
             <td>{{ account.email|default:"—" }}</td>
             <td>{{ account.role_label }}</td>
             <td>{{ account.is_active|yesno:"Active,Inactive" }}</td>
-            <td>
-                {% if account.can_edit %}
-                    {% url 'accounts:edit_user' account.pk as edit_url %}
-                    {% if account.can_delete %}
-                        {% url 'accounts:delete_user' account.pk as delete_url %}
-                        {% include "accounts/includes/admin_row_actions.html" with label=account.username %}
-                    {% else %}
-                        {% include "accounts/includes/admin_row_actions.html" with label=account.username delete_url="" %}
-                    {% endif %}
-                {% else %}—{% endif %}
-            </td>
+            {% if account.can_edit and account.can_delete %}
+    {% include "accounts/includes/admin_icon_actions.html" with edit_url=edit_url label=account.username modal_prefix="delete-user-modal" record_id=account.pk %}
+{% elif account.can_edit %}
+    <td>
+        <a href="{{ edit_url }}" aria-label="Edit {{ account.username }}">Edit</a>
+    </td>
+{% else %}
+    <td>
+        <span class="d-inline-flex align-items-center gap-1 text-body-secondary"
+              title="This account cannot be edited or deleted here">
+            <svg width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span>Protected</span>
+        </span>
+    </td>
+{% endif %}
         </tr>
     {% empty %}
         {% include "accounts/includes/empty_admin_table.html" with columns=5 %}
+    {% endfor %}
+{% endblock %}
+
+{% block table_dialogs %}
+    {% for account in page_obj %}
+        {% if account.can_edit and account.can_delete %}
+            {% include "accounts/includes/delete_user_modal.html" with account=account %}
+        {% endif %}
     {% endfor %}
 {% endblock %}

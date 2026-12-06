@@ -40,19 +40,8 @@
             <td>{{ product.category.name }}</td>
             <td>€{{ product.price|floatformat:2 }}</td>
             <td>{{ product.is_active|yesno:"Active,Inactive" }}</td>
-            <td>
-    <div class="d-inline-flex align-items-center gap-2 text-nowrap">
-        <a href="{% url 'accounts:edit_product' product.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"
-           aria-label="Edit {{ product.name }}">Edit</a>
-        <button type="button"
-                class="btn btn-link text-danger p-0"
-                data-bs-toggle="modal"
-                data-bs-target="#delete-product-modal-{{ product.pk }}"
-                aria-label="Delete {{ product.name }}">
-            Delete
-        </button>
-    </div>
-</td>
+            {% url 'accounts:edit_product' product.pk as edit_url %}
+{% include "accounts/includes/admin_icon_actions.html" with edit_url=edit_url label=product.name modal_prefix="delete-product-modal" record_id=product.pk action_query=request.GET.urlencode %}
         </tr>
     {% empty %}
         {% include "accounts/includes/empty_admin_table.html" with columns=7 %}

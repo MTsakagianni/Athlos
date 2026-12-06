@@ -1,0 +1,44 @@
+{% with has_products=variant_type.products.exists %}
+<div class="modal fade" id="delete-variant-type-modal-{{ variant_type.pk }}"
+     tabindex="-1"
+     aria-labelledby="delete-variant-type-title-{{ variant_type.pk }}"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post"
+              action="{% url 'accounts:delete_variant_type' variant_type.pk %}">
+            {% csrf_token %}
+
+            <div class="modal-header">
+                <h2 class="modal-title fs-5"
+                    id="delete-variant-type-title-{{ variant_type.pk }}">
+                    Delete variant type?
+                </h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                {% if variant_type.is_built_in %}
+                    <p class="mb-0"><strong>{{ variant_type.name }}</strong> is a built-in variant type and cannot be deleted.</p>
+                {% elif has_products %}
+                    <p class="mb-0"><strong>{{ variant_type.name }}</strong> is in use. Assign a different variant type to its products before deleting it.</p>
+                {% else %}
+                    <p class="mb-0">Delete <strong>{{ variant_type.name }}</strong>?</p>
+                {% endif %}
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="athlos-button athlos-button--outline"
+                        data-bs-dismiss="modal">
+                    {% if variant_type.is_built_in or has_products %}Close{% else %}Cancel{% endif %}
+                </button>
+                {% if not variant_type.is_built_in and not has_products %}
+                    <button type="submit" class="athlos-button admin-delete-button">
+                        Delete variant type
+                    </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endwith %}

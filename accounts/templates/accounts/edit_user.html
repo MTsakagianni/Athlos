@@ -1,3 +1,28 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
 
-{% block form_context %}<p>{{ account.username }}</p>{% endblock %}
+{% block admin_page_class %}admin-edit-user{% endblock %}
+
+{% block form_context %}
+<p>{{ account.username }}</p>
+{% endblock %}
+
+{% block editor_heading_illustration %}
+<div class="col-4 d-none d-md-block text-end">
+    <img src="{% static 'accounts/images/edit-user.webp' %}"
+         width="108"
+         height="72"
+         alt="">
+</div>
+{% endblock %}
+
+{% block editor_extra_actions %}
+<div class="ms-auto align-self-center">
+    <button type="button"
+            class="btn btn-link text-danger p-0"
+            data-bs-toggle="modal"
+            data-bs-target="#delete-user-modal-{{ account.pk }}">
+        Delete user
+    </button>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% with has_products=brand.products.exists %}
+<div class="modal fade" id="delete-brand-modal-{{ brand.pk }}" tabindex="-1"
+     aria-labelledby="delete-brand-title-{{ brand.pk }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post"
+              action="{% url 'accounts:delete_brand' brand.pk %}">
+            {% csrf_token %}
+
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="delete-brand-title-{{ brand.pk }}">
+                    Delete brand?
+                </h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                {% if has_products %}
+                    <p><strong>{{ brand.name }}</strong> cannot be deleted yet.</p>
+                    <p class="mb-0">Move its products to another brand first.</p>
+                {% else %}
+                    <p class="mb-0">Delete <strong>{{ brand.name }}</strong>?</p>
+                {% endif %}
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="athlos-button athlos-button--outline"
+                        data-bs-dismiss="modal">
+                    {% if has_products %}Close{% else %}Cancel{% endif %}
+                </button>
+                {% if not has_products %}
+                    <button type="submit" class="athlos-button admin-delete-button">
+                        Delete brand
+                    </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endwith %}

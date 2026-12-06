@@ -1,1 +1,10 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
+
+{% block editor_heading_illustration %}
+<div class="col-auto text-end admin-add-variant-type-illustration">
+    <img class="img-fluid"
+         src="{% static 'accounts/images/add-variant-type.webp' %}"
+         width="76" height="60" alt="">
+</div>
+{% endblock %}

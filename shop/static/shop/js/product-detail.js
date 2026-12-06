@@ -186,3 +186,35 @@
     }
     if (!initialVariant || usesSizes) loadGallery(variantInput.value);
 })();
+document.addEventListener("DOMContentLoaded", () => {
+    const photo = document.querySelector("#product-image");
+    const dialog = document.querySelector("#shop-photo-preview");
+    const preview = dialog?.querySelector("#shop-photo-preview-image");
+
+    if (!photo || !preview || !window.bootstrap?.Modal) return;
+
+    photo.tabIndex = 0;
+    photo.setAttribute("role", "button");
+    photo.style.cursor = "zoom-in";
+
+    function openPreview() {
+        const source = photo.currentSrc || photo.getAttribute("src");
+        if (photo.hidden || !source) return;
+
+        preview.src = source;
+        preview.alt = photo.alt;
+        bootstrap.Modal.getOrCreateInstance(dialog).show(photo);
+    }
+
+    photo.addEventListener("click", openPreview);
+    photo.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+
+        event.preventDefault();
+        openPreview();
+    });
+
+    dialog.addEventListener("hidden.bs.modal", () => {
+        if (!photo.hidden) photo.focus();
+    });
+});

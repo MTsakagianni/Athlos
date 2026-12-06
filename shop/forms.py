@@ -188,7 +188,11 @@ class CategoryForm(forms.ModelForm):
 class BrandForm(forms.ModelForm):
     class Meta:
         model = Brand
-        fields = ["name"]
+        fields = ["name", "description"]
+        labels = {"name": "Brand name"}
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 5}),
+        }
 
 class ProductVariantForm(forms.ModelForm):
     class Meta:
@@ -264,3 +268,12 @@ class VariantTypeForm(forms.ModelForm):
     class Meta:
         model = VariantType
         fields = ["name"]
+        labels = {"name": "Variant type name"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance.pk is None:
+            self.fields["name"].help_text = (
+                "For example, Material. Add values such as Wood or Steel on the product."
+            )

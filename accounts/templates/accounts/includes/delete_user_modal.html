@@ -1,0 +1,33 @@
+<div class="modal fade"
+     id="delete-user-modal-{{ account.pk }}"
+     tabindex="-1"
+     aria-labelledby="delete-user-title-{{ account.pk }}"
+     aria-describedby="delete-user-question-{{ account.pk }}"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="delete-user-title-{{ account.pk }}">
+                    Delete User
+                </h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body" id="delete-user-question-{{ account.pk }}">
+                Are you sure you want to delete <strong>{{ account.username }}</strong>?
+            </div>
+
+            <form method="post"
+                  action="{% url 'accounts:delete_user' account.pk %}"
+                  class="modal-footer">
+                {% csrf_token %}
+                <button type="button" class="athlos-button athlos-button--outline"
+                        data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="athlos-button admin-delete-button">
+                    Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

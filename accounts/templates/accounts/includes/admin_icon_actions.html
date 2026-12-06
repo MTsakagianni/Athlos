@@ -1,0 +1,18 @@
+<td>
+    <div class="d-inline-flex align-items-center gap-1">
+        <a class="admin-action-icon admin-action-icon--edit"
+           href="{{ edit_url }}{% if action_query %}?{{ action_query }}{% endif %}"
+           aria-label="Edit {{ label }}"
+           title="Edit">
+            {% include "includes/action_icon.html" with icon="pencil" %}
+        </a>
+        <button type="button"
+                class="admin-action-icon admin-action-icon--delete"
+                data-bs-toggle="modal"
+                data-bs-target="#{{ modal_prefix }}-{{ record_id }}"
+                aria-label="Delete {{ label }}"
+                title="Delete">
+            {% include "includes/action_icon.html" with icon="trash" %}
+        </button>
+    </div>
+</td>

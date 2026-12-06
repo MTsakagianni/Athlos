@@ -45,6 +45,11 @@ urlpatterns = [
         name="manage_brands",
     ),
     path(
+        "administration/brands/suggestions/",
+        views.brand_suggestions,
+        name="brand_suggestions",
+    ),
+    path(
         "administration/categories/suggestions/",
         views.category_suggestions,
         name="category_suggestions",
@@ -68,6 +73,11 @@ urlpatterns = [
         "administration/users/",
         views.manage_users,
         name="manage_users",
+    ),
+    path(
+        "administration/users/suggestions/",
+        views.user_suggestions,
+        name="user_suggestions",
     ),
     path(
         "administration/users/add/",
@@ -105,6 +115,11 @@ urlpatterns = [
         name="coach_dashboard",
     ),
     path("administration/variant-types/", views.manage_variant_types, name="manage_variant_types"),
+    path(
+        "administration/variant-types/suggestions/",
+        views.variant_type_suggestions,
+        name="variant_type_suggestions",
+    ),
     path("administration/variant-types/add/", views.add_variant_type, name="add_variant_type"),
     path(
         "administration/variant-types/<int:type_id>/edit/",

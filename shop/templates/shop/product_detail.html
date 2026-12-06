@@ -4,8 +4,8 @@
 {% block title %}{{ product.name }} | ATHLOS{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=square-gallery-1">
-<script src="{% static 'shop/js/product-detail.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=photo-preview-2">
+<script src="{% static 'shop/js/product-detail.js' %}?v=photo-preview-1" defer></script>
 <script src="{% static 'shop/js/shop-actions.js' %}" defer></script>
 {% endblock %}
 
@@ -130,4 +130,22 @@
         {% include "includes/shopping_link.html" %}
     </div>
 </section>
+
+<div class="modal fade" id="shop-photo-preview" tabindex="-1"
+     aria-labelledby="shop-photo-preview-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="shop-photo-preview-title">
+                    {{ product.name }}
+                </h2>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="shop-photo-preview-image" class="img-fluid" alt="">
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

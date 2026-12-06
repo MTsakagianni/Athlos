@@ -1,8 +1,26 @@
 {% extends "accounts/administration_table.html" %}
+{% load static %}
+
+{% block heading_illustration %}
+<img class="d-none d-md-block flex-shrink-0"
+     src="{% static 'accounts/images/manage-variant-types.webp' %}"
+     width="160"
+     height="52"
+     alt="">
+{% endblock %}
+
+{% block search_suggestions %}
+<ul id="variant-type-suggestions"
+    class="admin-search-suggestions"
+    data-suggestions-url="{% url 'accounts:variant_type_suggestions' %}"
+    aria-label="Variant type suggestions"
+    hidden></ul>
+{% endblock %}
 
 {% block columns %}
     <th scope="col">Variant type</th>
     <th scope="col">Slug</th>
+    <th scope="col">Type</th>
     <th scope="col">Actions</th>
 {% endblock %}
 
@@ -12,12 +30,16 @@
         <tr>
             <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ variant_type.name }}</a></th>
             <td>{{ variant_type.slug }}</td>
-            <td>
-                {% url 'accounts:delete_variant_type' variant_type.pk as delete_url %}
-                {% include "accounts/includes/admin_row_actions.html" with label=variant_type.name %}
-            </td>
+            <td>{% if variant_type.is_built_in %}Built-in{% else %}Custom{% endif %}</td>
+            {% include "accounts/includes/admin_icon_actions.html" with edit_url=edit_url label=variant_type.name modal_prefix="delete-variant-type-modal" record_id=variant_type.pk %}
         </tr>
     {% empty %}
-        {% include "accounts/includes/empty_admin_table.html" with columns=3 %}
+        {% include "accounts/includes/empty_admin_table.html" with columns=4 %}
+    {% endfor %}
+{% endblock %}
+
+{% block table_dialogs %}
+    {% for variant_type in page_obj %}
+        {% include "accounts/includes/delete_variant_type_modal.html" with variant_type=variant_type %}
     {% endfor %}
 {% endblock %}

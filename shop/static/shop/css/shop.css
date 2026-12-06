@@ -371,6 +371,8 @@
 
 /* Product detail page. */
 .product-detail {
+    
+   
     padding: 2rem clamp(1.5rem, 3vw, 4rem);
 }
 
@@ -453,7 +455,7 @@
 
 @media (min-width: 992px) {
     .product-detail__layout {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: min(45%, 35rem) minmax(0, 1fr);
         align-items: start;
         gap: 3rem;
     }
@@ -1225,4 +1227,12 @@
 /* Equal spacing between the featured sections. */
 .home-essentials__grid {
     row-gap: 0;
+}
+
+#shop-photo-preview-image {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 65vh;
+    object-fit: contain;
 }

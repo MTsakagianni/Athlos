@@ -18,19 +18,27 @@
 
 <div class="{% block editor_layout_class %}{% endblock %}">
     <div class="{% block editor_column_class %}{% endblock %}">
+        <form class="admin-panel admin-editor{% if form.visible_fields|length == 1 %} admin-editor--compact{% endif %}"
+              method="post"{% if uploads %} enctype="multipart/form-data"{% endif %}>
+            {% csrf_token %}
+            {% block fields %}{% include "accounts/includes/form_fields.html" %}{% endblock %}
 
-<form class="admin-panel admin-editor{% if form.visible_fields|length == 1 %} admin-editor--compact{% endif %}" method="post"{% if uploads %} enctype="multipart/form-data"{% endif %}>
-    {% csrf_token %}
-    {% block fields %}{% include "accounts/includes/form_fields.html" %}{% endblock %}
-    <div class="admin-actions">
-        <button class="athlos-button" type="submit">{{ submit_label|default:"Save changes" }}</button>
-        {% block editor_back_action %}
-    <a class="athlos-button athlos-button--outline" href="{% block back_url %}{% if back_href %}{{ back_href }}{% else %}{% url return_url %}{% endif %}{% endblock %}">{{ back_label }}</a>
-{% endblock %}
-{% block extra_form_actions %}{% endblock %}
+            <div class="admin-actions">
+                <button class="athlos-button" type="submit">
+                    {{ submit_label|default:"Save changes" }}
+                </button>
+
+                {% block editor_back_action %}
+                <a class="athlos-button athlos-button--outline"
+                   href="{% block back_url %}{% if back_href %}{{ back_href }}{% else %}{% url return_url %}{% endif %}{% endblock %}">{{ back_label }}</a>
+                {% endblock %}
+
+                {% block extra_form_actions %}{% endblock %}
+                {% block editor_extra_actions %}{% endblock %}
+            </div>
+        </form>
     </div>
-    </form>
-    </div>
+
     {% block related_content %}{% endblock %}
 </div>
 {% endblock %}

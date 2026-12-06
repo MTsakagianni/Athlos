@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
-from .roles import account_role
+from .roles import COACH_AND_CATALOGUE, account_role
 
 
 class ShopPasswordValidator:
@@ -116,16 +116,13 @@ class ProfileForm(forms.ModelForm):
         return email
 
 def user_role_field():
-    return forms.ChoiceField(
-        label="Role",
-        choices=[
-            ("User", "Customer"),
-            ("Coach", "Coach"),
-            ("Catalogue Manager", "Catalogue Manager"),
-        ],
-        initial="User",
-    )
-
+    choices = [
+        ("User", "Customer"),
+        ("Coach", "Coach"),
+        ("Catalogue Manager", "Catalogue Manager"),
+        (COACH_AND_CATALOGUE, COACH_AND_CATALOGUE),
+    ]
+    return forms.ChoiceField(label="Role", choices=choices, initial="User")
 
 class AdminUserCreateForm(RegistrationForm):
     def __init__(self, *args, **kwargs):

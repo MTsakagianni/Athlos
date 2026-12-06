@@ -28,10 +28,18 @@
                     </li>
 
                     <li class="nav-item dropdown">
-                        <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                            aria-expanded="false">
-                            Shop
-                        </button>
+                        <a class="nav-link d-inline-block pe-0"
+   href="{% url 'shop:product_list' %}"
+   {% if request.resolver_match.view_name == "shop:product_list" %}aria-current="page"{% elif request.resolver_match.view_name == "shop:product_detail" %}aria-current="location"{% endif %}>
+    Shop
+</a>
+
+<button class="nav-link dropdown-toggle d-inline-block ps-0"
+        type="button"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+        aria-label="Shop categories">
+</button>
 
                         <ul class="dropdown-menu">
                             <li>
@@ -66,7 +74,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'home:index' %}#my-athlos">
+                        <a id="nav-my-athlos" class="nav-link" href="{% url 'home:index' %}#my-athlos">
                             My ATHLOS
                         </a>
                     </li>

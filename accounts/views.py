@@ -129,6 +129,22 @@ def category_suggestions(request):
         "suggestions": list(matches.values_list("name", flat=True)[:8]),
     })
 
+@owner_required
+def user_suggestions(request):
+    term = request.GET.get("q", "").strip()
+    if not 2 <= len(term) <= 200:
+        return JsonResponse({"suggestions": []})
+
+    users = get_user_model().objects.order_by("username", "pk")
+    filters = UserFilters(request.GET)
+    matches = filters.apply(
+        users, ("username", "email", "first_name", "last_name")
+    )
+
+    return JsonResponse({
+        "suggestions": list(matches.values_list("username", flat=True)[:8]),
+    })
+
 
 @owner_required
 def manage_users(request):
@@ -141,6 +157,7 @@ def manage_users(request):
     for account in context["page_obj"]:
         account.role_label = account_role(account)
         account.can_edit = can_edit_account(request.user, account, account.role_label)
+        account.can_delete = account.can_edit    
         account.can_edit = account.can_edit and account.role_label != "Admin"
     context.update(
         title="Manage Users", add_url="accounts:add_user", add_label="Add User",
@@ -225,6 +242,34 @@ def manage_brands(request):
         BrandFilters, ("name",),
         "Manage Brands", "Search by brand name", ("accounts:add_brand", "Add Brand"),
     )
+
+@catalogue_required
+def brand_suggestions(request):
+    term = request.GET.get("q", "").strip()
+    if not 2 <= len(term) <= 200:
+        return JsonResponse({"suggestions": []})
+
+    brands = Brand.objects.order_by("name", "pk")
+    filters = BrandFilters(request.GET)
+    matches = filters.apply(brands, ("name",))
+
+    return JsonResponse({
+        "suggestions": list(matches.values_list("name", flat=True)[:8]),
+    })
+
+@catalogue_required
+def variant_type_suggestions(request):
+    term = request.GET.get("q", "").strip()
+    if not 2 <= len(term) <= 200:
+        return JsonResponse({"suggestions": []})
+
+    variant_types = VariantType.objects.order_by("name", "pk")
+    filters = VariantTypeFilters(request.GET)
+    matches = filters.apply(variant_types, ("name",))
+
+    return JsonResponse({
+        "suggestions": list(matches.values_list("name", flat=True)[:8]),
+    })
 
 
 @catalogue_required

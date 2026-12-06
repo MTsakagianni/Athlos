@@ -26,31 +26,41 @@ def can_access_coach_area(user):
         return False
 
     return (
-        is_admin(user)
+        can_manage_users(user)
         or user.groups.filter(name="Coach").exists()
     )
 
 
+COACH_AND_CATALOGUE = "Coach + Catalogue Manager"
+
+
 def account_role(user):
+    """Return the role shown in Manage Users and Edit User."""
     if user.is_superuser or user.is_staff:
         return "Developer"
 
     groups = {group.name for group in user.groups.all()}
-    for role in ("Owner", "Catalogue Manager", "Coach"):
-        if role in groups:
-            return role
+    if "Owner" in groups:
+        return "Owner"
+    if {"Coach", "Catalogue Manager"}.issubset(groups):
+        return COACH_AND_CATALOGUE
+    if "Catalogue Manager" in groups:
+        return "Catalogue Manager"
+    if "Coach" in groups:
+        return "Coach"
     return "User"
 
 
 def assign_role(user, role):
     groups = user.groups.model.objects.in_bulk(
-        ["User", "Coach", "Catalogue Manager", "Admin"],
-        field_name="name",
+        ["User", "Coach", "Catalogue Manager", "Admin"], field_name="name",
     )
-    user.groups.remove(groups["Admin"], groups["Catalogue Manager"])
+    selected_roles = {
+        "User": (),
+        "Coach": ("Coach",),
+        "Catalogue Manager": ("Catalogue Manager",),
+        COACH_AND_CATALOGUE: ("Coach", "Catalogue Manager"),
+    }[role]
 
-    # A coach can take on catalogue duties and retain Coach Workspace.
-    if role == "User":
-        user.groups.remove(groups["Coach"])
-
-    user.groups.add(groups["User"], groups[role])
+    user.groups.remove(groups["Admin"], groups["Coach"], groups["Catalogue Manager"])
+    user.groups.add(groups["User"], *(groups[name] for name in selected_roles))

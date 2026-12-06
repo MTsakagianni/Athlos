@@ -8,6 +8,8 @@ from django.shortcuts import render
 
 from shop.models import Brand, Category, VariantType
 
+from .roles import COACH_AND_CATALOGUE
+
 
 def choice(label, choices):
     return forms.ChoiceField(
@@ -128,6 +130,7 @@ class UserFilters(StatusFilters):
         ("Owner", "Owner"),
         ("Catalogue Manager", "Catalogue Manager"),
         ("Coach", "Coach"),
+        (COACH_AND_CATALOGUE, COACH_AND_CATALOGUE),
         ("User", "Customer"),
         ("Developer", "Developer"),
     ])
@@ -144,13 +147,27 @@ class UserFilters(StatusFilters):
             return queryset.filter(developer)
 
         queryset = queryset.exclude(developer)
-        for higher_role in ("Owner", "Catalogue Manager", "Coach"):
-            if role == higher_role:
-                return queryset.filter(groups__name=role)
-            queryset = queryset.exclude(groups__name=higher_role)
+        if role == "Owner":
+            return queryset.filter(groups__name="Owner")
 
-        return queryset
+        queryset = queryset.exclude(groups__name="Owner")
 
+        if role == COACH_AND_CATALOGUE:
+            return queryset.filter(groups__name="Coach").filter(
+                groups__name="Catalogue Manager"
+            )
+
+        if role == "Coach":
+            return queryset.filter(groups__name="Coach").exclude(
+                groups__name="Catalogue Manager"
+            )
+
+        if role == "Catalogue Manager":
+            return queryset.filter(groups__name="Catalogue Manager").exclude(
+                groups__name="Coach"
+            )
+
+        return queryset.exclude(groups__name__in=["Coach", "Catalogue Manager"])
 def table_context(request, queryset, form_class, search_fields, search_label):
     filters = form_class(request.GET)
     filters.fields["q"].label = search_label

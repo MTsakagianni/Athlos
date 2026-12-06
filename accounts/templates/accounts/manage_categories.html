@@ -23,15 +23,7 @@
             <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ category.name }}</a></th>
             <td>{{ category.slug }}</td>
             <td>{{ category.parent.name|default:"Top-level category" }}</td>
-            <td>
-    <a href="{{ edit_url }}" aria-label="Edit {{ category.name }}">Edit</a>
-    <button type="button" class="btn btn-link text-danger p-0 ms-3"
-            data-bs-toggle="modal"
-            data-bs-target="#delete-category-modal-{{ category.pk }}"
-            aria-label="Delete {{ category.name }}">
-        Delete
-    </button>
-</td>
+            {% include "accounts/includes/admin_icon_actions.html" with edit_url=edit_url label=category.name modal_prefix="delete-category-modal" record_id=category.pk %}
         </tr>
     {% empty %}
         {% include "accounts/includes/empty_admin_table.html" with columns=4 %}

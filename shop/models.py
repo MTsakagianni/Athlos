@@ -81,6 +81,10 @@ class VariantType(NamedSlugModel):
     class Meta:
         ordering = ["name", "pk"]
 
+    @property
+    def is_built_in(self):
+        return self.slug in self.BuiltIn.values
+
     def __str__(self):
         return self.name
 

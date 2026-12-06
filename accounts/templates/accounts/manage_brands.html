@@ -1,4 +1,21 @@
 {% extends "accounts/administration_table.html" %}
+{% load static %}
+
+{% block search_suggestions %}
+<ul id="brand-suggestions"
+    class="admin-search-suggestions"
+    data-suggestions-url="{% url 'accounts:brand_suggestions' %}"
+    aria-label="Brand suggestions"
+    hidden></ul>
+{% endblock %}
+
+{% block heading_illustration %}
+<img class="d-none d-md-block flex-shrink-0"
+     src="{% static 'accounts/images/manage-brands-tags.webp' %}"
+     width="76"
+     height="68"
+     alt="">
+{% endblock %}
 
 {% block columns %}
     <th scope="col">Brand</th>
@@ -12,12 +29,15 @@
         <tr>
             <th scope="row"><a class="admin-record-link" href="{{ edit_url }}">{{ brand.name }}</a></th>
             <td>{{ brand.slug }}</td>
-            <td>
-                {% url 'accounts:delete_brand' brand.pk as delete_url %}
-                {% include "accounts/includes/admin_row_actions.html" with label=brand.name %}
-            </td>
+            {% include "accounts/includes/admin_icon_actions.html" with edit_url=edit_url label=brand.name modal_prefix="delete-brand-modal" record_id=brand.pk %}
         </tr>
     {% empty %}
         {% include "accounts/includes/empty_admin_table.html" with columns=3 %}
+    {% endfor %}
+{% endblock %}
+
+{% block table_dialogs %}
+    {% for brand in page_obj %}
+        {% include "accounts/includes/delete_brand_modal.html" with brand=brand %}
     {% endfor %}
 {% endblock %}

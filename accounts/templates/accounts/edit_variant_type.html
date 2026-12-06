@@ -1,1 +1,23 @@
 {% extends "accounts/administration_form.html" %}
+{% load static %}
+
+{% block editor_heading_illustration %}
+<div class="col-auto text-end admin-edit-variant-type-illustration">
+    <img class="img-fluid"
+         src="{% static 'accounts/images/edit-variant-type.webp' %}"
+         width="76" height="60" alt="">
+</div>
+{% endblock %}
+
+{% block extra_form_actions %}
+<button type="button"
+        class="btn btn-link text-danger ms-md-auto align-self-center p-0"
+        data-bs-toggle="modal"
+        data-bs-target="#delete-variant-type-modal-{{ form.instance.pk }}">
+    Delete variant type
+</button>
+{% endblock %}
+
+{% block related_content %}
+    {% include "accounts/includes/delete_variant_type_modal.html" with variant_type=form.instance %}
+{% endblock %}
