@@ -25,6 +25,9 @@
             Signed in as <strong>{{ request.user.username }}</strong>
         </p>
 
+        <a class="athlos-button athlos-button--outline mb-3"
+   href="{% url 'cart:orders' %}">My Orders</a>
+
         <form method="post" action="{% url 'accounts:profile' %}">
             {% csrf_token %}
 

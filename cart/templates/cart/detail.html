@@ -130,6 +130,10 @@
                 <strong>€{{ cart_total|floatformat:2 }}</strong>
             </div>
 
+            <a class="athlos-button" href="{% url 'cart:checkout' %}">
+    Proceed to checkout
+</a>
+
             {% include "includes/shopping_link.html" with shopping_link_class="cart-summary__continue" %}
         </aside>
     </div>

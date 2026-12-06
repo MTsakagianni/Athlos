@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block title %}Card payment | ATHLOS{% endblock %}
+
+{% block content %}
+<section class="container py-5" aria-labelledby="card-payment-heading">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <h1 id="card-payment-heading" class="mb-4">Card payment</h1>
+
+            <div class="bg-white border rounded p-3 p-md-4">
+                <p class="d-flex justify-content-between border-bottom pb-3 mb-3">
+                    <strong>Order total</strong>
+                    <strong>€{{ payment_total|floatformat:2 }}</strong>
+                </p>
+                <p class="small text-body-secondary" id="demo-card-instructions">
+                    Use test details only: 4242 4242 4242 4242, expiry 12/30, CVV 123.
+                    No payment will be taken.
+                </p>
+
+                <form method="post" action="{% url 'cart:card_payment' %}"
+                      autocomplete="off" aria-describedby="demo-card-instructions">
+                    {% csrf_token %}
+                    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="demo-cardholder">Name on card</label>
+                            <input class="form-control" id="demo-cardholder" type="text"
+                                   placeholder="Demo Customer" required maxlength="100">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="demo-card-number">Card number</label>
+                            <input class="form-control" id="demo-card-number" type="text"
+                                   inputmode="numeric" placeholder="4242 4242 4242 4242"
+                                   pattern="4242 ?4242 ?4242 ?4242"
+                                   title="Enter the demo card number shown above." required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="demo-card-expiry">Expiry</label>
+                            <input class="form-control" id="demo-card-expiry" type="text"
+                                   placeholder="MM/YY" pattern="12/30"
+                                   title="Enter the demo expiry 12/30." required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="demo-card-cvv">CVV</label>
+                            <input class="form-control" id="demo-card-cvv" type="password"
+                                   inputmode="numeric" placeholder="123" pattern="123"
+                                   title="Enter the demo CVV 123." required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button class="athlos-button" type="submit">Confirm demo payment</button>
+                        <a class="athlos-button athlos-button--outline text-center"
+                           href="{% url 'cart:checkout' %}">Back to checkout</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

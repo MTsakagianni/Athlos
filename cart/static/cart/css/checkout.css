@@ -1,0 +1,33 @@
+.checkout-delivery-option {
+    cursor: pointer;
+}
+
+.checkout-delivery-option:has(input:checked) {
+    border-color: var(--athlos-blue) !important;
+    background-color: #f5f6ff;
+}
+
+.checkout-delivery-option .form-check-input,
+.checkout-billing-toggle {
+    margin-top: 0;
+}
+
+.checkout-billing-toggle:not(:checked) ~ .checkout-billing-fields {
+    display: none;
+}
+
+.checkout-payment:not(:has(input[value="card"]:checked)) .checkout-card-preview,
+.checkout-payment:not(:has(input[value="iris"]:checked)) .checkout-iris-note,
+.checkout-payment:not(:has(input[value="cash_on_delivery"]:checked)) .checkout-cod-note {
+    display: none;
+}
+
+label.checkout-required::after {
+    content: " *";
+    color: #b42318;
+}
+
+.checkout-billing-required label::after {
+    content: " *";
+    color: #b42318;
+}

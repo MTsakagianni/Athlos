@@ -3,14 +3,21 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from shop.favourites import favourite_key, get_favourite_keys
 from shop.models import Product
 
 from .cart import Cart
-from .forms import AddToCartForm
+from .forms import AddToCartForm, CheckoutDeliveryForm
 from django.http import JsonResponse
+from django.contrib.auth.decorators import login_required
+
+from secrets import token_hex
+
+from django.db import transaction
+
+from .models import Order, OrderItem
 
 
 @require_POST
@@ -85,6 +92,156 @@ def cart_add(request, product_id):
         product_url += "?" + urlencode({"variant": variant.sku})
 
     return redirect(product_url)
+
+def _checkout_rows_snapshot(rows):
+    return sorted(
+        [row["key"], row["quantity"], str(row["unit_price"])]
+        for row in rows
+    )
+
+
+def _place_checkout_order(request, cart, rows, details, token):
+    delivery_fee = CheckoutDeliveryForm.DELIVERY_FEES[details["delivery_method"]]
+
+    with transaction.atomic():
+        order, created = Order.objects.get_or_create(
+            checkout_token=token,
+            user=request.user,
+            defaults={
+                "total": cart.get_total(rows) + delivery_fee,
+                "payment_method": details["payment_method"],
+                "delivery_details": {
+                    **details,
+                    "full_name": f"{details['first_name']} {details['last_name']}",
+                    "delivery_fee": str(delivery_fee),
+                },
+            },
+        )
+
+        if created:
+            items = []
+            for row in rows:
+                product = row["product"]
+                variant = row["variant"]
+                items.append(OrderItem(
+                    order=order,
+                    product=product,
+                    category=product.category,
+                    product_name=product.name,
+                    variant_name=variant.name if variant else "",
+                    sku=(variant.sku if variant else product.sku) or "",
+                    quantity=row["quantity"],
+                    unit_price=row["unit_price"],
+                ))
+            OrderItem.objects.bulk_create(items)
+
+    cart.clear()
+    request.session.pop("checkout_token", None)
+    request.session.pop("pending_card_checkout", None)
+    request.session.pop("cart_last_removed", None)
+    messages.success(request, f"Order #{order.pk} placed successfully.")
+    return redirect("cart:orders")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def checkout(request):
+    cart = Cart(request)
+    rows = cart.get_rows()
+
+    if not rows:
+        return redirect("cart:detail")
+
+    session_token = request.session.get("checkout_token")
+    if not session_token:
+        session_token = token_hex(16)
+        request.session["checkout_token"] = session_token
+
+    pending = request.session.get("pending_card_checkout") or {}
+    initial = {
+        "first_name": request.user.first_name,
+        "last_name": request.user.last_name,
+        "email": request.user.email,
+    }
+    if pending.get("user_id") == request.user.pk and pending.get("token") == session_token:
+        initial.update(pending["details"])
+
+    delivery_form = CheckoutDeliveryForm(
+        request.POST if request.method == "POST" else None,
+        initial=initial,
+    )
+
+    if request.method == "POST":
+        if request.POST.get("checkout_token") != session_token:
+            messages.info(request, "Review your cart before placing an order.")
+            return redirect("cart:detail")
+
+        if delivery_form.is_valid():
+            if any(not row["is_available"] for row in rows):
+                messages.error(request, "An item is unavailable. Please review your cart.")
+                return redirect("cart:detail")
+
+            details = delivery_form.cleaned_data
+            if details["payment_method"] == "card":
+                request.session["pending_card_checkout"] = {
+                    "user_id": request.user.pk,
+                    "token": session_token,
+                    "details": details,
+                    "rows": _checkout_rows_snapshot(rows),
+                }
+                return redirect("cart:card_payment")
+
+            return _place_checkout_order(request, cart, rows, details, session_token)
+
+    return render(request, "cart/checkout.html", {
+        "rows": rows,
+        "cart_total": cart.get_total(rows),
+        "checkout_token": session_token,
+        "delivery_form": delivery_form,
+        "delivery_fees": CheckoutDeliveryForm.DELIVERY_FEES,
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def card_payment(request):
+    pending = request.session.get("pending_card_checkout") or {}
+    token = request.session.get("checkout_token")
+
+    if not token or pending.get("token") != token or pending.get("user_id") != request.user.pk:
+        return redirect("cart:checkout")
+
+    cart = Cart(request)
+    rows = cart.get_rows()
+    if not rows or any(not row["is_available"] for row in rows):
+        messages.error(request, "An item is unavailable. Please review your cart.")
+        return redirect("cart:detail")
+
+    if _checkout_rows_snapshot(rows) != pending["rows"]:
+        messages.info(request, "Your cart changed. Please review it before continuing.")
+        return redirect("cart:detail")
+
+    details = pending["details"]
+    delivery_fee = CheckoutDeliveryForm.DELIVERY_FEES[details["delivery_method"]]
+
+    if request.method == "POST":
+        if request.POST.get("checkout_token") != token:
+            return redirect("cart:checkout")
+
+        return _place_checkout_order(request, cart, rows, details, token)
+
+    return render(request, "cart/card_payment.html", {
+        "checkout_token": token,
+        "payment_total": cart.get_total(rows) + delivery_fee,
+    })
+
+
+
+@login_required
+def order_history(request):
+    orders = Order.objects.filter(user=request.user).prefetch_related("items")
+    return render(request, "cart/orders.html", {"orders": orders})
+
 
 def cart_detail(request):
     cart = Cart(request)

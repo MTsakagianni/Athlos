@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block title %}My Orders | ATHLOS{% endblock %}
+
+{% block content %}
+<section class="container py-5" aria-labelledby="orders-heading">
+    <h1 id="orders-heading" class="mb-4">My Orders</h1>
+
+    {% for message in messages %}
+<div class="alert alert-success" role="status">{{ message }}</div>
+{% endfor %}
+
+    {% for order in orders %}
+    <article class="border rounded p-3 p-md-4 mb-3"
+             aria-labelledby="order-{{ order.pk }}">
+        <header class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+            <div>
+                <h2 id="order-{{ order.pk }}" class="h4 mb-1">Order #{{ order.pk }}</h2>
+                <time datetime="{{ order.created_at|date:'c' }}">
+                    {{ order.created_at|date:"j M Y, H:i" }}
+                </time>
+            </div>
+            <strong>Total €{{ order.total|floatformat:2 }}</strong>
+        </header>
+
+        <ul class="list-group list-group-flush">
+            {% for item in order.items.all %}
+            <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+                <div>
+                    <strong>{{ item.product_name }}</strong>
+                    <div class="small text-body-secondary">
+                        {% if item.variant_name %}{{ item.variant_name }} · {% endif %}
+                        Qty {{ item.quantity }}
+                    </div>
+                </div>
+                <span class="text-nowrap">€{{ item.line_total|floatformat:2 }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </article>
+    {% empty %}
+    <p>You haven’t placed an order yet.</p>
+    {% endfor %}
+
+    <a class="athlos-button athlos-button--outline mt-3"
+       href="{% url 'shop:product_list' %}">Continue shopping</a>
+</section>
+{% endblock %}

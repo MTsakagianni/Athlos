@@ -26,6 +26,7 @@ urlpatterns = [
     path("cart/", include("cart.urls")),
     path("accounts/", include("accounts.urls")),
     path("", include("home.urls")),
+   
 ]
 
 # Serve uploaded images during local development.

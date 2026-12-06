@@ -1,0 +1,51 @@
+<aside class="offcanvas offcanvas-end" tabindex="-1"
+       id="mini-cart" aria-labelledby="mini-cart-title">
+    <div class="offcanvas-header border-bottom">
+        <h2 class="offcanvas-title h4" id="mini-cart-title">My cart</h2>
+        <button type="button" class="btn-close"
+                data-bs-dismiss="offcanvas" aria-label="Close cart"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <ul class="list-unstyled mb-0">
+            {% for row in mini_cart_rows %}
+            <li class="d-flex align-items-start gap-3 py-3 border-bottom">
+                {% if row.image_url %}
+                <img src="{{ row.image_url }}"
+                     class="rounded object-fit-contain flex-shrink-0"
+                     width="64" height="64" alt="">
+                {% endif %}
+
+                <div class="flex-grow-1">
+                    <strong>{{ row.product.name }}</strong>
+                    <div class="small text-body-secondary">
+                        {% if row.variant %}{{ row.variant.name }} · {% endif %}
+                        Qty {{ row.quantity }}
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mt-1">
+                        <span class="small text-body-secondary">
+                            €{{ row.unit_price|floatformat:2 }} each
+                        </span>
+                        <strong>€{{ row.line_total|floatformat:2 }}</strong>
+                    </div>
+                </div>
+            </li>
+            {% empty %}
+            <li>Your cart is empty.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    {% if mini_cart_rows %}
+    <div class="border-top p-3 d-grid gap-2">
+        <div class="d-flex justify-content-between pb-2">
+            <strong>Subtotal</strong>
+            <strong>€{{ mini_cart_total|floatformat:2 }}</strong>
+        </div>
+        <a class="athlos-button athlos-button--outline text-center"
+           href="{% url 'cart:detail' %}">View cart</a>
+        <a class="athlos-button text-center"
+           href="{% url 'cart:checkout' %}">Checkout</a>
+    </div>
+    {% endif %}
+</aside>

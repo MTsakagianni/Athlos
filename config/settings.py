@@ -67,6 +67,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 "cart.context_processors.cart_counter",
+                "cart.context_processors.mini_cart",
                 "shop.context_processors.shopping_navigation",
                 "accounts.context_processors.administration_menu",
                 
