@@ -367,4 +367,15 @@ class Favourite(models.Model):
                 })
 
     def __str__(self):
-        return f"{self.user} — {self.product}"        
+        return f"{self.user} — {self.product}" 
+
+class CategoryView(models.Model):
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.CASCADE,
+        related_name="view_events",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    def __str__(self):
+        return self.category.name       

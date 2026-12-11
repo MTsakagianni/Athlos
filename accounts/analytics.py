@@ -14,7 +14,8 @@ from cart.models import Order, OrderItem
 from .decorators import role_required
 from .roles import can_view_analytics
 
-from shop.models import Category, Product
+from shop.models import Category, CategoryView, Product
+from django.urls import reverse
 
 class AnalyticsDateForm(forms.Form):
     start = forms.DateField(
@@ -137,7 +138,7 @@ def dashboard_data(request):
     unsold_products = (
         products.exclude(pk__in=sold_product_ids)
         .order_by("name", "pk")
-        .values_list("name", flat=True)
+        .values("pk", "name")
     )
 
     daily_registrations = (
@@ -149,10 +150,27 @@ def dashboard_data(request):
         .order_by("day")
     )
 
+    most_viewed_categories = (
+        CategoryView.objects.filter(created_at__date__range=(start, end))
+        .values("category_id", "category__name")
+        .annotate(views=Count("pk"))
+        .order_by("-views", "category__name", "category_id")[:5]
+    )
+
     return JsonResponse({
         "daily_sales": list(daily_sales),
         "totals": totals,
         "best_sellers": list(best_sellers),
-        "unsold_products": list(unsold_products),
+        "unsold_products": [
+            {
+                "name": product["name"],
+                "url": reverse(
+                    "accounts:edit_product",
+                    kwargs={"product_id": product["pk"]},
+                ),
+            }
+            for product in unsold_products
+        ],
         "daily_registrations": list(daily_registrations),
+        "most_viewed_categories": list(most_viewed_categories),
     })

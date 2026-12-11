@@ -1,0 +1,352 @@
+.athlos-analytics {
+    --analytics-accent: #3046e8;
+    --analytics-surface: #fff;
+    --analytics-border: #dedfe7;
+    --analytics-muted: #555b69;
+
+    padding-bottom: 4rem;
+}
+
+.athlos-analytics .analytics-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(0.75rem, 3vw, 2rem);
+    margin-block: 0.5rem 1rem;
+    padding-block: 0;
+}
+
+.athlos-analytics .analytics-hero-art {
+    display: block;
+    flex-shrink: 0;
+    width: clamp(6rem, 17vw, 14rem);
+    height: auto;
+}
+
+.athlos-analytics #analytics-filters {
+    margin: 0;
+    padding: 0.125rem 0.75rem 1rem;
+    border: 1px solid var(--analytics-border);
+    border-radius: 0.65rem;
+    background: var(--analytics-surface);
+}
+
+.athlos-analytics #analytics-filters label {
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.athlos-analytics #analytics-filters :is(input, select, button) {
+    min-height: 2.75rem;
+}
+
+.athlos-analytics #analytics-filters button {
+    width: 100%;
+    padding: 0.5rem 1rem;
+}
+
+.athlos-analytics #analytics-status {
+    min-height: 1.4rem;
+    margin: 0.5rem 0 1rem;
+    color: var(--analytics-muted);
+    font-size: 0.875rem;
+}
+
+.athlos-analytics #analytics-totals .border,
+.athlos-analytics :is(
+    #analytics-chart-section,
+    #analytics-best-sellers,
+    #analytics-unsold,
+    #analytics-registrations
+) {
+    background: var(--analytics-surface);
+    box-shadow: 0 3px 14px rgb(23 29 56 / 5%);
+}
+
+.athlos-analytics #analytics-totals .border {
+    border-left: 4px solid var(--analytics-accent) !important;
+}
+
+.athlos-analytics #analytics-totals strong {
+    color: var(--analytics-accent);
+    font-size: clamp(1.75rem, 4vw, 2.5rem) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.athlos-analytics :is(#analytics-chart-section, #analytics-registrations) h2 {
+    margin-bottom: 1rem;
+}
+
+.athlos-analytics #analytics-sales :is(th, td),
+.athlos-analytics #analytics-registrations :is(th, td) {
+    padding: 0.75rem 1rem;
+}
+
+.athlos-analytics :is(#analytics-sales, #analytics-registrations) thead th {
+    background: #e9edff;
+}
+
+.athlos-analytics :is(#analytics-sales, #analytics-registrations) :is(th, td):not(:first-child) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.athlos-analytics #analytics-best-sellers ol {
+    padding-left: 1.75rem;
+}
+
+.athlos-analytics #analytics-best-sellers li {
+    padding: 0.5rem 0.375rem;
+}
+
+.athlos-analytics #analytics-best-sellers li + li {
+    border-top: 1px solid var(--analytics-border);
+}
+
+.athlos-analytics #analytics-best-sellers li::marker {
+    color: var(--analytics-accent);
+    font-weight: 700;
+}
+
+.athlos-analytics #analytics-unsold summary {
+    cursor: pointer;
+}
+
+@media (max-width: 575.98px) {
+    .athlos-analytics #analytics-filters button {
+        min-height: 3rem;
+    }
+}
+
+.athlos-analytics .analytics-chart-frame {
+    position: relative;
+    height: clamp(16rem, 26vw, 20rem);
+}
+
+.athlos-analytics .analytics-main-grid,
+.athlos-analytics .analytics-secondary-grid,
+.athlos-analytics .analytics-chart-column {
+    display: grid;
+    align-items: start;
+    gap: 1rem;
+}
+
+.athlos-analytics .analytics-secondary-grid {
+    margin-top: 1rem;
+}
+
+.athlos-analytics .analytics-panel {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--analytics-border);
+    border-radius: 0.65rem;
+    background: var(--analytics-surface);
+    box-shadow: 0 3px 14px rgb(23 29 56 / 5%);
+}
+
+.athlos-analytics .analytics-panel h2 {
+    margin-bottom: 0.9rem;
+}
+
+.athlos-analytics .analytics-panel summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.athlos-analytics .analytics-daily[open] summary {
+    margin-bottom: 0.75rem;
+}
+
+.athlos-analytics .analytics-table :is(th, td) {
+    padding: 0.65rem 0.75rem;
+    vertical-align: middle;
+}
+
+.athlos-analytics .analytics-table thead th {
+    background: #e9edff;
+}
+
+.athlos-analytics .analytics-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.athlos-analytics #analytics-best-sellers td:first-child {
+    color: var(--analytics-accent);
+    font-weight: 700;
+}
+
+.athlos-analytics #analytics-best-sellers :is(th, td):last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.athlos-analytics .analytics-count {
+    display: inline-block;
+    margin-left: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 1rem;
+    background: #e9edff;
+    color: var(--analytics-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.athlos-analytics .analytics-unsold-list {
+    max-height: 15rem;
+    overflow-y: auto;
+    padding-left: 1.25rem;
+}
+
+.athlos-analytics .analytics-unsold-list li {
+    padding: 0.25rem 0.5rem 0.25rem 0;
+}
+
+@media (min-width: 992px) {
+    
+
+    .athlos-analytics .analytics-secondary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.athlos-analytics .analytics-metrics:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.875rem;
+}
+
+.athlos-analytics .analytics-metric {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 6rem;
+    padding: 0.75rem;
+    text-align: left;
+    color: inherit;
+    background: var(--analytics-surface);
+    border: 1px solid var(--analytics-border);
+    border-radius: 0.65rem;
+}
+
+.athlos-analytics .analytics-metric:hover {
+    border-color: var(--analytics-accent);
+}
+
+.athlos-analytics .analytics-metric:focus-visible {
+    outline: 2px solid var(--analytics-accent);
+    outline-offset: 3px;
+}
+
+.athlos-analytics .analytics-metric[aria-pressed="true"] {
+    border-color: var(--analytics-accent);
+    background: #f0f2ff;
+    color: var(--analytics-accent);
+}
+
+.athlos-analytics .analytics-metric[data-metric="revenue"][aria-pressed="true"] {
+    border-color: #c81e65;
+    background: #fff3f8;
+    color: #a71a55;
+}
+
+.athlos-analytics .analytics-metric-label {
+    font-weight: 700;
+}
+
+.athlos-analytics .analytics-metric strong {
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.athlos-analytics .analytics-metric small {
+    color: var(--analytics-muted);
+}
+
+@media (max-width: 480px) {
+    .athlos-analytics .analytics-metrics:not([hidden]) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.athlos-analytics .analytics-units {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.athlos-analytics .analytics-units progress {
+    appearance: none;
+    width: 2.5rem;
+    height: 0.35rem;
+    border: 0;
+    border-radius: 1rem;
+    background: #e9edff;
+    accent-color: var(--analytics-accent);
+}
+
+.athlos-analytics .analytics-units progress::-webkit-progress-bar {
+    border-radius: 1rem;
+    background: #e9edff;
+}
+
+.athlos-analytics .analytics-units progress::-webkit-progress-value {
+    border-radius: 1rem;
+    background: var(--analytics-accent);
+}
+
+.athlos-analytics .analytics-units progress::-moz-progress-bar {
+    border-radius: 1rem;
+    background: var(--analytics-accent);
+}
+
+.athlos-analytics .analytics-medal {
+    position: relative;
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.45rem;
+    margin-inline-start: 0.4rem;
+    vertical-align: middle;
+}
+
+.athlos-analytics .analytics-medal::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0.15rem;
+    width: 0.8rem;
+    height: 0.65rem;
+    background: var(--analytics-accent);
+    clip-path: polygon(0 0, 38% 0, 50% 38%, 62% 0, 100% 0, 66% 100%, 34% 100%);
+}
+
+.athlos-analytics .analytics-medal::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    box-sizing: border-box;
+    border: 2px solid var(--medal-rim);
+    border-radius: 50%;
+    background: var(--medal-fill);
+}
+
+.athlos-analytics .analytics-medal--gold {
+    --medal-fill: #f9d66b;
+    --medal-rim: #b17a13;
+}
+
+.athlos-analytics .analytics-medal--silver {
+    --medal-fill: #dce3ed;
+    --medal-rim: #738295;
+}
+
+.athlos-analytics .analytics-medal--bronze {
+    --medal-fill: #e7ae85;
+    --medal-rim: #9e5733;
+}

@@ -4,14 +4,22 @@
 
 {% block extra_css %}
     {{ block.super }}
+    <link rel="stylesheet" href="{% static 'accounts/css/analytics.css' %}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
     <script src="{% static 'accounts/js/analytics.js' %}" defer></script>
 {% endblock %}
 
 {% block title %}Analytics | ATHLOS{% endblock %}
 
+{% block admin_page_class %}athlos-analytics{% endblock %}
+
 {% block administration_content %}
-<h1 id="administration-heading" class="mb-4">Store analytics</h1>
+<header class="admin-heading analytics-hero">
+    <h1 id="administration-heading">Store analytics</h1>
+    <img class="analytics-hero-art"
+     src="{% static 'accounts/images/store-analytics-stopwatch.webp' %}"
+     width="480" height="320" alt="">
+</header>
 
 <form id="analytics-filters" method="get"
       action="{% url 'accounts:analytics_data' %}"
@@ -29,75 +37,99 @@
 
 <p id="analytics-status" role="status"></p>
 
-<div id="analytics-totals" class="row g-3 mb-4" hidden>
-    <div class="col-sm-6">
-        <div class="border rounded p-3 h-100">
-            <h2 class="h6">Total orders</h2>
-            <strong class="fs-4" data-order-count></strong>
-        </div>
-    </div>
-    <div class="col-sm-6">
-        <div class="border rounded p-3 h-100">
-            <h2 class="h6">Total revenue</h2>
-            <strong class="fs-4" data-revenue-total></strong>
-        </div>
-    </div>
+<div id="analytics-totals" class="analytics-metrics mb-4"
+     role="group" aria-label="Choose a chart metric" hidden>
+    <button class="analytics-metric" type="button" data-metric="orders"
+            aria-pressed="false" aria-controls="analytics-chart-section">
+        <span class="analytics-metric-label">Orders</span>
+        <strong data-order-count></strong>
+    </button>
+
+    <button class="analytics-metric" type="button" data-metric="revenue"
+            aria-pressed="true" aria-controls="analytics-chart-section">
+        <span class="analytics-metric-label">Revenue</span>
+        <strong data-revenue-total></strong>
+    </button>
+
+    <button class="analytics-metric" type="button" data-metric="registrations"
+            aria-pressed="false" aria-controls="analytics-chart-section">
+        <span class="analytics-metric-label">New registrations</span>
+        <strong data-registration-count></strong>
+        <small>Storewide</small>
+    </button>
 </div>
 
-<section id="analytics-chart-section" class="border rounded p-3 mb-4" hidden>
-    <h2 class="h5">Orders and revenue over time</h2>
-    <canvas id="analytics-chart" role="img"
-            aria-label="Daily orders and revenue for the selected period"></canvas>
-</section>
+<div class="analytics-main-grid">
+    <div class="analytics-chart-column">
+        <section id="analytics-chart-section" class="analytics-panel" hidden>
+            <h2 class="h5" id="analytics-chart-title">Revenue over time</h2>
+            <div class="analytics-chart-frame">
+                <canvas id="analytics-chart" role="img"
+                        aria-label="Daily orders and revenue for the selected period"></canvas>
+            </div>
+        </section>
 
-<div class="table-responsive">
-    <table id="analytics-sales" class="table" hidden>
-        <caption class="caption-top">Daily orders and revenue</caption>
-        <thead>
-            <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Orders</th>
-                <th scope="col">Revenue</th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
+       <details class="analytics-panel analytics-daily">
+    <summary>View daily figures</summary>
 
-<section id="analytics-best-sellers" class="border rounded p-3 mt-4" hidden>
-    <h2 class="h5">Top 5 products by units sold</h2>
-    <ol class="mb-0"></ol>
-    <p class="mb-0" hidden>No products sold in this period.</p>
-</section>
-
-<section id="analytics-best-sellers" class="border rounded p-3 mt-4" hidden>
-    <h2 class="h5">Top 5 products by units sold</h2>
-    <ol class="mb-0"></ol>
-    <p class="mb-0" hidden>No products sold in this period.</p>
-</section>
-
-<details id="analytics-unsold" class="border rounded p-3 mt-4" hidden>
-    <summary class="fw-semibold">
-        Active products without sales (<span data-unsold-count>0</span>)
-    </summary>
-    <ul class="mt-3 mb-0"></ul>
-    <p class="mt-3 mb-0" hidden>No unsold active products in this selection.</p>
+    <div class="table-responsive">
+        <table id="analytics-sales" class="table analytics-table mb-0" hidden>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Orders</th>
+                    <th scope="col">Revenue</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
 </details>
 
-<section id="analytics-registrations" class="border rounded p-3 mt-4" hidden>
-    <h2 class="h5">New registrations</h2>
-    <p class="small text-body-secondary">Storewide</p>
-    <p data-registrations-empty hidden>No new registrations in this period.</p>
+    <section id="analytics-best-sellers" class="analytics-panel" hidden>
+        <h2 class="h5">Top 5 products</h2>
+        <table class="table analytics-table mb-0" hidden>
+            <thead>
+                <tr>
+                    <th scope="col">Rank</th>
+                    <th scope="col">Product</th>
+                    <th scope="col">Units</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p class="mb-0" hidden>No products sold in this period.</p>
+    </section>
+</div>
 
-    <table class="table mb-0" hidden>
+<div class="analytics-secondary-grid">
+    <section id="analytics-most-viewed" class="analytics-panel" hidden>
+    <h2 class="h5">Most viewed categories</h2>
+    <p class="small text-body-secondary">Storewide · Selected date range</p>
+
+    <table class="table analytics-table mb-0" hidden>
         <thead>
             <tr>
-                <th scope="col">Date</th>
-                <th scope="col">New accounts</th>
+                <th scope="col">Category</th>
+                <th scope="col" class="text-end">Views</th>
             </tr>
         </thead>
         <tbody></tbody>
     </table>
+
+    <p data-category-views-empty class="mb-0" hidden>
+        No category views in this period.
+    </p>
 </section>
+
+    <details id="analytics-unsold" class="analytics-panel" hidden>
+        <summary>
+            Active products without sales
+            <span class="analytics-count" data-unsold-count>0</span>
+        </summary>
+        <ul class="analytics-unsold-list mt-3 mb-0"></ul>
+        <p class="mt-3 mb-0" hidden>No unsold active products in this selection.</p>
+    </details>
+</div>
 
 {% endblock %}

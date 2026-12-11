@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from .favourites import favourite_key as build_favourite_key, get_favourite_keys
 from .forms import ProductFilterForm
-from .models import Category, Favourite, Product, ProductVariant
+from .models import Category, CategoryView, Favourite, Product, ProductVariant
 
 def product_list(request):
     # Load subcategories together to avoid a query for each dropdown.
@@ -55,6 +55,8 @@ def product_list(request):
     valid_filters = form.is_valid()
     min_price = None
     max_price = None
+    if request.method == "GET" and valid_filters and selected_category is not None:
+        CategoryView.objects.create(category=selected_category)
 
     if valid_filters:
         search_query = form.cleaned_data["q"]
