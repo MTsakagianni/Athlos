@@ -1,0 +1,22 @@
+{% url 'accounts:profile' as profile_url %}
+{% url 'cart:orders' as orders_url %}
+
+{% url 'accounts:overview' as overview_url %}
+
+<nav class="account-nav" aria-label="My account">
+        <a class="account-nav__link"
+       href="{{ overview_url }}"
+       {% if request.path == overview_url %}aria-current="page"{% endif %}>
+        Overview
+    </a>
+    <a class="account-nav__link"
+       href="{{ profile_url }}"
+       {% if request.path == profile_url %}aria-current="page"{% endif %}>
+        Profile
+    </a>
+    <a class="account-nav__link"
+       href="{{ orders_url }}"
+       {% if request.path == orders_url %}aria-current="page"{% endif %}>
+        My Orders
+    </a>
+</nav>

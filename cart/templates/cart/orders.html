@@ -1,48 +1,138 @@
 {% extends "layout.html" %}
+{% load static %}
 
 {% block title %}My Orders | ATHLOS{% endblock %}
 
+{% block extra_css %}
+    {{ block.super }}
+       <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=orders-polish-1">
+    <script src="{% static 'cart/js/orders.js' %}" defer></script>
+{% endblock %}
+
 {% block content %}
-<section class="container py-5" aria-labelledby="orders-heading">
-    <h1 id="orders-heading" class="mb-4">My Orders</h1>
-
-    {% for message in messages %}
-<div class="alert alert-success" role="status">{{ message }}</div>
-{% endfor %}
-
-    {% for order in orders %}
-    <article class="border rounded p-3 p-md-4 mb-3"
-             aria-labelledby="order-{{ order.pk }}">
-        <header class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+<section class="container account-page" aria-labelledby="orders-heading">
+    <div class="account-panel">
+        <header class="account-panel__header account-panel__header--illustrated">
             <div>
-                <h2 id="order-{{ order.pk }}" class="h4 mb-1">Order #{{ order.pk }}</h2>
-                <time datetime="{{ order.created_at|date:'c' }}">
-                    {{ order.created_at|date:"j M Y, H:i" }}
-                </time>
+                <h1 id="orders-heading">My Account</h1>
+                <p>Your details. Your ATHLOS.</p>
             </div>
-            <strong>Total €{{ order.total|floatformat:2 }}</strong>
+
+            <img class="account-header-art"
+                 src="{% static 'accounts/images/my-account-athlete.webp' %}"
+                 width="480" height="320" alt="">
         </header>
 
-        <ul class="list-group list-group-flush">
-            {% for item in order.items.all %}
-            <li class="list-group-item px-0 d-flex justify-content-between gap-3">
-                <div>
-                    <strong>{{ item.product_name }}</strong>
-                    <div class="small text-body-secondary">
-                        {% if item.variant_name %}{{ item.variant_name }} · {% endif %}
-                        Qty {{ item.quantity }}
-                    </div>
-                </div>
-                <span class="text-nowrap">€{{ item.line_total|floatformat:2 }}</span>
-            </li>
-            {% endfor %}
-        </ul>
-    </article>
-    {% empty %}
-    <p>You haven’t placed an order yet.</p>
-    {% endfor %}
+        {% include "includes/account_nav.html" %}
 
-    <a class="athlos-button athlos-button--outline mt-3"
-       href="{% url 'shop:product_list' %}">Continue shopping</a>
+        {% for message in messages %}
+            <div class="alert alert-success" role="status">{{ message }}</div>
+        {% endfor %}
+
+        {% if orders %}
+            <form class="orders-sort" method="get" action="{% url 'cart:orders' %}">
+                <label for="orders-sort-select">Sort by</label>
+                <select id="orders-sort-select" class="form-select" name="sort">
+                    <option value="newest" {% if sort == "newest" %}selected{% endif %}>
+                        Newest first
+                    </option>
+                    <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>
+                        Oldest first
+                    </option>
+                </select>
+                <button class="athlos-button athlos-button--outline" type="submit">
+                    Apply
+                </button>
+            </form>
+
+            <div class="orders-history">
+                {% for order in orders %}
+                    <details class="orders-card" {% if order.is_open %}open{% endif %}>
+                        <summary class="orders-card__summary">
+                            <span>
+                                <strong class="orders-card__number">Order #{{ order.pk }}</strong>
+                                <time datetime="{{ order.created_at|date:'c' }}">
+                                    {{ order.created_at|date:"j M Y" }}
+                                </time>
+                            </span>
+
+                            <span class="orders-card__end">
+                                <strong class="orders-card__total">
+                                    <span class="orders-card__total-label">Total</span>
+                                    €{{ order.total|floatformat:2 }}
+                                </strong>
+                                <span class="orders-card__toggle">
+                                    <span class="orders-card__closed">View order</span>
+                                    <span class="orders-card__opened">Hide items</span>
+                                </span>
+                            </span>
+                        </summary>
+
+                        <ul class="orders-items">
+                            {% for item in order.items.all %}
+                                <li class="orders-item" id="order-item-{{ item.pk }}">
+                                    <div class="orders-item__image">
+                                        {% if item.image_url %}
+                                            <img src="{{ item.image_url }}"
+                                                 width="64" height="64"
+                                                 loading="lazy" alt="">
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="orders-item__info">
+                                        <strong>{{ item.product_name }}</strong>
+                                        <div class="small text-body-secondary">
+                                            {% if item.variant_name %}
+                                                {{ item.variant_name }} ·
+                                            {% endif %}
+                                            Qty {{ item.quantity }}
+                                        </div>
+                                    </div>
+
+                                    <div class="orders-item__action">
+                                        <span>€{{ item.line_total|floatformat:2 }}</span>
+
+                                        {% if item.can_reorder %}
+                                            <form method="post"
+                                                  action="{% url 'cart:order_again' item.pk %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="sort" value="{{ sort }}">
+                                                <button class="orders-reorder" type="submit">
+                                                    Order again<span class="visually-hidden">:
+                                                        {{ item.product_name }}
+                                                        {% if item.variant_name %} · {{ item.variant_name }}{% endif %}
+                                                    </span>
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <span class="small text-body-secondary">
+                                                Currently unavailable
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if reorder_feedback.item_id == item.pk %}
+                                        <p class="orders-item__feedback {% if reorder_feedback.is_error %}text-danger{% else %}text-success{% endif %}"
+                                           role="{% if reorder_feedback.is_error %}alert{% else %}status{% endif %}">
+                                            {{ reorder_feedback.message }}
+                                        </p>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>You haven’t placed an order yet.</p>
+        {% endif %}
+
+        <div class="d-flex justify-content-end mt-3">
+            <a class="athlos-button athlos-button--shopping"
+               href="{% url 'shop:product_list' %}">
+                Continue shopping
+            </a>
+        </div>
+    </div>
 </section>
 {% endblock %}

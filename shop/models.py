@@ -379,3 +379,19 @@ class CategoryView(models.Model):
 
     def __str__(self):
         return self.category.name       
+
+class ProductView(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+    )
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    viewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "product"],
+                name="shop_unique_user_product_view",
+            ),
+        ]

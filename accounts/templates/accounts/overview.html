@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}My Account | ATHLOS{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=account-overview-1">
+{% endblock %}
+
+{% block content %}
+<section class="container account-page" aria-labelledby="overview-title">
+    <div class="account-panel account-panel--overview">
+        <header class="account-panel__header account-panel__header--illustrated">
+            <div>
+                <h1 id="overview-title">My Account</h1>
+                <p>Your details. Your ATHLOS.</p>
+            </div>
+
+            <img class="account-header-art"
+                 src="{% static 'accounts/images/my-account-athlete.webp' %}"
+                 width="480" height="320" alt="">
+        </header>
+
+        {% include "includes/account_nav.html" %}
+
+        <div class="account-identity">
+            {% include "includes/account_avatar.html" with avatar_class="account-avatar--large" %}
+            <strong>Welcome back, {{ request.user.first_name|default:request.user.username }}.</strong>
+        </div>
+
+        <div class="account-overview">
+            <section class="account-overview__card">
+                <div class="account-overview__heading">
+                    <h2 class="h4 mb-0">Recent orders</h2>
+                    <a href="{% url 'cart:orders' %}">All orders</a>
+                </div>
+
+                <ul class="account-overview__list">
+                    {% for order in recent_orders %}
+                        <li>
+                            <a href="{% url 'cart:orders' %}?open={{ order.pk }}">
+                                Order #{{ order.pk }}
+                            </a>
+                            <span>{{ order.created_at|date:"j M Y" }}</span>
+                            <strong>€{{ order.total|floatformat:2 }}</strong>
+                        </li>
+                    {% empty %}
+                        <li>You haven’t placed an order yet.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <section class="account-overview__card">
+                <div class="account-overview__heading">
+                    <h2 class="h4 mb-0">Recently viewed</h2>
+                    <a href="{% url 'shop:product_list' %}">Browse the shop</a>
+                </div>
+
+                <ul class="account-overview__list">
+                    {% for view in recent_views %}
+                        <li>
+                            {% with photo=view.product.overview_images.0 %}
+                                {% if photo %}
+                                    <img src="{{ photo.image.url }}" width="48" height="48" alt="">
+                                {% endif %}
+                            {% endwith %}
+                            <a href="{% url 'shop:product_detail' view.product.slug %}">
+                                {{ view.product.name }}
+                            </a>
+                        </li>
+                    {% empty %}
+                        <li>Products you open will appear here.</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            
+        </div>
+    </div>
+</section>
+{% endblock %}

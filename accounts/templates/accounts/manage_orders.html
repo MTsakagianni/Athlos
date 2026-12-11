@@ -1,0 +1,44 @@
+{% extends "accounts/administration_table.html" %}
+
+{% block columns %}
+    <th scope="col">Order</th>
+    <th scope="col">Date</th>
+    <th scope="col">Customer</th>
+    <th scope="col">Payment method</th>
+    <th scope="col" class="text-end">Total</th>
+{% endblock %}
+
+{% block rows %}
+    {% for order in page_obj %}
+        <tr>
+            <th scope="row">
+                <a href="{% url 'accounts:manage_order_detail' order.pk %}{% if list_query %}?{{ list_query }}{% endif %}">
+                    Order #{{ order.pk }}
+                </a>
+            </th>
+            <td class="text-nowrap">
+                <time datetime="{{ order.created_at|date:'c' }}">
+                    {{ order.created_at|date:"j M Y, H:i" }}
+                </time>
+            </td>
+            <td>
+                <strong>
+                    {{ order.delivery_details.full_name|default:"Name not recorded" }}
+                </strong>
+                <div class="small text-body-secondary">
+                    {% if order.user_id %}
+                        @{{ order.user.username }}
+                    {% else %}
+                        No linked account
+                    {% endif %}
+                </div>
+            </td>
+            <td>{{ order.payment_label }}</td>
+            <td class="text-end text-nowrap">€{{ order.total|floatformat:2 }}</td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="5">No orders found.</td>
+        </tr>
+    {% endfor %}
+{% endblock %}

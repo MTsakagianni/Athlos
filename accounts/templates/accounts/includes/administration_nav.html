@@ -47,6 +47,14 @@
                    href="{{ variant_types_url }}"{% if variant_types_url in request.path %} aria-current="true"{% endif %}>Variant types</a>
             </li>
             {% if show_user_management %}
+                            {% url 'accounts:manage_orders' as orders_url %}
+                <li class="nav-item">
+                    <a class="nav-link{% if orders_url in request.path %} active{% endif %}"
+                       href="{{ orders_url }}"
+                       {% if request.path == orders_url %}aria-current="page"{% endif %}>
+                        Orders
+                    </a>
+                </li>
                 {% url 'accounts:manage_users' as users_url %}
                 <li class="nav-item">
                     <a class="nav-link{% if users_url in request.path %} active{% endif %}"

@@ -1,0 +1,123 @@
+{% extends "accounts/administration_layout.html" %}
+
+{% block title %}Order #{{ order.pk }} | ATHLOS{% endblock %}
+
+{% block administration_content %}
+<header class="admin-heading">
+    <a class="d-inline-block mb-2"
+       href="{% url 'accounts:manage_orders' %}{% if list_query %}?{{ list_query }}{% endif %}">
+        Back to orders
+    </a>
+    <h1 id="administration-heading">Order #{{ order.pk }}</h1>
+    <p>
+        <time datetime="{{ order.created_at|date:'c' }}">
+            {{ order.created_at|date:"j M Y, H:i" }}
+        </time>
+        {% if order.user_id %} · @{{ order.user.username }}
+        {% else %} · No linked account{% endif %}
+    </p>
+</header>
+
+<div class="row g-3 mb-4">
+    <section class="col-md-6">
+        <div class="admin-panel p-3 h-100">
+            <h2 class="h4">Customer</h2>
+            <dl class="mb-0">
+                {% for label, value in contact %}
+                    <dt>{{ label }}</dt>
+                    <dd>{{ value }}</dd>
+                {% empty %}
+                    <dd>Contact details were not recorded for this order.</dd>
+                {% endfor %}
+            </dl>
+        </div>
+    </section>
+
+    <section class="col-md-6">
+        <div class="admin-panel p-3 h-100">
+            <h2 class="h4">Delivery</h2>
+            <dl class="mb-0">
+                {% for label, value in delivery %}
+                    <dt>{{ label }}</dt>
+                    <dd>{{ value }}</dd>
+                {% empty %}
+                    <dd>Delivery details were not recorded for this order.</dd>
+                {% endfor %}
+            </dl>
+        </div>
+    </section>
+
+    {% if billing %}
+        <section class="col-md-6">
+            <div class="admin-panel p-3 h-100">
+                <h2 class="h4">Billing address</h2>
+                <dl class="mb-0">
+                    {% for label, value in billing %}
+                        <dt>{{ label }}</dt>
+                        <dd>{{ value }}</dd>
+                    {% endfor %}
+                </dl>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="col-md-6">
+        <div class="admin-panel p-3 h-100">
+            <h2 class="h4">Order total</h2>
+            <dl class="mb-0">
+                <dt>Payment method</dt>
+                <dd>{{ payment_label }}</dd>
+                <dt>Delivery fee</dt>
+                <dd>
+                    {% if delivery_fee != None %}
+                        €{{ delivery_fee|floatformat:2 }}
+                    {% else %}
+                        Not recorded
+                    {% endif %}
+                </dd>
+                <dt>Total</dt>
+                <dd class="fw-bold mb-0">€{{ order.total|floatformat:2 }}</dd>
+            </dl>
+        </div>
+    </section>
+</div>
+
+<section aria-labelledby="order-items-heading">
+    <h2 id="order-items-heading" class="h4">Items</h2>
+
+    <div class="admin-panel table-responsive">
+        <table class="table admin-table align-middle mb-0"
+               aria-labelledby="order-items-heading">
+            <thead>
+                <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col">SKU</th>
+                    <th scope="col" class="text-end">Qty</th>
+                    <th scope="col" class="text-end">Unit price</th>
+                    <th scope="col" class="text-end">Line total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <th scope="row">
+                            {{ item.product_name }}
+                            {% if item.variant_name %}
+                                <small class="d-block text-body-secondary">
+                                    {{ item.variant_name }}
+                                </small>
+                            {% endif %}
+                        </th>
+                        <td>{{ item.sku|default:"—" }}</td>
+                        <td class="text-end">{{ item.quantity }}</td>
+                        <td class="text-end text-nowrap">€{{ item.unit_price|floatformat:2 }}</td>
+                        <td class="text-end text-nowrap">€{{ item.line_total|floatformat:2 }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">No items recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

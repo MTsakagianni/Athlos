@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from .favourites import favourite_key as build_favourite_key, get_favourite_keys
 from .forms import ProductFilterForm
-from .models import Category, CategoryView, Favourite, Product, ProductVariant
+from .models import Category, CategoryView, Favourite, Product, ProductVariant, ProductView
 
 def product_list(request):
     # Load subcategories together to avoid a query for each dropdown.
@@ -383,6 +383,12 @@ def product_detail(request, slug):
             else product.get_variant_type_display()
         ),
     }
+
+    if request.method == "GET" and request.user.is_authenticated:
+        ProductView.objects.update_or_create(
+            user=request.user,
+            product=product,
+        )
     return render(request, "shop/product_detail.html", context)
 
 

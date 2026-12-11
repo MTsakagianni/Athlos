@@ -1,5 +1,9 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordChangeForm,
+    UserCreationForm,
+)
 from django.contrib.auth.models import User
 
 from .roles import COACH_AND_CATALOGUE, account_role
@@ -114,6 +118,20 @@ class ProfileForm(forms.ModelForm):
             )
 
         return email
+
+class AccountProfileForm(ProfileForm):
+    class Meta(ProfileForm.Meta):
+        fields = ("first_name", "last_name", "email", "username")
+
+class AccountPasswordChangeForm(PasswordChangeForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["old_password"].label = "Current password"
+        self.fields["new_password2"].label = "Confirm new password"
+
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "form-control"
 
 def user_role_field():
     choices = [

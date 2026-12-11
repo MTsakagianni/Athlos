@@ -218,8 +218,12 @@
     color: #a31340;
 }
 
-/* Give the return-to-shop action a clear, full-width target. */
-.cart-summary__continue {
+.cart-summary > .athlos-button {
     width: 100%;
+    min-height: 3.5rem;
+    text-align: center;
+}
+
+.cart-summary__continue {
     margin-top: 0.5rem;
 }

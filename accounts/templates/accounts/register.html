@@ -4,17 +4,23 @@
 {% block title %}Create Account | ATHLOS{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=register-sketch-1">
 <script src="{% static 'accounts/js/register.js' %}?v=2" defer></script>
 {% endblock %}
 
 {% block content %}
 <section class="container account-page" aria-labelledby="register-title">
     <div class="account-panel">
-        <header class="account-panel__header">
-            <h1 id="register-title">Create your account</h1>
-            <p>Your next ATHLOS starts here.</p>
-        </header>
+        <header class="account-panel__header account-panel__header--illustrated">
+    <div>
+        <h1 id="register-title">Create your account</h1>
+        <p>Your next ATHLOS starts here.</p>
+    </div>
+
+    <img class="account-header-art"
+         src="{% static 'accounts/images/create-account-wrist-wrap.webp' %}"
+         width="480" height="320" alt="">
+</header>
 
         <form method="post" action="{% url 'accounts:register' %}">
             {% csrf_token %}

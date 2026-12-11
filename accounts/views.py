@@ -1,10 +1,10 @@
 import re
 from django.contrib import messages
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Case, Max, Value, When
+from django.db.models import Case, Max, Prefetch, Q, Value, When
 from django.db.models.deletion import ProtectedError
 from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -21,10 +21,19 @@ from .administration import (
     product_list_url, render_editor, render_table, table_context,
 )
 from .decorators import catalogue_required, coach_required, owner_required
-from .forms import AdminUserCreateForm, AdminUserEditForm, ProfileForm, RegistrationForm
+from .forms import (
+    AccountProfileForm,
+    AdminUserCreateForm,
+    AdminUserEditForm,
+    RegistrationForm,
+    AccountPasswordChangeForm,
+)
 from .roles import account_role, assign_role
 
 from home.models import CoachQuestion
+
+from cart.models import Order
+from shop.models import Favourite, ProductImage, ProductView
 
 
 def register(request):
@@ -47,19 +56,69 @@ def register(request):
     return render(request, "accounts/register.html", {"form": form})
 
 @login_required
+def account_overview(request):
+    recent_orders = (
+        Order.objects.filter(user=request.user)
+        .order_by("-created_at", "-pk")[:3]
+    )
+
+    recent_views = (
+        ProductView.objects.filter(user=request.user, product__is_active=True)
+        .select_related("product")
+        .prefetch_related(Prefetch(
+            "product__images",
+            queryset=ProductImage.objects.filter(variant__isnull=True),
+            to_attr="overview_images",
+        ))
+        .order_by("-viewed_at", "-pk")[:4]
+    )
+
+   
+
+    return render(request, "accounts/overview.html", {
+        "recent_orders": recent_orders,
+        "recent_views": recent_views,
+       
+    })
+
+@login_required
 def profile(request):
     """Allow the signed-in user to update their own details."""
     if request.method == "POST":
-        form = ProfileForm(request.POST, instance=request.user)
+        form = AccountProfileForm(request.POST, instance=request.user)
 
         if form.is_valid():
             form.save()
             messages.success(request, "Your details have been updated.")
             return redirect("accounts:profile")
     else:
-        form = ProfileForm(instance=request.user)
+        form = AccountProfileForm(instance=request.user)
 
-    return render(request, "accounts/profile.html", {"form": form})
+    return render(request, "accounts/profile.html", {
+        "form": form,
+        "password_form": AccountPasswordChangeForm(request.user),
+    })
+
+@login_required
+def change_password(request):
+    profile_url = f"{reverse('accounts:profile')}#account-security"
+
+    if request.method != "POST":
+        return redirect(profile_url)
+
+    password_form = AccountPasswordChangeForm(request.user, request.POST)
+
+    if password_form.is_valid():
+        user = password_form.save()
+        update_session_auth_hash(request, user)
+        messages.success(request, "Your password has been updated.")
+        return redirect(profile_url)
+
+    return render(request, "accounts/profile.html", {
+        "form": AccountProfileForm(instance=request.user),
+        "password_form": password_form,
+        "password_open": True,
+    })
 
 @catalogue_required
 def administration(request):

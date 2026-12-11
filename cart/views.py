@@ -18,6 +18,12 @@ from secrets import token_hex
 from django.db import transaction
 
 from .models import Order, OrderItem
+from django.db.models import Prefetch
+
+from django.contrib.auth import login
+
+from accounts.forms import LoginForm, RegistrationForm
+from accounts.roles import assign_role
 
 
 @require_POST
@@ -101,12 +107,15 @@ def _checkout_rows_snapshot(rows):
 
 
 def _place_checkout_order(request, cart, rows, details, token):
+    customer = request.user if request.user.is_authenticated else None
     delivery_fee = CheckoutDeliveryForm.DELIVERY_FEES[details["delivery_method"]]
+
+
 
     with transaction.atomic():
         order, created = Order.objects.get_or_create(
             checkout_token=token,
-            user=request.user,
+            user=customer,
             defaults={
                 "total": cart.get_total(rows) + delivery_fee,
                 "payment_method": details["payment_method"],
@@ -139,11 +148,60 @@ def _place_checkout_order(request, cart, rows, details, token):
     request.session.pop("checkout_token", None)
     request.session.pop("pending_card_checkout", None)
     request.session.pop("cart_last_removed", None)
+    if customer is None:
+        request.session["guest_order_confirmation_id"] = order.pk
+        return redirect("cart:guest_order_confirmation")
+
     messages.success(request, f"Order #{order.pk} placed successfully.")
     return redirect("cart:orders")
 
+@require_http_methods(["GET"])
+def guest_order_confirmation(request):
+    order_id = request.session.get("guest_order_confirmation_id")
+    if order_id is None:
+        return redirect("cart:detail")
 
-@login_required
+    order = get_object_or_404(Order, pk=order_id, user__isnull=True)
+    return render(request, "cart/guest_order_confirmation.html", {"order": order})
+
+
+def _checkout_account(request, rows, cart_total):
+    if request.method == "POST":
+        mode = request.POST.get("account_action")
+        if mode not in {"register", "login"}:
+            return redirect("cart:checkout")
+
+        data = request.POST
+    else:
+        mode = "login" if request.GET.get("account") == "login" else "register"
+        data = None
+
+    if mode == "login":
+        form = LoginForm(request, data=data)
+    else:
+        form = RegistrationForm(data)
+
+    if request.method == "POST" and form.is_valid():
+        if mode == "register":
+            with transaction.atomic():
+                user = form.save()
+                assign_role(user, "User")
+
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        else:
+            login(request, form.get_user())
+
+        return redirect("cart:checkout")
+
+    return render(request, "cart/checkout_account.html", {
+        "account_mode": mode,
+        "account_form": form,
+        "rows": rows,
+        "cart_total": cart_total,
+    })
+
+
+
 @require_http_methods(["GET", "POST"])
 def checkout(request):
     cart = Cart(request)
@@ -151,6 +209,16 @@ def checkout(request):
 
     if not rows:
         return redirect("cart:detail")
+    if not request.user.is_authenticated:
+        account_mode = (
+            request.POST.get("account_action")
+            if request.method == "POST"
+            else request.GET.get("account")
+        )
+        if account_mode in {"register", "login"}:
+            return _checkout_account(request, rows, cart.get_total(rows))
+
+    customer = request.user if request.user.is_authenticated else None
 
     session_token = request.session.get("checkout_token")
     if not session_token:
@@ -159,11 +227,13 @@ def checkout(request):
 
     pending = request.session.get("pending_card_checkout") or {}
     initial = {
-        "first_name": request.user.first_name,
-        "last_name": request.user.last_name,
-        "email": request.user.email,
+        "first_name": customer.first_name if customer else "",
+        "last_name": customer.last_name if customer else "",
+        "email": customer.email if customer else "",
     }
-    if pending.get("user_id") == request.user.pk and pending.get("token") == session_token:
+
+    customer_id = customer.pk if customer else None
+    if pending.get("user_id") == customer_id and pending.get("token") == session_token:
         initial.update(pending["details"])
 
     delivery_form = CheckoutDeliveryForm(
@@ -184,7 +254,7 @@ def checkout(request):
             details = delivery_form.cleaned_data
             if details["payment_method"] == "card":
                 request.session["pending_card_checkout"] = {
-                    "user_id": request.user.pk,
+                    "user_id": customer_id,
                     "token": session_token,
                     "details": details,
                     "rows": _checkout_rows_snapshot(rows),
@@ -202,13 +272,14 @@ def checkout(request):
     })
 
 
-@login_required
+
 @require_http_methods(["GET", "POST"])
 def card_payment(request):
     pending = request.session.get("pending_card_checkout") or {}
     token = request.session.get("checkout_token")
 
-    if not token or pending.get("token") != token or pending.get("user_id") != request.user.pk:
+    customer_id = request.user.pk if request.user.is_authenticated else None
+    if not token or pending.get("token") != token or pending.get("user_id") != customer_id:
         return redirect("cart:checkout")
 
     cart = Cart(request)
@@ -223,6 +294,7 @@ def card_payment(request):
 
     details = pending["details"]
     delivery_fee = CheckoutDeliveryForm.DELIVERY_FEES[details["delivery_method"]]
+    customer = request.user if request.user.is_authenticated else None
 
     if request.method == "POST":
         if request.POST.get("checkout_token") != token:
@@ -237,11 +309,109 @@ def card_payment(request):
 
 
 
+def _order_item_variant(item):
+    if item.product is None or not item.sku:
+        return None
+
+    return next(
+        (variant for variant in item.product.variants.all() if variant.sku == item.sku),
+        None,
+    )
+
+
+def _can_reorder_item(item, variant):
+    product = item.product
+
+    if product is None or not product.is_active:
+        return False
+
+    if variant is not None:
+        return variant.is_active and variant.stock > 0
+
+    return not item.variant_name and not product.variants.all() and product.stock > 0
+
+
+def _order_item_image(item, variant):
+    if item.product is None:
+        return ""
+
+    if variant is not None and variant.image:
+        return variant.image.url
+
+    images = item.product.images.all()
+
+    if variant is not None:
+        variant_image = next(
+            (image for image in images if image.variant_id == variant.pk),
+            None,
+        )
+        if variant_image is not None:
+            return variant_image.image.url
+
+    main_image = next((image for image in images if image.variant_id is None), None)
+    return main_image.image.url if main_image is not None else ""
+
+
 @login_required
 def order_history(request):
-    orders = Order.objects.filter(user=request.user).prefetch_related("items")
-    return render(request, "cart/orders.html", {"orders": orders})
+    sort = "oldest" if request.GET.get("sort") == "oldest" else "newest"
+    ordering = ("created_at", "pk") if sort == "oldest" else ("-created_at", "-pk")
+    open_order = request.GET.get("open", "")
+    reorder_feedback = request.session.pop("order_again_feedback", {})
 
+    items = OrderItem.objects.select_related("product").prefetch_related(
+        "product__variants",
+        "product__images",
+    )
+    orders = (
+        Order.objects.filter(user=request.user)
+        .order_by(*ordering)
+        .prefetch_related(Prefetch("items", queryset=items))
+    )
+
+    for order in orders:
+        order.is_open = str(order.pk) == open_order
+
+        for item in order.items.all():
+            variant = _order_item_variant(item)
+            item.image_url = _order_item_image(item, variant)
+            item.can_reorder = _can_reorder_item(item, variant)
+
+    return render(request, "cart/orders.html", {
+        "orders": orders,
+        "sort": sort,
+        "reorder_feedback": reorder_feedback,
+    })
+
+
+@login_required
+@require_POST
+def order_again(request, item_id):
+    item = get_object_or_404(
+        OrderItem.objects.select_related("product").prefetch_related("product__variants"),
+        pk=item_id,
+        order__user=request.user,
+    )
+    variant = _order_item_variant(item)
+    error = ""
+
+    if not _can_reorder_item(item, variant):
+        error = "This item or option is currently unavailable."
+    else:
+        try:
+            Cart(request).add(product=item.product, quantity=1, variant=variant)
+        except ValueError as exc:
+            error = str(exc)
+
+    request.session["order_again_feedback"] = {
+        "item_id": item.pk,
+        "message": error or "Added to your cart.",
+        "is_error": bool(error),
+    }
+
+    sort = "oldest" if request.POST.get("sort") == "oldest" else "newest"
+    query = urlencode({"sort": sort, "open": item.order_id})
+    return redirect(f"{reverse('cart:orders')}?{query}#order-item-{item.pk}")
 
 def cart_detail(request):
     cart = Cart(request)

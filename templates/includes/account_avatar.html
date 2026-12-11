@@ -1,0 +1,12 @@
+{% if request.user.is_authenticated %}
+    {% with first=request.user.first_name|slice:":1" last=request.user.last_name|slice:":1" %}
+        <span class="account-avatar{% if avatar_class %} {{ avatar_class }}{% endif %}"
+              aria-hidden="true">
+            {% if first and last %}
+                {{ first|upper }}{{ last|upper }}
+            {% else %}
+                {{ request.user.username|slice:":2"|upper }}
+            {% endif %}
+        </span>
+    {% endwith %}
+{% endif %}

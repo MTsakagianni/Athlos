@@ -1,0 +1,21 @@
+<ul class="list-group list-group-flush mb-3">
+                        {% for row in rows %}
+                        <li class="list-group-item px-0 d-flex align-items-center gap-3">
+                            {% if row.image_url %}
+                            <img src="{{ row.image_url }}"
+                                 class="rounded object-fit-contain flex-shrink-0"
+                                 width="64" height="64" alt="">
+                            {% endif %}
+
+                            <div class="flex-grow-1">
+                                <strong>{{ row.product.name }}</strong>
+                                <div class="small text-body-secondary">
+                                    {% if row.variant %}{{ row.variant.name }} · {% endif %}
+                                    Qty {{ row.quantity }}
+                                </div>
+                            </div>
+
+                            <strong class="text-nowrap">€{{ row.line_total|floatformat:2 }}</strong>
+                        </li>
+                        {% endfor %}
+                    </ul>

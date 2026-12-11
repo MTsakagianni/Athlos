@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}Order confirmed | ATHLOS{% endblock %}
+
+{% block content %}
+<section class="container py-5" aria-labelledby="guest-order-heading">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <h1 id="guest-order-heading" class="mb-4">Order confirmed</h1>
+
+            <div class="bg-white border rounded p-3 p-md-4">
+                <h2 class="h4">Order #{{ order.pk }}</h2>
+                <p class="mb-0">Total <strong>€{{ order.total|floatformat:2 }}</strong></p>
+            </div>
+
+            <div class="d-flex justify-content-end mt-3">
+                <a class="athlos-button athlos-button--shopping"
+                   href="{% url 'shop:product_list' %}">
+                    Continue shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

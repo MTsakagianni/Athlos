@@ -1,8 +1,16 @@
-from django.urls import path
+from django.urls import path, reverse_lazy
 
-from . import analytics, views
+from . import analytics, order_management, views
 
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import (
+    LoginView,
+    LogoutView,
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
+from django.urls import path, reverse_lazy
 from .forms import LoginForm
 
 app_name = "accounts"
@@ -19,11 +27,49 @@ urlpatterns = [
         name="login",
     ),
     path(
+        "password-reset/",
+        PasswordResetView.as_view(
+            template_name="accounts/password_reset.html",
+            email_template_name="accounts/password_reset_email.txt",
+            subject_template_name="accounts/password_reset_subject.txt",
+            success_url=reverse_lazy("accounts:password_reset_done"),
+            extra_context={"stage": "request"},
+        ),
+        name="password_reset",
+    ),
+    path(
+        "password-reset/sent/",
+        PasswordResetDoneView.as_view(
+            template_name="accounts/password_reset.html",
+            extra_context={"stage": "sent"},
+        ),
+        name="password_reset_done",
+    ),
+    path(
+        "password-reset/confirm/<uidb64>/<token>/",
+        PasswordResetConfirmView.as_view(
+            template_name="accounts/password_reset.html",
+            success_url=reverse_lazy("accounts:password_reset_complete"),
+            extra_context={"stage": "confirm"},
+        ),
+        name="password_reset_confirm",
+    ),
+    path(
+        "password-reset/complete/",
+        PasswordResetCompleteView.as_view(
+            template_name="accounts/password_reset.html",
+            extra_context={"stage": "complete"},
+        ),
+        name="password_reset_complete",
+    ),
+    path(
         "logout/",
         LogoutView.as_view(next_page="home:index"),
         name="logout",
     ),
+    path("overview/", views.account_overview, name="overview"),
     path("profile/", views.profile, name="profile"),
+    path("profile/password/", views.change_password, name="change_password"),
     path(
         "administration/",
         views.administration,
@@ -78,6 +124,12 @@ urlpatterns = [
         "administration/brands/<int:brand_id>/delete/",
         views.delete_brand,
         name="delete_brand",
+    ),
+    path("administration/orders/", order_management.order_list, name="manage_orders"),
+    path(
+        "administration/orders/<int:order_id>/",
+        order_management.order_detail,
+        name="manage_order_detail",
     ),
     path(
         "administration/users/",
