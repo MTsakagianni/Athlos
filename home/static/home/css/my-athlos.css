@@ -76,3 +76,401 @@
 .athlos-teaser {
     margin-bottom: 1.5rem;
 }
+
+.athlos-ascent {
+    --ascent-pink: #ed438f;
+    background: #111114;
+    color: #fff;
+    padding: clamp(2.5rem, 7vw, 6rem) 1rem;
+}
+
+.athlos-ascent__inner {
+    max-width: 62rem;
+    margin-inline: auto;
+}
+
+.athlos-ascent__header h1 {
+    color: var(--ascent-pink);
+    font-size: clamp(2.6rem, 8vw, 6rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+.athlos-ascent__quote {
+    margin: 2rem 0;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.athlos-route {
+    --route-start: 0px;
+    --route-length: 0px;
+    --route-progress: 0px;
+    position: relative;
+}
+
+.athlos-route__rail,
+.athlos-route__fill {
+    position: absolute;
+    top: var(--route-start);
+    left: 10px;
+    width: 2px;
+    pointer-events: none;
+}
+
+.athlos-route__rail {
+    height: var(--route-length);
+    background: #a23668;
+}
+
+.athlos-route__fill {
+    height: var(--route-progress);
+    background: var(--ascent-pink);
+    transition: height 450ms ease;
+}
+
+.athlos-route__marker {
+    position: absolute;
+    top: var(--route-start);
+    left: 4px;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ascent-pink);
+    box-shadow: 0 0 14px var(--ascent-pink);
+    transform: translateY(calc(var(--route-progress) - 50%));
+    transition: transform 450ms ease;
+    pointer-events: none;
+}
+
+.athlos-route__list {
+    margin: 0;
+    padding: 0 0 0 2rem;
+    list-style: none;
+}
+
+.athlos-stop h2 {
+    margin: 1.75rem 0 0.4rem;
+    color: var(--ascent-pink);
+    font-size: 1.35rem;
+    text-transform: uppercase;
+}
+
+.athlos-stop__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #3c353d;
+}
+
+.athlos-stop__dot {
+    position: absolute;
+    left: -26px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ascent-pink);
+    border-radius: 50%;
+    background: #111114;
+    transform: translateY(-50%);
+}
+
+.athlos-stop__label {
+    display: flex;
+    flex: 1;
+    gap: 0.75rem;
+    align-items: baseline;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.athlos-stop__label > :first-child {
+    color: var(--ascent-pink);
+    font-variant-numeric: tabular-nums;
+}
+
+.athlos-stop__check {
+    flex-shrink: 0;
+    width: 1.3rem;
+    height: 1.3rem;
+    accent-color: var(--ascent-pink);
+}
+
+.athlos-stop__check:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+}
+
+.athlos-stop.is-next .athlos-stop__row {
+    background: #2a1923;
+}
+
+.athlos-stop.is-complete .athlos-stop__dot {
+    background: var(--ascent-pink);
+}
+
+.athlos-stop--summit .athlos-stop__row {
+    box-shadow: inset 0 0 0 1px var(--ascent-pink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .athlos-route__fill,
+    .athlos-route__marker {
+        transition: none;
+    }
+}
+
+.athlos-ascent {
+    --ascent-pink: #ff388b;
+    background: #0c0c0e;
+}
+
+.athlos-ascent__header {
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    border-bottom: 2px solid var(--ascent-pink);
+    margin-bottom: 1.5rem;
+}
+
+.athlos-ascent__header h1 {
+    font-family: var(--font-heading), "Barlow Condensed", sans-serif;
+    font-size: clamp(3rem, 8.5vw, 7rem);
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.035em;
+    line-height: 0.9;
+    padding-inline-end: 0.12em;
+    margin-bottom: 0.85rem;
+}
+
+.athlos-ascent__quote {
+    margin: 1.5rem 0 0;
+    color: var(--ascent-pink);
+    font-family: var(--font-heading), "Barlow Condensed", sans-serif;
+    font-size: clamp(1.3rem, 2.5vw, 2rem);
+    font-weight: 800;
+    letter-spacing: 0.035em;
+}
+
+.athlos-stop h2 {
+    margin-top: 2rem;
+    color: #fff;
+    font-family: var(--font-heading), "Barlow Condensed", sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.athlos-stop__row {
+    min-height: 4rem;
+    border-bottom-color: #3c3c43;
+}
+
+.athlos-stop__label {
+    font-family: var(--font-heading), "Barlow Condensed", sans-serif;
+    font-size: clamp(1.2rem, 2.3vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.athlos-stop__label > :first-child {
+    min-width: 2ch;
+    letter-spacing: 0.04em;
+}
+
+.athlos-stop__check {
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.athlos-stop.is-next .athlos-stop__row {
+    background: #23101b;
+    box-shadow: inset 3px 0 0 var(--ascent-pink);
+}
+
+.athlos-stop--summit .athlos-stop__row {
+    box-shadow: inset 0 0 0 1px var(--ascent-pink);
+}
+
+.athlos-ascent__inner {
+    max-width: 77rem;
+}
+
+.athlos-ascent__layout {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+}
+
+.athlos-ascent__art {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    height: auto;
+    justify-self: center;
+}
+
+.athlos-ascent__track {
+    min-width: 0;
+}
+
+@media (min-width: 992px) {
+    .athlos-ascent__layout {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+
+    .athlos-ascent__track {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .athlos-ascent__art {
+        grid-column: 2;
+        grid-row: 1;
+        max-width: 100%;
+    }
+}
+
+.athlos-ascent__progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+}
+
+.athlos-ascent__progress strong {
+    color: var(--ascent-pink);
+    font-family: var(--font-heading), "Barlow Condensed", sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+@media (min-width: 1200px) {
+    .athlos-ascent__art {
+        transform: translateX(1rem);
+    }
+}
+
+.athlos-stop__number,
+.athlos-stop__open,
+.athlos-stop__quote {
+    font-family: var(--font-heading), "Barlow Condensed", sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.athlos-stop__number {
+    min-width: 2ch;
+    color: var(--ascent-pink);
+    font-size: 1.5rem;
+}
+
+.athlos-stop__open {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font-size: clamp(1.2rem, 2.3vw, 1.65rem);
+    line-height: 1.05;
+    text-align: left;
+}
+
+.athlos-stop__open:hover,
+.athlos-stop__open[aria-expanded="true"],
+.athlos-stop__quote,
+.athlos-stop__guide a {
+    color: var(--ascent-pink);
+}
+
+.athlos-stop__open:focus-visible {
+    outline: 2px solid var(--ascent-pink);
+    outline-offset: 4px;
+}
+
+.athlos-stop__guide {
+    padding: 1rem 1.25rem 1.25rem;
+    border-bottom: 1px solid #3c3c43;
+    background: #171318;
+}
+
+.athlos-stop__quote {
+    margin: 0 0 1.25rem;
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--ascent-pink);
+    color: #f5eaf0;
+    font-family: inherit;
+    font-size: 1.125rem;
+    font-weight: 500;
+    font-style: italic;
+    line-height: 1.45;
+    text-transform: none;
+}
+
+.athlos-coach-submit {
+    display: block;
+    margin: 0.65rem 0 0 auto;
+    padding: 0.5rem 0.9rem;
+    border: 0;
+    background: var(--ascent-pink, #ff388b);
+    color: #111114;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 160ms ease, background-color 160ms ease;
+}
+
+@media (hover: hover) {
+    .athlos-coach-submit:hover {
+        background-color: #ff76ad;
+        transform: translateY(-2px);
+    }
+}
+
+.athlos-coach-submit:active {
+    transform: translateY(0);
+}
+
+.athlos-coach-submit:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .athlos-coach-submit {
+        transition: none;
+    }
+
+    .athlos-coach-submit:hover {
+        transform: none;
+    }
+}
+
+.athlos-summit-burst {
+    position: fixed;
+    z-index: 1100;
+    pointer-events: none;
+}
+
+.athlos-summit-burst__piece {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 7px;
+    height: 11px;
+}
+
+.athlos-summit-burst__spark {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px 2px #fff;
+}

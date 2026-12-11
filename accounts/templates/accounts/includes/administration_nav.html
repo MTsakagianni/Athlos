@@ -20,6 +20,16 @@
                 <a class="nav-link{% if request.path == overview_url %} active{% endif %}"
                    href="{{ overview_url }}"{% if request.path == overview_url %} aria-current="page"{% endif %}>Overview</a>
             </li>
+                        {% if show_analytics %}
+                {% url 'accounts:analytics' as analytics_url %}
+                <li class="nav-item">
+                    <a class="nav-link{% if request.path == analytics_url %} active{% endif %}"
+                       href="{{ analytics_url }}"
+                       {% if request.path == analytics_url %}aria-current="page"{% endif %}>
+                        Analytics
+                    </a>
+                </li>
+            {% endif %}
             <li class="nav-item">
                 <a class="nav-link{% if products_url in request.path %} active{% endif %}"
                    href="{{ products_url }}"{% if products_url in request.path %} aria-current="true"{% endif %}>Products</a>

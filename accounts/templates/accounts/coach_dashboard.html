@@ -18,6 +18,31 @@
         Signed in as <strong>{{ request.user.username }}</strong>
     </p>
 
+    <section class="my-4" aria-labelledby="coach-inbox-title">
+    <h2 id="coach-inbox-title">Messages</h2>
+
+    {% for question in coach_questions %}
+    <article class="border-bottom py-3">
+        <h3 class="h5">{{ question.challenge_title }}</h3>
+        <p class="small text-body-secondary mb-2">
+            {{ question.member.username }} · {{ question.created_at|date:"j M Y, H:i" }}
+        </p>
+        {% if question.body %}
+<p class="mb-2">{{ question.body|linebreaksbr }}</p>
+{% endif %}
+
+{% if question.video %}
+<a class="athlos-button athlos-button--outline mt-2"
+   href="{% url 'home:coach_question_video' question.pk %}">
+    Download proof video
+</a>
+{% endif %}
+    </article>
+    {% empty %}
+    <p>No messages yet.</p>
+    {% endfor %}
+</section>
+
     <a class="athlos-button" href="{% url 'home:index' %}">
         Back to home
     </a>

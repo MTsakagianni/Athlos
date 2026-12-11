@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import analytics, views
 
 from django.contrib.auth.views import LoginView, LogoutView
 from .forms import LoginForm
@@ -28,6 +28,16 @@ urlpatterns = [
         "administration/",
         views.administration,
         name="administration",
+    ),
+    path(
+        "administration/analytics/",
+        analytics.dashboard,
+        name="analytics",
+    ),
+    path(
+        "administration/analytics/data/",
+        analytics.dashboard_data,
+        name="analytics_data",
     ),
     path(
         "administration/products/",

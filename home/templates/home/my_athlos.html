@@ -1,16 +1,131 @@
 {% extends "layout.html" %}
 {% load static %}
+
 {% block title %}My ATHLOS | ATHLOS{% endblock %}
+
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=teaser-2">
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=timeline-1">
+<script src="{% static 'home/js/my-athlos.js' %}" defer></script>
 {% endblock %}
+
 {% block content %}
-<section class="my-athlos-intro" aria-labelledby="challenge-title">
-    <p class="athlos-teaser__eyebrow">My ATHLOS</p>
-    <h1 id="challenge-title">Challenge Accepted.</h1>
-    <p>Twelve challenges inspired by the labours of Hercules. A new way to discover what you’re capable of.</p>
-    <p class="my-athlos-intro__levels">Beginner · Intermediate · Advanced</p>
-    <p>The challenges are being prepared. Your next ATHLOS is on its way.</p>
-    <a class="athlos-teaser__button" href="{% url 'home:index' %}">Back to ATHLOS</a>
+<section class="athlos-ascent" aria-labelledby="challenge-title">
+    <div class="athlos-ascent__inner">
+        <header class="athlos-ascent__header">
+            <p class="athlos-teaser__eyebrow">My ATHLOS</p>
+            <h1 id="challenge-title">Challenge Accepted.</h1>
+            <p>Build strength for the life you want to live.</p>
+            <p class="athlos-ascent__quote">Quit talking. Start working.</p>
+        </header>
+
+        <div class="athlos-ascent__layout">
+    <img class="athlos-ascent__art"
+         src="{% static 'home/images/my-athlos-pull-up.png' %}"
+         width="1024" height="1536" alt="">
+    <div class="athlos-ascent__track">
+
+        {% for message in messages %}
+<div class="alert {% if message.level_tag == 'error' %}alert-danger{% else %}alert-success{% endif %}"
+     role="status">
+    {{ message }}
+</div>
+{% endfor %}
+
+       <div class="athlos-ascent__progress">
+    <strong id="athlos-progress-count" aria-hidden="true">00 / 12</strong>
+    <span aria-hidden="true">Challenges complete</span>
+    <span id="athlos-progress" class="visually-hidden" role="status">
+        0 of 12 challenges complete
+    </span>
+</div>
+
+        <div class="athlos-route" id="athlos-route">
+            <span class="athlos-route__rail" aria-hidden="true"></span>
+            <span class="athlos-route__fill" aria-hidden="true"></span>
+            <span class="athlos-route__marker" aria-hidden="true"></span>
+
+            <ol class="athlos-route__list">
+                {% for stop in stops %}
+<li class="athlos-stop{% if forloop.last %} athlos-stop--summit{% endif %}">
+    {% if stop.section %}
+    <h2>{{ stop.section }}</h2>
+    {% endif %}
+
+    <div class="athlos-stop__row">
+        <span class="athlos-stop__dot" aria-hidden="true"></span>
+        <span class="athlos-stop__number" aria-hidden="true">
+            {{ forloop.counter|stringformat:"02d" }}
+        </span>
+
+        <button type="button" class="athlos-stop__open"
+                aria-expanded="false"
+                aria-controls="athlos-guide-{{ forloop.counter }}"
+                data-athlos-guide-toggle>
+            {{ stop.title }}
+        </button>
+
+        <input type="checkbox" class="athlos-stop__check"
+               id="athlos-{{ forloop.counter }}"
+               data-athlos-stop="{{ forloop.counter }}"
+               aria-label="Mark {{ stop.title }} as complete">
+    </div>
+
+    <div class="athlos-stop__guide" id="athlos-guide-{{ forloop.counter }}" hidden>
+        <p class="athlos-stop__quote">{{ stop.quote }}</p>
+        <h3>Coach’s plan</h3>
+        <p>{{ stop.plan|linebreaksbr }}</p>
+
+        {% if stop.video_url %}
+        <a href="{{ stop.video_url }}" target="_blank" rel="noopener noreferrer">
+            Watch on YouTube <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+        {% endif %}
+        {% if user.is_authenticated %}
+<form method="post"
+      action="{% url 'home:ask_coach' forloop.counter %}"
+      class="mt-4 text-start">
+    {% csrf_token %}
+
+    <label class="form-label fw-bold" for="coach-message-{{ forloop.counter }}">
+        Ask your coach
+    </label>
+    <textarea class="form-control" id="coach-message-{{ forloop.counter }}"
+              name="message" rows="3" maxlength="1000" required
+              placeholder="What did you try? Where did you get stuck?"></textarea>
+
+    <button class="athlos-coach-submit" type="submit">Send to coach</button>
+</form>
+
+<form method="post" enctype="multipart/form-data"
+      action="{% url 'home:ask_coach' forloop.counter %}"
+      class="mt-4 text-start">
+    {% csrf_token %}
+
+    <label class="form-label fw-bold" for="coach-video-{{ forloop.counter }}">
+        Upload a proof video
+    </label>
+    <input class="form-control" id="coach-video-{{ forloop.counter }}"
+           type="file" name="video" accept=".mp4,.webm" required
+           aria-describedby="coach-video-help-{{ forloop.counter }}">
+   <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+    <p class="form-text text-light m-0"
+       id="coach-video-help-{{ forloop.counter }}">
+        MP4 or WebM, up to 25 MB.
+    </p>
+    <button class="athlos-coach-submit mt-0" type="submit">Prove it</button>
+</div>
+</form>
+{% else %}
+<p class="mt-4 mb-0">Sign in to ask your coach a question.</p>
+{% endif %}
+    </div>
+</li>
+{% endfor %}
+                        </ol>
+        </div>
+    </div>
+</div>
+    </div>
 </section>
 {% endblock %}

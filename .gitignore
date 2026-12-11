@@ -15,3 +15,5 @@ db.sqlite3-journal
 # Uploaded files and collected static assets
 media/
 staticfiles/
+
+/private_coach_uploads/

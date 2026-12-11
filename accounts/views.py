@@ -24,6 +24,8 @@ from .decorators import catalogue_required, coach_required, owner_required
 from .forms import AdminUserCreateForm, AdminUserEditForm, ProfileForm, RegistrationForm
 from .roles import account_role, assign_role
 
+from home.models import CoachQuestion
+
 
 def register(request):
     """Create a regular user account and assign the User group."""
@@ -696,5 +698,10 @@ def delete_product(request, product_id):
 
 @coach_required
 def coach_dashboard(request):
-    """Display the coach workspace."""
-    return render(request, "accounts/coach_dashboard.html")
+    questions = CoachQuestion.objects.filter(
+        coach=request.user,
+    ).select_related("member")
+
+    return render(request, "accounts/coach_dashboard.html", {
+        "coach_questions": questions,
+    })

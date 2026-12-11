@@ -64,3 +64,13 @@ def assign_role(user, role):
 
     user.groups.remove(groups["Admin"], groups["Coach"], groups["Catalogue Manager"])
     user.groups.add(groups["User"], *(groups[name] for name in selected_roles))
+
+def can_view_analytics(user):
+    if is_admin(user):
+        return True
+
+    return (
+        user.is_authenticated
+        and user.is_active
+        and user.groups.filter(name="Owner").exists()
+    )

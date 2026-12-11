@@ -1,5 +1,4 @@
 from django.urls import path
-from django.views.generic import TemplateView
 
 from . import views
 
@@ -7,5 +6,15 @@ app_name = "home"
 
 urlpatterns = [
     path("", views.index, name="index"),
-    path("my-athlos/", TemplateView.as_view(template_name="home/my_athlos.html"), name="my_athlos"),
+    path("my-athlos/", views.my_athlos, name="my_athlos"),
+    path(
+        "my-athlos/<int:stop_number>/ask-coach/",
+        views.ask_coach,
+        name="ask_coach",
+    ),
+    path(
+        "my-athlos/coach-video/<int:question_id>/",
+        views.coach_question_video,
+        name="coach_question_video",
+    ),
 ]

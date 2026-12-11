@@ -1,11 +1,23 @@
 from urllib.parse import urlencode
 
-from django.shortcuts import render
-from django.urls import reverse
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+
 from django.templatetags.static import static
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from shop.models import Product
 
+from .models import CoachQuestion
+
+from pathlib import Path
+
+from django.core.exceptions import PermissionDenied
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404, redirect, render
 
 # Curated coursework selection: preserve the chosen products and display order.
 SPORTS_BEST_SELLERS = (
@@ -162,3 +174,226 @@ def index(request):
         "training_featured": training_featured_products(),
         "originals_featured": originals_featured_products(),
     })
+
+ATHLOS_GUIDES = [
+    # 01 · First Pull-Up
+    (
+        "Earn the rep. Don't borrow it from momentum.",
+        "Show me one assisted rep you can control from start to finish. "
+        "If you lose control on the way down, tell me where it happens. "
+        "We'll work on that part first.",
+        "https://www.youtube.com/watch?v=HRV5YKKaeVw",
+    ),
+    # 02 · 10 Push-Ups
+    (
+        "Ten clean reps. No shortcuts.",
+        "Show me how many clean push-ups you can do today. "
+        "If you need to start with your hands on a bench, do it. "
+        "Tell me where your form changes and we'll build from there.",
+        "https://www.youtube.com/watch?v=_l3ySVKYVJ8",
+    ),
+    # 03 · Carry Your Groceries in One Trip
+    (
+        "All the bags. One trip. Make it look easy.",
+        "I want you to carry the bags without fighting for your balance. "
+        "We'll practise with farmer's carries and work on your deadlift so "
+        "picking the bags up feels as controlled as carrying them. "
+        "Tell me what gets tired first: your grip or your shoulders.",
+        "https://www.youtube.com/watch?v=SFQXFQwGnxE",
+    ),
+    # 04 · First 5K
+    (
+        "The finish line doesn't care how fast you started.",
+        "Pick a route you'd actually like to go back to. "
+        "Start with a pace you can talk at and walk when you need to. "
+        "Afterwards, tell me where you felt comfortable and where it got hard.",
+        "https://www.youtube.com/watch?v=_1b-0Vlmfa4",
+    ),
+    # 05 · 5 Strict Pull-Ups
+    (
+        "One was proof. Five takes practice.",
+        "Show me your best clean set. I want to see the last rep as much "
+        "as the first. Tell me where you start to swing and we'll decide "
+        "how to build toward five.",
+        "https://www.youtube.com/watch?v=HRV5YKKaeVw",
+    ),
+    # 06 · First 10K
+    (
+        "Run the first half like you still owe me the second.",
+        "Tell me how your 5K felt before we add distance. "
+        "On your next longer run, start easy enough to finish in control. "
+        "Log how the last stretch felt. That's what I want to see.",
+        "https://www.youtube.com/watch?v=reRvO3r_Jpg",
+    ),
+    # 07 · Take the Stairs for 7 Days
+    (
+        "The stairs are right there.",
+        "For seven days, take the stairs when it's practical for you. "
+        "Pick one everyday place where you usually take the lift and start there. "
+        "At the end of the week, tell me when taking the stairs stopped "
+        "feeling like a decision.",
+        "https://www.youtube.com/watch?v=YhbuPgzZL8I",
+    ),
+    # 08 · River Trekking in Acheron
+    (
+        "You ran the kilometres. Now get your feet wet.",
+        "Press play and see where your next ATHLOS could take you. "
+        "Pick a guided outing and check the route and conditions with your guide "
+        "before you go. When you're back, tell me which part of the river "
+        "you'd go back for.",
+        "https://www.youtube.com/watch?v=yUFKa7Z6lSA",
+    ),
+    # 09 · 10 Strict Pull-Ups
+    (
+        "Make the tenth rep look like the first.",
+        "Show me where you are now. If the last reps are getting messy, "
+        "stop at the last clean one and log that number. "
+        "We'll build your next round of training from what you can repeat.",
+        "https://www.youtube.com/watch?v=HRV5YKKaeVw",
+    ),
+    # 10 · Rock Climbing in Meteora
+    (
+        "You've built the strength. Look where it can take you.",
+        "Look at those rocks for a minute. Then choose a guided first climb "
+        "and tell the instructor what experience you have. "
+        "After the climb, tell me what surprised you most: the height, "
+        "the movement, or the view.",
+        "https://www.youtube.com/watch?v=gUDkT50vXKQ",
+    ),
+    # 11 · First Marathon
+    (
+        "When it's your turn, cheer for the runner next to you.",
+        "Watch what happens when someone is struggling near the finish. "
+        "Then tell me what your running looks like right now. "
+        "We'll build the plan from there. When you cross your finish line, "
+        "I want to hear who helped you get there.",
+        "https://www.youtube.com/watch?v=SeTk-EkcKLc",
+    ),
+    # 12 · Pass Internet Programming
+    (
+            
+        "I will lose my sleep. You will lose grades.",
+        "So you ran a marathon and thought you’d reached the summit? Open your "
+        "Django project. I’m going to pick a line of code, and you’re going to "
+        "tell me what it does, why it’s there, and what breaks if I delete it. "
+        "While you’re here, tell me what the application, transport, and network "
+        "layers each do. And what does a three-way handshake do? What about a "
+        "four-way handshake? You remember those from Operating Systems and "
+        "Cybersecurity Fundamentals, right? No? Go back and do them again. "
+        "And yes, use AI, but don’t use AI. I’ll ask the questions and we’ll see "
+        "how that went. One last thing: good coding manners. ZERO code repetition. "
+        "I will lose my sleep. You will lose grades. Still standing after the Q&A? "
+        "Fine! Go and drink responsibly now."
+        "\n\n"
+        "P.S. Air and water signs have already failed. "
+        "If you need extra guidance, pray to Astronio.",
+        "https://www.youtube.com/watch?v=KXw8CRapg7k&list=RDKXw8CRapg7k&start_radio=1",
+    ),
+]
+    
+def my_athlos(request):
+    challenges = [
+        ("First Pull-Up", "The Foothills"),
+        ("10 Push-Ups", ""),
+        ("Carry Your Groceries in One Trip", ""),
+        ("First 5K", ""),
+        ("5 Strict Pull-Ups", "The Ascent"),
+        ("First 10K", ""),
+        ("Take the Stairs for 7 Days", ""),
+        ("River Trekking in Acheron", ""),
+        ("10 Strict Pull-Ups", "Advanced"),
+        ("Rock Climbing in Meteora", ""),
+        ("First Marathon", ""),
+        ("Pass Internet Programming", "The Summit"),
+    ]
+    stops = [
+        {
+            "title": title,
+            "section": section,
+            "quote": quote,
+            "plan": plan,
+            "video_url": video_url,
+        }
+        for (title, section), (quote, plan, video_url)
+        in zip(challenges, ATHLOS_GUIDES, strict=True)
+    ]
+    return render(request, "home/my_athlos.html", {"stops": stops})
+
+@login_required
+@require_POST
+def ask_coach(request, stop_number):
+    route_url = reverse("home:my_athlos")
+
+    if not 1 <= stop_number <= len(ATHLOS_CHALLENGES):
+        return redirect(route_url)
+
+    return_url = f"{route_url}#athlos-guide-{stop_number}"
+    body = request.POST.get("message", "").strip()
+    video = request.FILES.get("video")
+
+    if len(body) > 1000:
+        messages.error(request, "Keep your message to 1,000 characters.")
+        return redirect(return_url)
+
+    if not body and not video:
+        messages.error(request, "Write a message or attach a video.")
+        return redirect(return_url)
+
+    if video:
+        if Path(video.name).suffix.lower() not in {".mp4", ".webm"}:
+            messages.error(request, "Choose an MP4 or WebM video.")
+            return redirect(return_url)
+
+        if not 0 < video.size <= 25 * 1024 * 1024:
+            messages.error(request, "Choose a video no larger than 25 MB.")
+            return redirect(return_url)
+
+    coach = get_user_model().objects.filter(
+        username=settings.ATHLOS_COACH_USERNAME,
+        is_active=True,
+        groups__name="Coach",
+    ).first()
+
+    if coach is None:
+        messages.error(request, "Your coach is unavailable right now.")
+        return redirect(return_url)
+
+    CoachQuestion.objects.create(
+        member=request.user,
+        coach=coach,
+        challenge_title=ATHLOS_CHALLENGES[stop_number - 1][0],
+        body=body,
+        video=video,
+    )
+    messages.success(request, "Message sent to your coach.")
+    return redirect(return_url)
+
+@login_required
+def coach_question_video(request, question_id):
+    question = get_object_or_404(CoachQuestion, pk=question_id)
+
+    is_sender = question.member_id == request.user.pk
+    is_assigned_coach = (
+        question.coach_id == request.user.pk
+        and request.user.groups.filter(name="Coach").exists()
+    )
+
+    if not (is_sender or is_assigned_coach):
+        raise PermissionDenied
+
+    if not question.video:
+        raise Http404
+
+    try:
+        video = question.video.open("rb")
+    except FileNotFoundError as error:
+        raise Http404 from error
+
+    extension = Path(question.video.name).suffix
+    return FileResponse(
+        video,
+        as_attachment=True,
+        filename=f"athlos-proof-{question.pk}{extension}",
+        content_type="application/octet-stream",
+    )
+
