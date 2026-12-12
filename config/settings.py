@@ -150,6 +150,8 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
+if not DEBUG:
+    WHITENOISE_ROOT = BASE_DIR / "public"
 # Shared static files used across the website.
 STATICFILES_DIRS = [
     BASE_DIR / "static",
