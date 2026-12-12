@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+
+{% block title %}Page not found | ATHLOS{% endblock %}
+
+{% block content %}
+<section class="container py-5" aria-labelledby="error-title">
+    <h1 id="error-title">Page not found</h1>
+    <p>The page you’re looking for may have moved or been removed.</p>
+    <a class="athlos-button" href="{% url 'home:index' %}">Back to ATHLOS</a>
+</section>
+{% endblock %}

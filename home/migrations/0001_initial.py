@@ -23,7 +23,11 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('challenge_title', models.CharField(max_length=100)),
                 ('body', models.CharField(blank=True, max_length=1000)),
-                ('video', models.FileField(blank=True, storage=django.core.files.storage.FileSystemStorage(location=pathlib.PureWindowsPath('C:/Users/mtsak/OneDrive/Υπολογιστής/Athlos/private_coach_uploads')), upload_to=home.models.coach_video_path)),
+                ('video', models.FileField(
+                    blank=True,
+                    storage=home.models.coach_video_storage,
+                    upload_to=home.models.coach_video_path,
+                )),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('coach', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='athlos_coach_inbox', to=settings.AUTH_USER_MODEL)),
                 ('member', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='athlos_questions', to=settings.AUTH_USER_MODEL)),

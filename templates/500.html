@@ -1,0 +1,17 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Something went wrong | ATHLOS</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <main>
+        <h1>Something went wrong</h1>
+        <p>We couldn’t load this page. Please try again in a moment.</p>
+        <a class="athlos-button" href="{% url 'home:index' %}">Back to ATHLOS</a>
+    </main>
+</body>
+</html>
