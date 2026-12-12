@@ -194,6 +194,27 @@
     <h2 class="collection-products-title">Built around your routine</h2>
     {% endif %}
 
+        {% if recommended_products %}
+    <section class="shop-recommendations" aria-labelledby="shop-recommendations-title">
+        <h2 id="shop-recommendations-title">Recommended for you</h2>
+
+        <ul class="shop-recommendations__list">
+            {% for product in recommended_products %}
+                <li>
+                    <a class="shop-recommendations__card"
+                       href="{% url 'shop:product_detail' product.slug %}">
+                        {% if product.card_image_url %}
+                            <img src="{{ product.card_image_url }}"
+                                 width="76" height="76" alt="" loading="lazy">
+                        {% endif %}
+                        <span>{{ product.name }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
     <div class="shop-results">
         {% if filter_form.errors %}
         <p>Correct the filters and apply them again to see results.</p>

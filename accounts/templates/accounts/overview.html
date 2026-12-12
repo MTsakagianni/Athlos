@@ -51,18 +51,20 @@
                 </ul>
             </section>
 
-            <section class="account-overview__card">
+                        <section class="account-overview__card">
                 <div class="account-overview__heading">
                     <h2 class="h4 mb-0">Recently viewed</h2>
                     <a href="{% url 'shop:product_list' %}">Browse the shop</a>
                 </div>
 
-                <ul class="account-overview__list">
+                <ul class="account-overview__list account-overview__list--recently-viewed">
                     {% for view in recent_views %}
                         <li>
-                            {% with photo=view.product.overview_images.0 %}
+                            {% with photo=view.product.overview_images.0 variant=view.product.overview_variants_with_image.0 %}
                                 {% if photo %}
                                     <img src="{{ photo.image.url }}" width="48" height="48" alt="">
+                                {% elif variant %}
+                                    <img src="{{ variant.image.url }}" width="48" height="48" alt="">
                                 {% endif %}
                             {% endwith %}
                             <a href="{% url 'shop:product_detail' view.product.slug %}">

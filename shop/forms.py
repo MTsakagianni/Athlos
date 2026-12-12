@@ -277,3 +277,7 @@ class VariantTypeForm(forms.ModelForm):
             self.fields["name"].help_text = (
                 "For example, Material. Add values such as Wood or Steel on the product."
             )
+
+class ProductReviewForm(forms.Form):
+    rating = forms.IntegerField(min_value=1, max_value=5)
+    body = forms.CharField(max_length=2000, widget=forms.Textarea)

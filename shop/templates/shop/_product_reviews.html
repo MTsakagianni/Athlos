@@ -1,0 +1,73 @@
+<section id="product-reviews" class="product-reviews" aria-label="Product reviews">
+    <div class="product-reviews__write">
+        <h2>Your review</h2>
+
+        {% if user.is_authenticated %}
+            <form id="product-review-form" method="post"
+                  action="{% url 'shop:save_product_review' product.slug %}">
+                {% csrf_token %}
+
+                <fieldset class="product-reviews__rating">
+                    <legend class="visually-hidden">Your rating</legend>
+                    <div class="review-star-picker">
+                        {% for value in review_choices %}
+                            <label>
+                                <input class="visually-hidden" type="radio" name="rating"
+                                       value="{{ value }}"
+                                       aria-label="{{ value }} out of 5 stars"
+                                       {% if my_review.rating == value %}checked{% endif %}
+                                       required>
+                                <span aria-hidden="true"></span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <div>
+                    <label class="product-reviews__label" for="review-body">Review text</label>
+                    <textarea class="form-control" id="review-body" name="body"
+                              rows="2" maxlength="2000" required></textarea>
+                </div>
+
+                <button class="athlos-button" type="submit">Save review</button>
+                <p id="product-review-status" role="status"></p>
+            </form>
+        {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">
+                Log in to write a review
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="product-reviews__heading">
+        <h2>Customer reviews</h2>
+        {% with count=reviews|length %}
+            <span>{{ count }} review{{ count|pluralize }}</span>
+        {% endwith %}
+    </div>
+
+    {% for review in reviews %}
+        <article class="product-review">
+            <header class="product-review__header">
+                <span class="product-review__avatar" aria-hidden="true">
+                    {{ review.user.get_username|slice:":2"|upper }}
+                </span>
+                <div class="product-review__author">
+                    <strong>{{ review.user.get_username }}</strong>
+                    <time datetime="{{ review.created_at|date:'Y-m-d' }}">
+                        {{ review.created_at|date:"j M Y" }}
+                    </time>
+                </div>
+                <div class="review-stars" role="img"
+                     aria-label="{{ review.rating }} out of 5 stars">
+                    {% for value in review_choices %}
+                        <span aria-hidden="true">{% if value <= review.rating %}★{% else %}☆{% endif %}</span>
+                    {% endfor %}
+                </div>
+            </header>
+            <p class="product-review__body">{{ review.body|linebreaksbr }}</p>
+        </article>
+    {% empty %}
+        <p>No reviews yet.</p>
+    {% endfor %}
+</section>

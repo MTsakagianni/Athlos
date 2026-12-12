@@ -3,17 +3,18 @@ from math import ceil
 from django.contrib import messages
 from django.db import connection
 from django.db.models import (
-    Case, DecimalField, Exists, F, IntegerField, Max, OuterRef, Q, Subquery, Value, When,
+    Case, DecimalField, Exists, F, IntegerField, Max, OuterRef, Q, Subquery, Value, When, Avg
 )
 from django.db.models.functions import Coalesce, Collate
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .favourites import favourite_key as build_favourite_key, get_favourite_keys
-from .forms import ProductFilterForm
-from .models import Category, CategoryView, Favourite, Product, ProductVariant, ProductView
+from .forms import ProductFilterForm, ProductReviewForm
+from .models import Category, CategoryView, Favourite, Product, ProductVariant, ProductView, ProductReview
 
 def product_list(request):
     name_collation = "C" if connection.vendor == "postgresql" else "BINARY"
@@ -202,8 +203,39 @@ def product_list(request):
                 or f"{product.name} — {product.selected_variant.name}"
             )
 
+    recommended_products = []
+    filters_applied = (
+        selected_category is not None
+        or bool(search_query)
+        or bool(request.GET.get("brand"))
+        or min_price is not None
+        or max_price is not None
+    )
+
+    if request.user.is_authenticated and valid_filters and not filters_applied:
+        viewed_products = list(
+            ProductView.objects.filter(user=request.user, product__is_active=True)
+            .order_by("-viewed_at", "-pk")
+            .values_list("product_id", "product__category_id")
+        )
+        viewed_ids = {product_id for product_id, _ in viewed_products}
+        recent_category_ids = list(dict.fromkeys(
+            category_id for _, category_id in viewed_products[:5]
+        ))
+
+        for category_id in recent_category_ids:
+            recommended_products.extend(
+                product for product in products
+                if product.category_id == category_id and product.pk not in viewed_ids
+            )
+            if len(recommended_products) >= 4:
+                break
+
+        recommended_products = recommended_products[:4]
+
     context = {
         "products": products,
+        "recommended_products": recommended_products,
         "categories": categories,
         "selected_category": selected_category,
         "search_query": search_query,
@@ -392,6 +424,8 @@ def product_detail(request, slug):
             user=request.user,
             product=product,
         )
+
+    context.update(product_review_context(product, request.user))
     return render(request, "shop/product_detail.html", context)
 
 
@@ -609,3 +643,39 @@ def favourite_list(request):
         "shop/favourites.html",
         {"rows": rows},
     )
+
+def product_review_context(product, user):
+    reviews = ProductReview.objects.filter(product=product).select_related("user")
+    my_review = reviews.filter(user=user).first() if user.is_authenticated else None
+
+    return {
+        "product": product,
+        "reviews": reviews,
+        "review_average": reviews.aggregate(average=Avg("rating"))["average"],
+        "my_review": my_review,
+        "review_choices": range(1, 6),
+    }
+
+@require_POST
+def save_product_review(request, slug):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Log in to write a review."}, status=401)
+
+    product = get_object_or_404(Product, slug=slug, is_active=True)
+    form = ProductReviewForm(request.POST)
+
+    if not form.is_valid():
+        return JsonResponse({"errors": form.errors.get_json_data()}, status=400)
+
+    _, created = ProductReview.objects.update_or_create(
+        product=product,
+        user=request.user,
+        defaults=form.cleaned_data,
+    )
+
+    html = render_to_string(
+        "shop/_product_reviews.html",
+        product_review_context(product, request.user),
+        request=request,
+    )
+    return JsonResponse({"html": html}, status=201 if created else 200)

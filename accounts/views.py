@@ -65,11 +65,20 @@ def account_overview(request):
     recent_views = (
         ProductView.objects.filter(user=request.user, product__is_active=True)
         .select_related("product")
-        .prefetch_related(Prefetch(
-            "product__images",
-            queryset=ProductImage.objects.filter(variant__isnull=True),
-            to_attr="overview_images",
-        ))
+            .prefetch_related(
+            Prefetch(
+                "product__images",
+                queryset=ProductImage.objects.filter(variant__isnull=True).exclude(image=""),
+                to_attr="overview_images",
+            ),
+            Prefetch(
+                "product__variants",
+                queryset=ProductVariant.objects.filter(is_active=True)
+                .exclude(image="")
+                .order_by("pk"),
+                to_attr="overview_variants_with_image",
+            ),
+        )
         .order_by("-viewed_at", "-pk")[:4]
     )
 

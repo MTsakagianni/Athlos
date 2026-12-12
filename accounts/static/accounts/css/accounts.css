@@ -450,6 +450,15 @@
     object-fit: contain;
 }
 
+.account-overview__list--recently-viewed li {
+    flex-wrap: nowrap;
+}
+
+.account-overview__list--recently-viewed li > a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .account-panel--overview {
     max-width: 58rem;
 }
