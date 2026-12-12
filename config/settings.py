@@ -39,6 +39,9 @@ render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 
 if render_hostname:
     ALLOWED_HOSTS.append(render_hostname)
+    SECURE_HSTS_SECONDS = 3600
+    # Render redirects HTTP to HTTPS at the edge.
+    SILENCED_SYSTEM_CHECKS = ["security.W008"]
     CSRF_TRUSTED_ORIGINS = [f"https://{render_hostname}"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
