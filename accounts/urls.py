@@ -68,6 +68,12 @@ urlpatterns = [
         name="logout",
     ),
     path("overview/", views.account_overview, name="overview"),
+    path("my-athlos/", views.account_my_athlos, name="my_athlos"),
+    path(
+        "my-athlos/replies/<int:question_id>/",
+        views.open_my_athlos_reply,
+        name="open_my_athlos_reply",
+    ),
     path("profile/", views.profile, name="profile"),
     path("profile/password/", views.change_password, name="change_password"),
     path(
@@ -175,6 +181,11 @@ urlpatterns = [
         "coach/",
         views.coach_dashboard,
         name="coach_dashboard",
+    ),
+    path(
+        "coach/messages/<int:question_id>/reply/",
+        views.reply_to_coach_question,
+        name="reply_to_coach_question",
     ),
     path("administration/variant-types/", views.manage_variant_types, name="manage_variant_types"),
     path(

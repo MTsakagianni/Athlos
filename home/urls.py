@@ -12,6 +12,8 @@ urlpatterns = [
         views.ask_coach,
         name="ask_coach",
     ),
+
+    path("my-athlos/progress/", views.save_challenge_progress, name="save_challenge_progress"),
     path(
         "my-athlos/coach-video/<int:question_id>/",
         views.coach_question_video,

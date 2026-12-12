@@ -11,12 +11,14 @@ from django.views.decorators.http import require_POST
 
 from shop.models import Product
 
-from .models import CoachQuestion
+from .models import ChallengeProgress, CoachQuestion
 
 from pathlib import Path
 
+from django.utils import timezone
+
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 # Curated coursework selection: preserve the chosen products and display order.
@@ -291,21 +293,23 @@ ATHLOS_GUIDES = [
     ),
 ]
     
+ATHLOS_CHALLENGES = [
+    ("First Pull-Up", "The Foothills"),
+    ("10 Push-Ups", ""),
+    ("Carry Your Groceries in One Trip", ""),
+    ("First 5K", ""),
+    ("5 Strict Pull-Ups", "The Ascent"),
+    ("First 10K", ""),
+    ("Take the Stairs for 7 Days", ""),
+    ("River Trekking in Acheron", ""),
+    ("10 Strict Pull-Ups", "Advanced"),
+    ("Rock Climbing in Meteora", ""),
+    ("First Marathon", ""),
+    ("Pass Internet Programming", "The Summit"),
+]
+
+
 def my_athlos(request):
-    challenges = [
-        ("First Pull-Up", "The Foothills"),
-        ("10 Push-Ups", ""),
-        ("Carry Your Groceries in One Trip", ""),
-        ("First 5K", ""),
-        ("5 Strict Pull-Ups", "The Ascent"),
-        ("First 10K", ""),
-        ("Take the Stairs for 7 Days", ""),
-        ("River Trekking in Acheron", ""),
-        ("10 Strict Pull-Ups", "Advanced"),
-        ("Rock Climbing in Meteora", ""),
-        ("First Marathon", ""),
-        ("Pass Internet Programming", "The Summit"),
-    ]
     stops = [
         {
             "title": title,
@@ -315,9 +319,57 @@ def my_athlos(request):
             "video_url": video_url,
         }
         for (title, section), (quote, plan, video_url)
-        in zip(challenges, ATHLOS_GUIDES, strict=True)
+        in zip(ATHLOS_CHALLENGES, ATHLOS_GUIDES, strict=True)
     ]
-    return render(request, "home/my_athlos.html", {"stops": stops})
+
+    if request.user.is_authenticated:
+        questions_by_title = {}
+        for question in CoachQuestion.objects.filter(member=request.user):
+            questions_by_title.setdefault(question.challenge_title, []).append(question)
+
+        for stop in stops:
+            stop["coach_questions"] = questions_by_title.get(stop["title"], [])
+            
+    completed_stops = set()
+    if request.user.is_authenticated:
+        completed_stops = set(
+            ChallengeProgress.objects.filter(
+                user=request.user,
+                is_completed=True,
+            ).values_list("stop_number", flat=True)
+        )
+
+    return render(request, "home/my_athlos.html", {
+        "stops": stops,
+        "completed_stops": completed_stops,
+    })
+
+@login_required
+@require_POST
+def save_challenge_progress(request):
+    try:
+        stop_number = int(request.POST.get("stop", ""))
+    except ValueError:
+        return JsonResponse({"error": "Invalid challenge."}, status=400)
+
+    if not 1 <= stop_number <= len(ATHLOS_CHALLENGES):
+        return JsonResponse({"error": "Invalid challenge."}, status=400)
+
+    action = request.POST.get("action")
+    if action == "opened":
+        changes = {"last_opened_at": timezone.now()}
+    elif action in {"complete", "incomplete"}:
+        changes = {"is_completed": action == "complete"}
+    else:
+        return JsonResponse({"error": "Invalid progress action."}, status=400)
+
+    ChallengeProgress.objects.update_or_create(
+        user=request.user,
+        stop_number=stop_number,
+        defaults=changes,
+    )
+    return JsonResponse({"saved": True})
+
 
 @login_required
 @require_POST

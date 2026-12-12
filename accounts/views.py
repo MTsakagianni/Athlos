@@ -30,10 +30,14 @@ from .forms import (
 )
 from .roles import account_role, assign_role
 
-from home.models import CoachQuestion
+from home.models import ChallengeProgress, CoachQuestion
+from home.views import ATHLOS_CHALLENGES
 
 from cart.models import Order
 from shop.models import Favourite, ProductImage, ProductView
+
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 
 def register(request):
@@ -89,6 +93,58 @@ def account_overview(request):
         "recent_views": recent_views,
        
     })
+
+@login_required
+def account_my_athlos(request):
+    total = len(ATHLOS_CHALLENGES)
+    progress = ChallengeProgress.objects.filter(
+        user=request.user,
+        stop_number__range=(1, total),
+    )
+    completed_count = progress.filter(is_completed=True).count()
+    last_stop = (
+        progress.filter(last_opened_at__isnull=False)
+        .order_by("-last_opened_at", "-pk")
+        .values_list("stop_number", flat=True)
+        .first()
+    ) or 1
+
+
+    unread_reply = (
+        CoachQuestion.objects.filter(
+            member=request.user,
+            replied_at__isnull=False,
+            reply_read_at__isnull=True,
+            challenge_title__in=[title for title, _ in ATHLOS_CHALLENGES],
+        )
+        .order_by("-replied_at", "-pk")
+        .first()
+    )
+
+    return render(request, "accounts/my_athlos.html", {
+        "completed_count": completed_count,
+        "unread_reply": unread_reply,
+        "challenge_count": total,
+        "last_challenge_title": ATHLOS_CHALLENGES[last_stop - 1][0],
+        "continue_url": f"{reverse('home:my_athlos')}#athlos-guide-{last_stop}",
+    })
+
+@login_required
+@require_POST
+def open_my_athlos_reply(request, question_id):
+    question = get_object_or_404(
+        CoachQuestion,
+        pk=question_id,
+        member=request.user,
+        replied_at__isnull=False,
+    )
+
+    CoachQuestion.objects.filter(
+        pk=question.pk,
+        reply_read_at__isnull=True,
+    ).update(reply_read_at=timezone.now())
+
+    return redirect(f"{reverse('home:my_athlos')}#coach-question-{question.pk}")
 
 @login_required
 def profile(request):
@@ -773,3 +829,29 @@ def coach_dashboard(request):
     return render(request, "accounts/coach_dashboard.html", {
         "coach_questions": questions,
     })
+
+@coach_required
+@require_POST
+def reply_to_coach_question(request, question_id):
+    question = get_object_or_404(
+        CoachQuestion,
+        pk=question_id,
+        coach=request.user,
+    )
+    reply = request.POST.get("reply", "").strip()
+
+    if not 1 <= len(reply) <= 1000:
+        messages.error(request, "Write a reply of up to 1,000 characters.")
+        return redirect("accounts:coach_dashboard")
+
+    updated = CoachQuestion.objects.filter(
+        pk=question.pk,
+        replied_at__isnull=True,
+    ).update(reply=reply, replied_at=timezone.now())
+
+    if updated:
+        messages.success(request, "Reply sent.")
+    else:
+        messages.info(request, "This message has already been answered.")
+
+    return redirect("accounts:coach_dashboard")

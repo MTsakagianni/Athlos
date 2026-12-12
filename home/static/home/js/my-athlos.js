@@ -7,20 +7,34 @@
     const dots = [...route.querySelectorAll(".athlos-stop__dot")];
     if (!checks.length) return;
 
-    const storageKey = "athlos-demo-completed";
-    let saved = [];
+        const storageKey = "athlos-demo-completed";
+    const progressUrl = route.dataset.progressUrl;
 
-    try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
-        if (Array.isArray(stored)) saved = stored;
-    } catch {
-        // The route still works when browser storage is unavailable.
+    if (!progressUrl) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            if (Array.isArray(saved)) {
+                checks.forEach((check) => {
+                    check.checked = saved.includes(check.dataset.athlosStop);
+                });
+            }
+        } catch {
+            // Progress remains available for this visit.
+        }
     }
 
-    checks.forEach((check) => {
-        check.checked = saved.includes(check.dataset.athlosStop);
-    });
+    async function saveProgress(stop, action) {
+        const token = route.querySelector('[name="csrfmiddlewaretoken"]').value;
+        const response = await fetch(progressUrl, {
+            method: "POST",
+            headers: { "X-CSRFToken": token },
+            body: new URLSearchParams({ stop, action }),
+        });
 
+        if (!response.ok || response.redirected) {
+            throw new Error("Could not save your progress.");
+        }
+    }
     function dotPosition(dot) {
         const bounds = dot.getBoundingClientRect();
         return bounds.top + bounds.height / 2 - route.getBoundingClientRect().top;
@@ -50,22 +64,40 @@ if (progressCount) {
 }
     }
 
-    route.addEventListener("change", (event) => {
-        if (!event.target.matches("[data-athlos-stop]")) return;
+        route.addEventListener("change", async (event) => {
+        const check = event.target;
+        if (!check.matches("[data-athlos-stop]")) return;
 
-        try {
-            const completed = checks.filter((check) => check.checked);
-            localStorage.setItem(
-                storageKey,
-                JSON.stringify(completed.map((check) => check.dataset.athlosStop)),
-            );
-        } catch {
-            // Progress remains visible for this visit.
+        if (!progressUrl) {
+            try {
+                const completed = checks.filter((item) => item.checked);
+                localStorage.setItem(
+                    storageKey,
+                    JSON.stringify(completed.map((item) => item.dataset.athlosStop)),
+                );
+            } catch {
+                // Progress remains visible for this visit.
+            }
+            updateRoute();
+            return;
         }
 
+        check.disabled = true;
         updateRoute();
-    });
 
+        try {
+            await saveProgress(
+                check.dataset.athlosStop,
+                check.checked ? "complete" : "incomplete",
+            );
+        } catch {
+            check.checked = !check.checked;
+            updateRoute();
+            status.textContent = "Could not save your progress. Please try again.";
+        } finally {
+            check.disabled = false;
+        }
+    });
         function celebrateSummit(button) {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -113,12 +145,34 @@ if (progressCount) {
 
         guide.hidden = !isOpening;
         button.setAttribute("aria-expanded", String(isOpening));
+
+                if (isOpening && progressUrl) {
+            const check = button.closest(".athlos-stop").querySelector("[data-athlos-stop]");
+            saveProgress(check.dataset.athlosStop, "opened").catch(() => {
+                status.textContent = "Could not remember the last challenge you opened.";
+            });
+        }
+
                 if (isOpening && button.closest(".athlos-stop--summit")) {
             celebrateSummit(button);
         }
         updateRoute();
     });
 
-    new ResizeObserver(updateRoute).observe(route);
-    updateRoute();
+    function openLinkedGuide() {
+        const targetId = window.location.hash.slice(1);
+        if (!/^(athlos-guide|coach-question)-\d+$/.test(targetId)) return;
+
+        const target = document.getElementById(targetId);
+        const guide = target?.closest(".athlos-stop__guide");
+        if (!guide) return;
+
+        const button = route.querySelector(`[aria-controls="${guide.id}"]`);
+        if (!button) return;
+
+        guide.hidden = false;
+        button.setAttribute("aria-expanded", "true");
+        updateRoute();
+        target.scrollIntoView({ block: "center" });
+    }
 })();

@@ -1,10 +1,10 @@
+{% url 'accounts:overview' as overview_url %}
 {% url 'accounts:profile' as profile_url %}
 {% url 'cart:orders' as orders_url %}
-
-{% url 'accounts:overview' as overview_url %}
+{% url 'accounts:my_athlos' as my_athlos_url %}
 
 <nav class="account-nav" aria-label="My account">
-        <a class="account-nav__link"
+    <a class="account-nav__link"
        href="{{ overview_url }}"
        {% if request.path == overview_url %}aria-current="page"{% endif %}>
         Overview
@@ -18,5 +18,10 @@
        href="{{ orders_url }}"
        {% if request.path == orders_url %}aria-current="page"{% endif %}>
         My Orders
+    </a>
+    <a class="account-nav__link"
+       href="{{ my_athlos_url }}"
+       {% if request.path == my_athlos_url %}aria-current="page"{% endif %}>
+        My ATHLOS
     </a>
 </nav>

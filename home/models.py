@@ -36,5 +36,27 @@ class CoachQuestion(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    reply = models.CharField(max_length=1000, blank=True)
+    replied_at = models.DateTimeField(null=True, blank=True)
+    reply_read_at = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+class ChallengeProgress(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="athlos_progress",
+    )
+    stop_number = models.PositiveSmallIntegerField()
+    is_completed = models.BooleanField(default=False)
+    last_opened_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "stop_number"],
+                name="home_unique_user_challenge_progress",
+            ),
+        ]

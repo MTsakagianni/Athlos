@@ -6,7 +6,7 @@
 {% block extra_css %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=timeline-1">
-<script src="{% static 'home/js/my-athlos.js' %}" defer></script>
+<script src="{% static 'home/js/my-athlos.js' %}?v=coach-reply-1" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -40,7 +40,9 @@
     </span>
 </div>
 
-        <div class="athlos-route" id="athlos-route">
+            <div class="athlos-route" id="athlos-route"
+             {% if user.is_authenticated %}data-progress-url="{% url 'home:save_challenge_progress' %}"{% endif %}>
+            {% if user.is_authenticated %}{% csrf_token %}{% endif %}
             <span class="athlos-route__rail" aria-hidden="true"></span>
             <span class="athlos-route__fill" aria-hidden="true"></span>
             <span class="athlos-route__marker" aria-hidden="true"></span>
@@ -67,7 +69,8 @@
 
         <input type="checkbox" class="athlos-stop__check"
                id="athlos-{{ forloop.counter }}"
-               data-athlos-stop="{{ forloop.counter }}"
+                              data-athlos-stop="{{ forloop.counter }}"
+               {% if forloop.counter in completed_stops %}checked{% endif %}
                aria-label="Mark {{ stop.title }} as complete">
     </div>
 
@@ -96,6 +99,38 @@
 
     <button class="athlos-coach-submit" type="submit">Send to coach</button>
 </form>
+
+        {% if stop.coach_questions %}
+        <section class="mt-4"
+                 aria-labelledby="coach-history-title-{{ forloop.counter }}">
+            <h4 id="coach-history-title-{{ forloop.counter }}">Your messages to the coach</h4>
+
+            {% for question in stop.coach_questions %}
+            <article id="coach-question-{{ question.pk }}" class="border rounded p-3 mb-2">
+                <p class="small mb-2">{{ question.created_at|date:"j M Y, H:i" }}</p>
+
+                {% if question.body %}
+                    <p class="mb-2">{{ question.body|linebreaksbr }}</p>
+                {% endif %}
+
+                {% if question.video %}
+                    <p class="mb-2">
+                        <a href="{% url 'home:coach_question_video' question.pk %}">
+                            Download your video
+                        </a>
+                    </p>
+                {% endif %}
+
+                {% if question.replied_at %}
+                    <h5 class="h6 mb-1">Coach reply</h5>
+                    <p class="mb-0">{{ question.reply|linebreaksbr }}</p>
+                {% else %}
+                    <p class="small mb-0">Awaiting reply</p>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </section>
+        {% endif %}
 
 <form method="post" enctype="multipart/form-data"
       action="{% url 'home:ask_coach' forloop.counter %}"
