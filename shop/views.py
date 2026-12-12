@@ -1,10 +1,11 @@
 from math import ceil
 
 from django.contrib import messages
+from django.db import connection
 from django.db.models import (
     Case, DecimalField, Exists, F, IntegerField, Max, OuterRef, Q, Subquery, Value, When,
 )
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, Collate
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -15,6 +16,7 @@ from .forms import ProductFilterForm
 from .models import Category, CategoryView, Favourite, Product, ProductVariant, ProductView
 
 def product_list(request):
+    name_collation = "C" if connection.vendor == "postgresql" else "BINARY"
     # Load subcategories together to avoid a query for each dropdown.
     categories = (
         Category.objects
@@ -32,6 +34,7 @@ def product_list(request):
 
     products = (
         Product.objects
+        .order_by(Collate("name", name_collation), "pk")
         .filter(is_active=True)
         .select_related("brand", "category__parent", "variant_type")
         .prefetch_related("images", "variants")
