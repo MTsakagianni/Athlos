@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.urls import path, reverse_lazy
 
 from . import analytics, order_management, views
@@ -10,7 +11,6 @@ from django.contrib.auth.views import (
     PasswordResetDoneView,
     PasswordResetView,
 )
-from django.urls import path, reverse_lazy
 from .forms import LoginForm
 
 app_name = "accounts"
@@ -23,44 +23,9 @@ urlpatterns = [
             template_name="accounts/login.html",
             authentication_form=LoginForm,
             redirect_authenticated_user=True,
+            extra_context={"password_reset_enabled": settings.DEBUG},
         ),
         name="login",
-    ),
-    path(
-        "password-reset/",
-        PasswordResetView.as_view(
-            template_name="accounts/password_reset.html",
-            email_template_name="accounts/password_reset_email.txt",
-            subject_template_name="accounts/password_reset_subject.txt",
-            success_url=reverse_lazy("accounts:password_reset_done"),
-            extra_context={"stage": "request"},
-        ),
-        name="password_reset",
-    ),
-    path(
-        "password-reset/sent/",
-        PasswordResetDoneView.as_view(
-            template_name="accounts/password_reset.html",
-            extra_context={"stage": "sent"},
-        ),
-        name="password_reset_done",
-    ),
-    path(
-        "password-reset/confirm/<uidb64>/<token>/",
-        PasswordResetConfirmView.as_view(
-            template_name="accounts/password_reset.html",
-            success_url=reverse_lazy("accounts:password_reset_complete"),
-            extra_context={"stage": "confirm"},
-        ),
-        name="password_reset_confirm",
-    ),
-    path(
-        "password-reset/complete/",
-        PasswordResetCompleteView.as_view(
-            template_name="accounts/password_reset.html",
-            extra_context={"stage": "complete"},
-        ),
-        name="password_reset_complete",
     ),
     path(
         "logout/",
@@ -262,3 +227,44 @@ urlpatterns = [
     ),
         
 ]
+
+# Development uses the console email backend for password reset.
+if settings.DEBUG:
+    urlpatterns += [
+        path(
+            "password-reset/",
+            PasswordResetView.as_view(
+                template_name="accounts/password_reset.html",
+                email_template_name="accounts/password_reset_email.txt",
+                subject_template_name="accounts/password_reset_subject.txt",
+                success_url=reverse_lazy("accounts:password_reset_done"),
+                extra_context={"stage": "request"},
+            ),
+            name="password_reset",
+        ),
+        path(
+            "password-reset/sent/",
+            PasswordResetDoneView.as_view(
+                template_name="accounts/password_reset.html",
+                extra_context={"stage": "sent"},
+            ),
+            name="password_reset_done",
+        ),
+        path(
+            "password-reset/confirm/<uidb64>/<token>/",
+            PasswordResetConfirmView.as_view(
+                template_name="accounts/password_reset.html",
+                success_url=reverse_lazy("accounts:password_reset_complete"),
+                extra_context={"stage": "confirm"},
+            ),
+            name="password_reset_confirm",
+        ),
+        path(
+            "password-reset/complete/",
+            PasswordResetCompleteView.as_view(
+                template_name="accounts/password_reset.html",
+                extra_context={"stage": "complete"},
+            ),
+            name="password_reset_complete",
+        ),
+    ]

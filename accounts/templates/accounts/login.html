@@ -61,9 +61,11 @@
             </div>
         </form>
 
-        <p class="text-center mt-3 mb-0">
-    <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
-</p>
+        {% if password_reset_enabled %}
+            <p class="text-center mt-3 mb-0">
+                <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+            </p>
+        {% endif %}
 
         <p class="text-center mt-4">
             New to ATHLOS?
