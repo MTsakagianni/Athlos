@@ -180,6 +180,10 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
 }
+:root:not([data-bs-theme="dark"]) .home-featured__label {
+    color: #d00064;
+}
+
 .home-featured__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 .home-product { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--athlos-border); }
 .home-product__image-link {
