@@ -24,6 +24,10 @@
 
         {% include "includes/account_nav.html" %}
 
+        {% for message in messages %}
+            <p class="alert alert-{{ message.tags|default:'info' }} mt-3" role="status">{{ message }}</p>
+        {% endfor %}
+
         <div class="account-identity">
             {% include "includes/account_avatar.html" with avatar_class="account-avatar--large" %}
             <strong>Welcome back, {{ request.user.first_name|default:request.user.username }}.</strong>

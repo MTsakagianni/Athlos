@@ -26,11 +26,11 @@
                 <div>
                     <label class="product-reviews__label" for="review-body">Review text</label>
                     <textarea class="form-control" id="review-body" name="body"
-                              rows="2" maxlength="2000" required></textarea>
+                              rows="2" maxlength="2000" required>{{ my_review.body }}</textarea>
                 </div>
 
                 <button class="athlos-button" type="submit">Save review</button>
-                <p id="product-review-status" role="status"></p>
+                <p id="product-review-status" role="status" tabindex="-1"></p>
             </form>
         {% else %}
             <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">

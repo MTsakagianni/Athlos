@@ -70,7 +70,7 @@ def dashboard(request):
     return render(request, "accounts/analytics.html", {"filters": filters})
 
 
-@role_required(can_view_analytics)
+@role_required(can_view_analytics, redirect_denied_page=False)
 @require_GET
 def dashboard_data(request):
     filters = AnalyticsDateForm(request.GET or default_dates())

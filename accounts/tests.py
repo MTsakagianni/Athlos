@@ -175,7 +175,7 @@ class AdministrationTests(TestCase):
         for user in (self.user, self.coach):
             self.client.force_login(user)
             for url in paths:
-                self.assertEqual(self.client.get(url).status_code, 403)
+                self.assertRedirects(self.client.get(url), reverse("accounts:overview"))
         csrf_client = Client(enforce_csrf_checks=True)
         csrf_client.force_login(self.admin)
         self.assertEqual(csrf_client.post(paths[-1], {"name": "Material"}).status_code, 403)
@@ -222,7 +222,9 @@ class AdministrationTests(TestCase):
         self.client.force_login(coach)
         self.assertContains(self.client.get(reverse("home:index")), "Coach Workspace")
         self.assertEqual(self.client.get(reverse("accounts:coach_dashboard")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("accounts:administration")).status_code, 403)
+        self.assertRedirects(
+            self.client.get(reverse("accounts:administration")), reverse("accounts:overview"),
+        )
 
     def test_owner_can_assign_catalogue_manager_but_manager_cannot_manage_users(self):
         edit_url = reverse("accounts:edit_user", args=[self.user.pk])
@@ -240,9 +242,9 @@ class AdministrationTests(TestCase):
             200,
         )
 
-        response = self.client.get(reverse("accounts:manage_users"))
-        self.assertEqual(response.status_code, 403)
-        self.assertTemplateUsed(response, "403.html")
+        response = self.client.get(reverse("accounts:manage_users"), follow=True)
+        self.assertRedirects(response, reverse("accounts:overview"))
+        self.assertContains(response, "You do not have permission to access that page.")
         self.assertEqual(self.client.post(edit_url, fields).status_code, 403)
         self.assertFalse(
             self.user.groups.filter(name="Catalogue Manager").exists()

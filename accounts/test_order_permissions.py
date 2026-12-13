@@ -47,7 +47,9 @@ class OrderPermissionsTests(TestCase):
         self.assertContains(detail, "BAR-01")
         for value in ("private@example.test", "2100000000", "Private Street 12", "€14.50"):
             self.assertNotContains(detail, value)
-        self.assertEqual(self.client.get(reverse("accounts:manage_users")).status_code, 403)
+        self.assertRedirects(
+            self.client.get(reverse("accounts:manage_users")), reverse("accounts:overview"),
+        )
         self.assertEqual(self.client.get(reverse("accounts:analytics_data")).status_code, 403)
 
     def test_owner_retains_customer_search_and_order_details(self):
@@ -60,9 +62,11 @@ class OrderPermissionsTests(TestCase):
 
     def test_regular_user_cannot_open_administration_orders(self):
         self.client.force_login(self.customer)
-        self.assertEqual(self.client.get(reverse("accounts:manage_orders")).status_code, 403)
+        self.assertRedirects(
+            self.client.get(reverse("accounts:manage_orders")), reverse("accounts:overview"),
+        )
         detail = reverse("accounts:manage_order_detail", args=[self.order.pk])
-        self.assertEqual(self.client.get(detail).status_code, 403)
+        self.assertRedirects(self.client.get(detail), reverse("accounts:overview"))
 
     def test_manager_can_sort_and_filter_without_a_search_term(self):
         Order.objects.filter(pk=self.order.pk).update(

@@ -20,7 +20,7 @@ from .administration import (
     BrandFilters, CategoryFilters, ProductFilters, UserFilters, VariantTypeFilters,
     product_list_url, render_editor, render_table, table_context,
 )
-from .decorators import catalogue_required, coach_required, owner_required
+from .decorators import catalogue_required, coach_required, owner_required, role_required
 from .forms import (
     AccountProfileForm,
     AdminUserCreateForm,
@@ -29,7 +29,7 @@ from .forms import (
     AccountPasswordChangeForm,
     ChallengeRecommendationForm
 )
-from .roles import account_role, assign_role
+from .roles import account_role, assign_role, can_manage_catalogue, can_manage_users
 
 from home.models import ChallengeProgress, CoachQuestion, ChallengeRecommendation
 from home.views import ATHLOS_CHALLENGES
@@ -203,7 +203,7 @@ def manage_products(request):
         "Manage Products", "Search", ("accounts:add_product", "Add Product"),
     )
 
-@catalogue_required
+@role_required(can_manage_catalogue, redirect_denied_page=False)
 def product_suggestions(request):
     filters = ProductFilters(request.GET)
     if not filters.is_valid() or len(filters.cleaned_data["q"]) < 2:
@@ -245,7 +245,7 @@ def manage_categories(request):
 
     return render(request, "accounts/manage_categories.html", context)
 
-@catalogue_required
+@role_required(can_manage_catalogue, redirect_denied_page=False)
 def category_suggestions(request):
     term = request.GET.get("q", "").strip()
     if not 2 <= len(term) <= 200:
@@ -259,7 +259,7 @@ def category_suggestions(request):
         "suggestions": list(matches.values_list("name", flat=True)[:8]),
     })
 
-@owner_required
+@role_required(can_manage_users, redirect_denied_page=False)
 def user_suggestions(request):
     term = request.GET.get("q", "").strip()
     if not 2 <= len(term) <= 200:
@@ -373,7 +373,7 @@ def manage_brands(request):
         "Manage Brands", "Search by brand name", ("accounts:add_brand", "Add Brand"),
     )
 
-@catalogue_required
+@role_required(can_manage_catalogue, redirect_denied_page=False)
 def brand_suggestions(request):
     term = request.GET.get("q", "").strip()
     if not 2 <= len(term) <= 200:
@@ -387,7 +387,7 @@ def brand_suggestions(request):
         "suggestions": list(matches.values_list("name", flat=True)[:8]),
     })
 
-@catalogue_required
+@role_required(can_manage_catalogue, redirect_denied_page=False)
 def variant_type_suggestions(request):
     term = request.GET.get("q", "").strip()
     if not 2 <= len(term) <= 200:

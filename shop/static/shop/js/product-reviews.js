@@ -27,11 +27,12 @@ document.addEventListener("submit", async (event) => {
             return;
         }
 
-                document.querySelector("#product-reviews").outerHTML = data.html;
-        document.querySelector("#review-body").value = "";
-        document.querySelector('#product-review-form button[type="submit"]')
-            .focus({ preventScroll: true });
-        updatedStatus.focus();
+        document.querySelector("#product-reviews").outerHTML = data.html;
+
+        // The returned form replaces the original status element.
+        const updatedStatus = document.querySelector("#product-review-status");
+        updatedStatus.textContent = "Your review was saved.";
+        updatedStatus.focus({ preventScroll: true });
     } catch {
         status.textContent = "Could not save your review. Please try again.";
     } finally {
