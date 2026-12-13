@@ -1,6 +1,8 @@
+from io import BytesIO
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Prefetch
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -12,7 +14,9 @@ from django.views.decorators.http import require_POST
 
 from shop.models import Product
 
-from .models import ChallengeProgress, CoachQuestion, ChallengeRecommendation
+from .models import (
+    ChallengeProgress, ChallengeRecommendation, CoachProofVideo, CoachQuestion, coach_video_path,
+)
 
 from pathlib import Path
 
@@ -467,13 +471,17 @@ def ask_coach(request, stop_number):
         messages.error(request, "Your coach is unavailable right now.")
         return redirect(return_url)
 
-    CoachQuestion.objects.create(
-        member=request.user,
-        coach=coach,
-        challenge_title=ATHLOS_CHALLENGES[stop_number - 1][0],
-        body=body,
-        video=video,
-    )
+    # Store video bytes and their question together so a partial upload leaves no message.
+    with transaction.atomic():
+        question = CoachQuestion.objects.create(
+            member=request.user,
+            coach=coach,
+            challenge_title=ATHLOS_CHALLENGES[stop_number - 1][0],
+            body=body,
+            video=coach_video_path(None, video.name) if video else "",
+        )
+        if video:
+            CoachProofVideo.objects.create(question=question, content=video.read())
     messages.success(request, "Message sent to your coach.")
     return redirect(return_url)
 
@@ -494,15 +502,22 @@ def coach_question_video(request, question_id):
         raise Http404
 
     try:
-        video = question.video.open("rb")
-    except FileNotFoundError as error:
-        raise Http404 from error
+        content = CoachProofVideo.objects.values_list("content", flat=True).get(question=question)
+        video = BytesIO(content)
+    except CoachProofVideo.DoesNotExist:
+        # Keep serving older files for as long as they remain on disk.
+        try:
+            video = question.video.open("rb")
+        except FileNotFoundError as error:
+            raise Http404 from error
 
     extension = Path(question.video.name).suffix
-    return FileResponse(
+    response = FileResponse(
         video,
         as_attachment=True,
         filename=f"athlos-proof-{question.pk}{extension}",
         content_type="application/octet-stream",
     )
+    response["Cache-Control"] = "private, no-store"
+    return response
 

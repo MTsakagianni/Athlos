@@ -43,6 +43,18 @@ class CoachQuestion(models.Model):
     class Meta:
         ordering = ["-created_at", "-pk"]
 
+class CoachProofVideo(models.Model):
+    """Keep a private proof video alongside its coach question."""
+
+    question = models.OneToOneField(
+        CoachQuestion,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="stored_video",
+    )
+    content = models.BinaryField()
+
+
 class ChallengeProgress(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
