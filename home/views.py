@@ -1,6 +1,7 @@
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.db.models import Prefetch
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -11,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from shop.models import Product
 
-from .models import ChallengeProgress, CoachQuestion
+from .models import ChallengeProgress, CoachQuestion, ChallengeRecommendation
 
 from pathlib import Path
 
@@ -322,6 +323,47 @@ def my_athlos(request):
         in zip(ATHLOS_CHALLENGES, ATHLOS_GUIDES, strict=True)
     ]
 
+    recommendations = ChallengeRecommendation.objects.prefetch_related(
+        Prefetch(
+            "products",
+            queryset=Product.objects.filter(is_active=True)
+            .order_by("name", "pk")
+            .prefetch_related("images", "variants"),
+        )
+    )
+    recommendations_by_stop = {
+        recommendation.stop_number: recommendation
+        for recommendation in recommendations
+    }
+
+    for stop_number, stop in enumerate(stops, start=1):
+        recommendation = recommendations_by_stop.get(stop_number)
+        if recommendation is None:
+            continue
+
+        cards = []
+        for product in recommendation.products.all():
+            photo = next(
+                (photo.image for photo in product.images.all()
+                 if photo.variant_id is None and photo.image),
+                None,
+            )
+            if photo is None:
+                photo = next(
+                    (variant.image for variant in product.variants.all()
+                     if variant.is_active and variant.image),
+                    None,
+                )
+
+            cards.append({
+                "name": product.name,
+                "slug": product.slug,
+                "image_url": photo.url if photo else "",
+            })
+
+        stop["recommended_products"] = cards
+        stop["recommendation_note"] = recommendation.note
+
     if request.user.is_authenticated:
         questions_by_title = {}
         for question in CoachQuestion.objects.filter(member=request.user):
@@ -329,7 +371,7 @@ def my_athlos(request):
 
         for stop in stops:
             stop["coach_questions"] = questions_by_title.get(stop["title"], [])
-            
+
     completed_stops = set()
     if request.user.is_authenticated:
         completed_stops = set(

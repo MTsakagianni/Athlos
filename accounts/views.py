@@ -27,10 +27,11 @@ from .forms import (
     AdminUserEditForm,
     RegistrationForm,
     AccountPasswordChangeForm,
+    ChallengeRecommendationForm
 )
 from .roles import account_role, assign_role
 
-from home.models import ChallengeProgress, CoachQuestion
+from home.models import ChallengeProgress, CoachQuestion, ChallengeRecommendation
 from home.views import ATHLOS_CHALLENGES
 
 from cart.models import Order
@@ -826,8 +827,15 @@ def coach_dashboard(request):
         coach=request.user,
     ).select_related("member")
 
+    awaiting = questions.filter(replied_at__isnull=True)
+    answered = questions.filter(replied_at__isnull=False)
+    show_answered = request.GET.get("status") == "answered"
+
     return render(request, "accounts/coach_dashboard.html", {
-        "coach_questions": questions,
+        "coach_questions": answered if show_answered else awaiting,
+        "show_answered": show_answered,
+        "awaiting_count": awaiting.count(),
+        "answered_count": answered.count(),
     })
 
 @coach_required
@@ -854,4 +862,50 @@ def reply_to_coach_question(request, question_id):
     else:
         messages.info(request, "This message has already been answered.")
 
-    return redirect("accounts:coach_dashboard")
+    return redirect(f"{reverse('accounts:coach_dashboard')}?status=answered")
+
+@coach_required
+def coach_recommendations(request):
+    challenge_choices = list(enumerate(
+        (title for title, _ in ATHLOS_CHALLENGES),
+        start=1,
+    ))
+    valid_stops = {str(number): number for number, _ in challenge_choices}
+    selected_stop = valid_stops.get(request.GET.get("stop"), 1)
+
+    existing = ChallengeRecommendation.objects.filter(
+        stop_number=selected_stop,
+    ).first()
+    initial = {"stop_number": selected_stop}
+    if existing is not None:
+        initial.update({
+            "products": existing.products.values_list("pk", flat=True),
+            "note": existing.note,
+        })
+
+    form = ChallengeRecommendationForm(
+        request.POST if request.method == "POST" else None,
+        challenges=ATHLOS_CHALLENGES,
+        initial=initial,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        selected_stop = form.cleaned_data["stop_number"]
+        with transaction.atomic():
+            recommendation, _ = ChallengeRecommendation.objects.update_or_create(
+                stop_number=selected_stop,
+                defaults={
+                    "coach": request.user,
+                    "note": form.cleaned_data["note"],
+                },
+            )
+            recommendation.products.set(form.cleaned_data["products"])
+
+        messages.success(request, "Recommendations published.")
+        return redirect(f"{reverse('accounts:coach_recommendations')}?stop={selected_stop}")
+
+    return render(request, "accounts/coach_recommendations.html", {
+        "form": form,
+        "challenge_choices": challenge_choices,
+        "selected_stop": selected_stop,
+    })

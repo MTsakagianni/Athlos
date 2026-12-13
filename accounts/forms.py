@@ -8,6 +8,8 @@ from django.contrib.auth.models import User
 
 from .roles import COACH_AND_CATALOGUE, account_role
 
+from shop.models import Product
+
 
 class ShopPasswordValidator:
     """Require letters, numbers and a special character."""
@@ -162,3 +164,34 @@ class AdminUserEditForm(ProfileForm):
             coerce=lambda value: value == "active",
         )
         self.initial["is_active"] = "active" if self.instance.is_active else "inactive"
+
+class ChallengeRecommendationForm(forms.Form):
+    stop_number = forms.TypedChoiceField(label="Challenge", coerce=int)
+    products = forms.ModelMultipleChoiceField(
+        label="Products",
+        queryset=Product.objects.none(),
+        widget=forms.CheckboxSelectMultiple,
+    )
+    note = forms.CharField(
+        label="Coach’s note",
+        max_length=400,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+    )
+
+
+    def __init__(self, *args, challenges, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["stop_number"].choices = [
+            (number, title)
+            for number, (title, _) in enumerate(challenges, start=1)
+        ]
+        self.fields["products"].queryset = Product.objects.filter(
+            is_active=True,
+        ).order_by("name", "pk")
+
+    def clean_products(self):
+        products = self.cleaned_data["products"]
+        if not 1 <= len(products) <= 3:
+            raise forms.ValidationError("Choose between one and three products.")
+        return products

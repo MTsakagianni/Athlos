@@ -1,0 +1,15 @@
+{% url 'accounts:coach_dashboard' as messages_url %}
+{% url 'accounts:coach_recommendations' as recommendations_url %}
+
+<nav class="account-nav mb-4" aria-label="Coach Workspace">
+    <a class="account-nav__link"
+       href="{{ messages_url }}"
+       {% if request.path == messages_url %}aria-current="page"{% endif %}>
+        Messages
+    </a>
+    <a class="account-nav__link"
+       href="{{ recommendations_url }}"
+       {% if request.path == recommendations_url %}aria-current="page"{% endif %}>
+        Challenge recommendations
+    </a>
+</nav>

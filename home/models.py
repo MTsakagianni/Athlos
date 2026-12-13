@@ -60,3 +60,18 @@ class ChallengeProgress(models.Model):
                 name="home_unique_user_challenge_progress",
             ),
         ]
+
+class ChallengeRecommendation(models.Model):
+    stop_number = models.PositiveSmallIntegerField(unique=True)
+    products = models.ManyToManyField(
+        "shop.Product",
+        related_name="challenge_recommendations",
+    )
+    note = models.CharField(max_length=400, blank=True)
+    coach = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="published_challenge_recommendations",
+    )
+    updated_at = models.DateTimeField(auto_now=True)

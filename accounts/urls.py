@@ -183,6 +183,11 @@ urlpatterns = [
         name="coach_dashboard",
     ),
     path(
+        "coach/recommendations/",
+        views.coach_recommendations,
+        name="coach_recommendations",
+    ),
+    path(
         "coach/messages/<int:question_id>/reply/",
         views.reply_to_coach_question,
         name="reply_to_coach_question",

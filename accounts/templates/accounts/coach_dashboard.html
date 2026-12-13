@@ -11,6 +11,7 @@
 <section class="container account-page" aria-labelledby="coach-title">
     <header class="account-panel__header">
         <h1 id="coach-title">Coach Workspace</h1>
+            {% include "includes/coach_nav.html" %}
         <p>Your expertise. Their next ATHLOS.</p>
     </header>
 
@@ -20,6 +21,19 @@
 
     <section class="my-4" aria-labelledby="coach-inbox-title">
     <h2 id="coach-inbox-title">Messages</h2>
+
+        <nav class="d-flex flex-wrap gap-2 my-3" aria-label="Message status">
+        <a class="btn {% if not show_answered %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="{% url 'accounts:coach_dashboard' %}"
+           {% if not show_answered %}aria-current="page"{% endif %}>
+            Awaiting reply ({{ awaiting_count }})
+        </a>
+        <a class="btn {% if show_answered %}btn-primary{% else %}btn-outline-primary{% endif %}"
+           href="{% url 'accounts:coach_dashboard' %}?status=answered"
+           {% if show_answered %}aria-current="page"{% endif %}>
+            Answered ({{ answered_count }})
+        </a>
+    </nav>
 
     {% for question in coach_questions %}
     <article class="border-bottom py-3">
@@ -53,9 +67,13 @@
             </form>
         {% endif %}
     </article>
-    
+
     {% empty %}
-    <p>No messages yet.</p>
+        {% if show_answered %}
+        <p>No answered messages yet.</p>
+    {% else %}
+        <p>No messages awaiting a reply.</p>
+    {% endif %}
     {% endfor %}
 </section>
 

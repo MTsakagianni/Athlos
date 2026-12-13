@@ -84,6 +84,34 @@
             Watch on YouTube <span class="visually-hidden">(opens in a new tab)</span>
         </a>
         {% endif %}
+
+                {% if stop.recommended_products %}
+        <section class="mt-4 pt-3 border-top"
+                 aria-labelledby="coach-picks-{{ forloop.counter }}">
+            <h3 id="coach-picks-{{ forloop.counter }}">Recommended by your coach</h3>
+
+            {% if stop.recommendation_note %}
+                <p>{{ stop.recommendation_note|linebreaksbr }}</p>
+            {% endif %}
+
+            <ul class="row g-2 list-unstyled mb-0">
+                {% for product in stop.recommended_products %}
+                    <li class="col-12 col-sm-6">
+                        <a class="d-flex align-items-center gap-2 h-100 p-2 border rounded text-white"
+                           href="{% url 'shop:product_detail' product.slug %}">
+                            {% if product.image_url %}
+                                <img class="flex-shrink-0 object-fit-contain"
+                                     src="{{ product.image_url }}"
+                                     width="56" height="56" alt="" loading="lazy">
+                            {% endif %}
+                            <span>{{ product.name }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endif %}
+        
         {% if user.is_authenticated %}
 <form method="post"
       action="{% url 'home:ask_coach' forloop.counter %}"
