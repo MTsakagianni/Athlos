@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from shop.models import Brand, Category, Product, ProductVariant
@@ -120,3 +120,23 @@ class CartTests(TestCase):
         }, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response.status_code, 400)
         self.assertEqual(self.client.session["shopping_cart"], {})
+
+
+    @override_settings(DEBUG=False)
+    def test_guest_checkout_login_renders_without_password_reset_route(self):
+        self.add_item()
+        checkout_url = reverse("cart:checkout")
+
+        response = self.client.get(checkout_url, {"account": "login"})
+        self.assertContains(response, "Log in and continue")
+        self.assertNotContains(response, "Forgot password?")
+
+        response = self.client.post(checkout_url, {
+            "account_action": "login",
+            "username": "nonexistent-user",
+            "password": "invalid-password",
+        })
+        self.assertContains(response, "Log in and continue")
+        self.assertNotContains(response, "Forgot password?")
+        self.assertTrue(response.context["account_form"].non_field_errors())
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
