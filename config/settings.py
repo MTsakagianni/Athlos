@@ -154,6 +154,12 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
 if not DEBUG:
     WHITENOISE_ROOT = BASE_DIR / "public"
+
+if render_hostname and not DEBUG:
+    STORAGES = {
+        "default": {"BACKEND": "shop.uploaded_images.CatalogueImageStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 # Shared static files used across the website.
 STATICFILES_DIRS = [
     BASE_DIR / "static",

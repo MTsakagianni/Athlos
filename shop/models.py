@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.db import IntegrityError, models, router, transaction
 from django.utils.text import slugify
 from django.core.exceptions import ValidationError
@@ -424,3 +426,10 @@ class ProductReview(models.Model):
                 name="product_review_rating_between_1_and_5",
             ),
         ]
+
+class UploadedProductImage(models.Model):
+    """Store image bytes independently of Render's temporary filesystem."""
+
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=32)

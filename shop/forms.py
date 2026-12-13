@@ -103,6 +103,11 @@ class ProductForm(forms.ModelForm):
         ]
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
+def validate_catalogue_upload_size(upload):
+    if upload.size > 5 * 1024 * 1024:
+        raise forms.ValidationError("Choose an image up to 5 MB.")
+
+
 class ProductImageForm(forms.ModelForm):
     class Meta:
         model = ProductImage
@@ -281,3 +286,7 @@ class VariantTypeForm(forms.ModelForm):
 class ProductReviewForm(forms.Form):
     rating = forms.IntegerField(min_value=1, max_value=5)
     body = forms.CharField(max_length=2000, widget=forms.Textarea)
+
+# Only catalogue image uploads use the deployment database storage.
+for catalogue_form in (ProductImageForm, VariantMainPhotoForm, ProductVariantForm):
+    catalogue_form.base_fields["image"].validators.append(validate_catalogue_upload_size)

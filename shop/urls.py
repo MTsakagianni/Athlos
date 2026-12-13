@@ -1,10 +1,12 @@
 from django.urls import path
 
 from . import views
+from .uploaded_images import uploaded_product_image
 
 app_name = "shop"
 
 urlpatterns = [
+    path("uploaded-images/<uuid:image_id>/", uploaded_product_image, name="uploaded_product_image"),
     path("", views.product_list, name="product_list"),
     path("favourites/", views.favourite_list, name="favourites"),
     path(
