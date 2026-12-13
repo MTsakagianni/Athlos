@@ -216,6 +216,12 @@
 
         const series = chartSnapshot[activeMetric];
         const isRevenue = activeMetric === "revenue";
+        const palette = getComputedStyle(canvas);
+        const chartColor = palette.getPropertyValue(
+            isRevenue ? "--analytics-chart-revenue" : "--analytics-chart-orders"
+        ).trim() || metric.color;
+        const tickColor = palette.getPropertyValue("--analytics-chart-tick").trim() || "#666";
+        const gridColor = palette.getPropertyValue("--analytics-chart-grid").trim() || "rgba(0, 0, 0, 0.1)";
 
         salesChart?.destroy();
         section.hidden = false;
@@ -227,8 +233,8 @@
                 datasets: [{
                     label: metric.label,
                     data: series.values,
-                    borderColor: metric.color,
-                    backgroundColor: isRevenue ? "#c81e6520" : metric.color,
+                    borderColor: chartColor,
+                    backgroundColor: isRevenue ? chartColor + "20" : chartColor,
                     fill: isRevenue,
                     borderWidth: 2,
                     borderRadius: 3,
@@ -243,23 +249,25 @@
                     x: {
                         grid: { display: false },
                         ticks: {
-        maxTicksLimit: 7,
-        maxRotation: 0,
-        callback(value) {
-            const date = this.getLabelForValue(value);
-            return new Intl.DateTimeFormat("en-GB", {
-                day: "numeric",
-                month: "short",
-                timeZone: "UTC",
-            }).format(new Date(`${date}T00:00:00Z`));
-        },
-    },
+                            color: tickColor,
+                            maxTicksLimit: 7,
+                            maxRotation: 0,
+                            callback(value) {
+                                const date = this.getLabelForValue(value);
+                                return new Intl.DateTimeFormat("en-GB", {
+                                    day: "numeric",
+                                    month: "short",
+                                    timeZone: "UTC",
+                                }).format(new Date(`${date}T00:00:00Z`));
+                            },
+                        },
                     },
                     y: {
                         beginAtZero: true,
+                        grid: { color: gridColor },
                         ticks: isRevenue
-                            ? { callback: value => euros.format(value) }
-                            : { precision: 0 },
+                            ? { color: tickColor, callback: value => euros.format(value) }
+                            : { color: tickColor, precision: 0 },
                     },
                 },
             },
@@ -351,6 +359,11 @@
     analyticsForm.addEventListener("submit", event => {
         event.preventDefault();
         loadSales();
+    });
+
+    // Redraw from the existing data when the theme changes.
+    document.addEventListener("athlos:themechange", () => {
+        if (chartSnapshot) renderMetricChart();
     });
 
     loadSales();

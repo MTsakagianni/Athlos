@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"{% if request.resolver_match.view_name == "home:my_athlos" %} data-theme-route{% else %} data-theme-page{% endif %}>
 
 <head>
     <meta charset="UTF-8">
@@ -28,6 +28,8 @@
         integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"
         defer></script>
     <script src="{% static 'js/navigation.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'css/header-theme.css' %}?v=admin-theme-1">
+    <script src="{% static 'js/header-theme.js' %}?v=admin-theme-1" defer></script>
 </head>
 
 <body>
