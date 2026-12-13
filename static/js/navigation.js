@@ -77,25 +77,3 @@
         });
     }
 })();
-
-(() => {
-    const home = document.querySelector('.site-navigation a[aria-current="page"]');
-    const myAthlos = document.querySelector("#nav-my-athlos");
-
-    if (!home || !myAthlos || home.pathname !== myAthlos.pathname) return;
-
-    function updateHomeNavigation() {
-        const onMyAthlos = window.location.hash === myAthlos.hash;
-
-        if (onMyAthlos) {
-            home.removeAttribute("aria-current");
-            myAthlos.setAttribute("aria-current", "location");
-        } else {
-            home.setAttribute("aria-current", "page");
-            myAthlos.removeAttribute("aria-current");
-        }
-    }
-
-    updateHomeNavigation();
-    window.addEventListener("hashchange", updateHomeNavigation);
-})();

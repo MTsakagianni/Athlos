@@ -74,7 +74,8 @@
                     </li>
 
                     <li class="nav-item">
-                        <a id="nav-my-athlos" class="nav-link" href="{% url 'home:index' %}#my-athlos">
+                        <a class="nav-link" href="{% url 'home:my_athlos' %}"
+                           {% if request.resolver_match.view_name == "home:my_athlos" %}aria-current="page"{% endif %}>
                             My ATHLOS
                         </a>
                     </li>
@@ -107,18 +108,20 @@
                     </a>
                 </li>
 
-                <li class="nav-item" data-theme-control hidden>
-                    <button class="nav-link site-navigation__icon site-navigation__theme"
-                            type="button" aria-label="Dark mode" aria-pressed="false"
-                            data-theme-toggle>
-                        <svg width="22" height="22" viewBox="0 0 24 24"
-                             fill="none" stroke="currentColor" stroke-width="1.5"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true" focusable="false">
-                            <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"></path>
-                        </svg>
-                    </button>
-                </li>
+                {% if request.resolver_match.view_name != "home:my_athlos" %}
+                    <li class="nav-item" data-theme-control hidden>
+                        <button class="nav-link site-navigation__icon site-navigation__theme"
+                                type="button" aria-label="Dark mode" aria-pressed="false"
+                                data-theme-toggle>
+                            <svg width="22" height="22" viewBox="0 0 24 24"
+                                 fill="none" stroke="currentColor" stroke-width="1.5"
+                                 stroke-linecap="round" stroke-linejoin="round"
+                                 aria-hidden="true" focusable="false">
+                                <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"></path>
+                            </svg>
+                        </button>
+                    </li>
+                {% endif %}
 
                 <li class="nav-item dropdown">
     <button
