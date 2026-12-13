@@ -34,7 +34,7 @@
 }
 .shop-footer__links { display: grid; gap: 0.8rem; font-size: 0.875rem; }
 .site-footer--shop .shop-footer__links a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-.shop-footer__pending { color: rgb(255 255 255 / 75%); }
+.shop-footer__pending { color: #fff; }
 .shop-footer__socials { display: flex; gap: 0.65rem; }
 .shop-footer__socials a {
     display: flex;
