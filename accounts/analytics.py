@@ -150,8 +150,16 @@ def dashboard_data(request):
         .order_by("day")
     )
 
+    # Use the same category tree for views and sales under the selected filter.
+    category_views = CategoryView.objects.filter(
+        created_at__date__range=(start, end),
+    )
+
+    if category is not None:
+        category_views = category_views.filter(selected_categories)
+
     most_viewed_categories = (
-        CategoryView.objects.filter(created_at__date__range=(start, end))
+        category_views
         .values("category_id", "category__name")
         .annotate(views=Count("pk"))
         .order_by("-views", "category__name", "category_id")[:5]

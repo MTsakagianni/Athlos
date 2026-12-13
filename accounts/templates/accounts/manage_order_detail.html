@@ -13,74 +13,79 @@
         <time datetime="{{ order.created_at|date:'c' }}">
             {{ order.created_at|date:"j M Y, H:i" }}
         </time>
-        {% if order.user_id %} · @{{ order.user.username }}
-        {% else %} · No linked account{% endif %}
+        {% if show_customer_details %}
+            {% if order.user_id %} · @{{ order.user.username }}
+            {% else %} · No linked account{% endif %}
+        {% endif %}
     </p>
 </header>
 
-<div class="row g-3 mb-4">
-    <section class="col-md-6">
-        <div class="admin-panel p-3 h-100">
-            <h2 class="h4">Customer</h2>
-            <dl class="mb-0">
-                {% for label, value in contact %}
-                    <dt>{{ label }}</dt>
-                    <dd>{{ value }}</dd>
-                {% empty %}
-                    <dd>Contact details were not recorded for this order.</dd>
-                {% endfor %}
-            </dl>
-        </div>
-    </section>
-
-    <section class="col-md-6">
-        <div class="admin-panel p-3 h-100">
-            <h2 class="h4">Delivery</h2>
-            <dl class="mb-0">
-                {% for label, value in delivery %}
-                    <dt>{{ label }}</dt>
-                    <dd>{{ value }}</dd>
-                {% empty %}
-                    <dd>Delivery details were not recorded for this order.</dd>
-                {% endfor %}
-            </dl>
-        </div>
-    </section>
-
-    {% if billing %}
+{% if show_customer_details %}
+    <div class="row g-3 mb-4">
         <section class="col-md-6">
             <div class="admin-panel p-3 h-100">
-                <h2 class="h4">Billing address</h2>
+                <h2 class="h4">Customer</h2>
                 <dl class="mb-0">
-                    {% for label, value in billing %}
+                    {% for label, value in contact %}
                         <dt>{{ label }}</dt>
                         <dd>{{ value }}</dd>
+                    {% empty %}
+                        <dd>Contact details were not recorded for this order.</dd>
                     {% endfor %}
                 </dl>
             </div>
         </section>
-    {% endif %}
 
-    <section class="col-md-6">
-        <div class="admin-panel p-3 h-100">
-            <h2 class="h4">Order total</h2>
-            <dl class="mb-0">
-                <dt>Payment method</dt>
-                <dd>{{ payment_label }}</dd>
-                <dt>Delivery fee</dt>
-                <dd>
-                    {% if delivery_fee != None %}
-                        €{{ delivery_fee|floatformat:2 }}
-                    {% else %}
-                        Not recorded
-                    {% endif %}
-                </dd>
-                <dt>Total</dt>
-                <dd class="fw-bold mb-0">€{{ order.total|floatformat:2 }}</dd>
-            </dl>
-        </div>
-    </section>
-</div>
+        <section class="col-md-6">
+            <div class="admin-panel p-3 h-100">
+                <h2 class="h4">Delivery</h2>
+                <dl class="mb-0">
+                    {% for label, value in delivery %}
+                        <dt>{{ label }}</dt>
+                        <dd>{{ value }}</dd>
+                    {% empty %}
+                        <dd>Delivery details were not recorded for this order.</dd>
+                    {% endfor %}
+                </dl>
+            </div>
+        </section>
+
+        {% if billing %}
+            <section class="col-md-6">
+                <div class="admin-panel p-3 h-100">
+                    <h2 class="h4">Billing address</h2>
+                    <dl class="mb-0">
+                        {% for label, value in billing %}
+                            <dt>{{ label }}</dt>
+                            <dd>{{ value }}</dd>
+                        {% endfor %}
+                    </dl>
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="col-md-6">
+            <div class="admin-panel p-3 h-100">
+                <h2 class="h4">Order total</h2>
+                <dl class="mb-0">
+                    <dt>Payment method</dt>
+                    <dd>{{ payment_label }}</dd>
+                    <dt>Delivery fee</dt>
+                    <dd>
+                        {% if delivery_fee != None %}
+                            €{{ delivery_fee|floatformat:2 }}
+                        {% else %}
+                            Not recorded
+                        {% endif %}
+                    </dd>
+                    <dt>Total</dt>
+                    <dd class="fw-bold mb-0">€{{ order.total|floatformat:2 }}</dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+
+{% endif %}
 
 <section aria-labelledby="order-items-heading">
     <h2 id="order-items-heading" class="h4">Items</h2>
@@ -93,8 +98,10 @@
                     <th scope="col">Product</th>
                     <th scope="col">SKU</th>
                     <th scope="col" class="text-end">Qty</th>
-                    <th scope="col" class="text-end">Unit price</th>
-                    <th scope="col" class="text-end">Line total</th>
+                    {% if show_customer_details %}
+                        <th scope="col" class="text-end">Unit price</th>
+                        <th scope="col" class="text-end">Line total</th>
+                    {% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -110,11 +117,13 @@
                         </th>
                         <td>{{ item.sku|default:"—" }}</td>
                         <td class="text-end">{{ item.quantity }}</td>
-                        <td class="text-end text-nowrap">€{{ item.unit_price|floatformat:2 }}</td>
-                        <td class="text-end text-nowrap">€{{ item.line_total|floatformat:2 }}</td>
+                        {% if show_customer_details %}
+                            <td class="text-end text-nowrap">€{{ item.unit_price|floatformat:2 }}</td>
+                            <td class="text-end text-nowrap">€{{ item.line_total|floatformat:2 }}</td>
+                        {% endif %}
                     </tr>
                 {% empty %}
-                    <tr><td colspan="5">No items recorded.</td></tr>
+                    <tr><td colspan="{% if show_customer_details %}5{% else %}3{% endif %}">No items recorded.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

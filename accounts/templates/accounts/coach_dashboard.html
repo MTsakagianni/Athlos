@@ -4,81 +4,87 @@
 {% block title %}Coach Workspace | ATHLOS{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=2">
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=coach-workspace-1">
 {% endblock %}
 
 {% block content %}
 <section class="container account-page" aria-labelledby="coach-title">
-    <header class="account-panel__header">
-        <h1 id="coach-title">Coach Workspace</h1>
-            {% include "includes/coach_nav.html" %}
-        <p>Your expertise. Their next ATHLOS.</p>
-    </header>
+    {% include "includes/coach_header.html" %}
 
-    <p>
-        Signed in as <strong>{{ request.user.username }}</strong>
-    </p>
+    <div class="coach-workspace__body">
+        {% for message in messages %}
+            <p class="mb-3" role="status">{{ message }}</p>
+        {% endfor %}
 
-    <section class="my-4" aria-labelledby="coach-inbox-title">
-    <h2 id="coach-inbox-title">Messages</h2>
+        <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Message status">
+            <a class="btn btn-sm rounded-pill {% if not show_answered %}btn-primary{% else %}btn-outline-primary{% endif %}"
+               href="{% url 'accounts:coach_dashboard' %}"
+               {% if not show_answered %}aria-current="page"{% endif %}>
+                Awaiting reply ({{ awaiting_count }})
+            </a>
+            <a class="btn btn-sm rounded-pill {% if show_answered %}btn-primary{% else %}btn-outline-primary{% endif %}"
+               href="{% url 'accounts:coach_dashboard' %}?status=answered"
+               {% if show_answered %}aria-current="page"{% endif %}>
+                Answered ({{ answered_count }})
+            </a>
+        </nav>
 
-        <nav class="d-flex flex-wrap gap-2 my-3" aria-label="Message status">
-        <a class="btn {% if not show_answered %}btn-primary{% else %}btn-outline-primary{% endif %}"
-           href="{% url 'accounts:coach_dashboard' %}"
-           {% if not show_answered %}aria-current="page"{% endif %}>
-            Awaiting reply ({{ awaiting_count }})
-        </a>
-        <a class="btn {% if show_answered %}btn-primary{% else %}btn-outline-primary{% endif %}"
-           href="{% url 'accounts:coach_dashboard' %}?status=answered"
-           {% if show_answered %}aria-current="page"{% endif %}>
-            Answered ({{ answered_count }})
-        </a>
-    </nav>
+        {% for question in coach_questions %}
+            <article class="account-overview__card mb-3">
+                <h2 class="h4 mb-1">{{ question.challenge_title }}</h2>
+                <p class="small text-body-secondary mb-3">
+                    {{ question.member.username }} · {{ question.created_at|date:"j M Y, H:i" }}
+                </p>
 
-    {% for question in coach_questions %}
-    <article class="border-bottom py-3">
-        <h3 class="h5">{{ question.challenge_title }}</h3>
-        <p class="small text-body-secondary mb-2">
-            {{ question.member.username }} · {{ question.created_at|date:"j M Y, H:i" }}
-        </p>
-        {% if question.body %}
-<p class="mb-2">{{ question.body|linebreaksbr }}</p>
-{% endif %}
+                {% if question.body %}
+                                        <div class="mb-3">
+                        <h3 class="h6 mb-1">Member question</h3>
+                        <p class="mb-0">{{ question.body|linebreaksbr }}</p>
+                    </div>
+                {% endif %}
 
-{% if question.video %}
-<a class="athlos-button athlos-button--outline mt-2"
-   href="{% url 'home:coach_question_video' question.pk %}">
-    Download proof video
-</a>
-{% endif %}
-        {% if question.replied_at %}
-            <div class="mt-3">
-                <h4 class="h6">Coach reply</h4>
-                <p class="mb-0">{{ question.reply|linebreaksbr }}</p>
+                {% if question.video %}
+                    <p class="mb-3">
+                        <a href="{% url 'home:coach_question_video' question.pk %}">
+                            Download proof video
+                        </a>
+                    </p>
+                {% endif %}
+
+                {% if question.replied_at %}
+                                        <div class="coach-workspace__reply">
+                        <div class="d-flex flex-wrap align-items-baseline gap-2 mb-1">
+                            <h3 class="h6 mb-0">Coach reply</h3>
+                            <time class="small text-body-secondary"
+                                  datetime="{{ question.replied_at|date:'c' }}">
+                                {{ question.replied_at|date:"j M Y, H:i" }}
+                            </time>
+                        </div>
+                        <p class="mb-0">{{ question.reply|linebreaksbr }}</p>
+                    </div>
+                {% else %}
+                    <form class="border-top pt-3" method="post"
+                          action="{% url 'accounts:reply_to_coach_question' question.pk %}">
+                        {% csrf_token %}
+                        <label class="form-label fw-semibold" for="coach-reply-{{ question.pk }}">
+                            Your reply
+                        </label>
+                        <textarea class="form-control mb-2" id="coach-reply-{{ question.pk }}"
+                                  name="reply" rows="3" maxlength="1000" required></textarea>
+                        <button class="athlos-button" type="submit">Send reply</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="account-overview__card">
+                {% if show_answered %}
+                    <p class="mb-0">No answered messages yet.</p>
+                {% else %}
+                    <p class="mb-0">No messages awaiting a reply.</p>
+                {% endif %}
             </div>
-        {% else %}
-            <form class="mt-3" method="post"
-                  action="{% url 'accounts:reply_to_coach_question' question.pk %}">
-                {% csrf_token %}
-                <label class="form-label" for="coach-reply-{{ question.pk }}">Your reply</label>
-                <textarea class="form-control mb-2" id="coach-reply-{{ question.pk }}"
-                          name="reply" rows="3" maxlength="1000" required></textarea>
-                <button class="athlos-button" type="submit">Send reply</button>
-            </form>
-        {% endif %}
-    </article>
-
-    {% empty %}
-        {% if show_answered %}
-        <p>No answered messages yet.</p>
-    {% else %}
-        <p>No messages awaiting a reply.</p>
-    {% endif %}
-    {% endfor %}
-</section>
-
-    <a class="athlos-button" href="{% url 'home:index' %}">
-        Back to home
-    </a>
+        {% endfor %}
+    </div>
 </section>
 {% endblock %}

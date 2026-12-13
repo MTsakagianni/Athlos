@@ -5,7 +5,7 @@
 
 {% block extra_css %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=account-overview-1">
+    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=my-athlos-progress-3">
 {% endblock %}
 
 {% block content %}
@@ -24,21 +24,42 @@
 
         {% include "includes/account_nav.html" %}
 
-                <section class="account-overview__card mt-4" aria-labelledby="my-athlos-heading">
-            <h2 id="my-athlos-heading">My ATHLOS</h2>
+                        <section class="account-overview__card mt-4" aria-labelledby="my-athlos-heading">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+                <h2 id="my-athlos-heading" class="mb-0">Your progress</h2>
+                <p class="account-athlos-count mb-0">
+                    <strong>{{ completed_count }} / {{ challenge_count }}</strong>
+                    <span>challenges complete</span>
+                </p>
+            </div>
 
-            <p class="mb-1">
-                {{ completed_count }} of {{ challenge_count }} challenges complete
-            </p>
-            <progress class="w-100 mb-3"
-                      value="{{ completed_count }}" max="{{ challenge_count }}"
-                      aria-label="My ATHLOS progress"></progress>
+                        <div class="account-athlos-stages">
+                {% for group in challenge_groups %}
+                    <section aria-labelledby="account-athlos-stage-{{ forloop.counter }}">
+                        <h3 class="account-athlos-stage__title"
+                            id="account-athlos-stage-{{ forloop.counter }}">
+                            {{ group.title }}
+                        </h3>
+                        <ol class="account-athlos-track{% if group.markers|length == 1 %} account-athlos-track--single{% endif %}"
+                            aria-label="{{ group.title }} progress">
+                            {% for marker in group.markers %}
+                                <li class="account-athlos-track__stop{% if marker.completed %} is-complete{% endif %}"
+                                    title="{{ marker.title }}">
+                                    <span class="visually-hidden">
+                                        {{ marker.title }}{% if marker.completed %}, completed{% else %}, not completed{% endif %}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </section>
+                {% endfor %}
+            </div>
 
-            <h3 class="h5 mb-2">{{ last_challenge_title }}</h3>
-            <a class="athlos-button" href="{{ continue_url }}">
-                Continue My ATHLOS
+            <a class="athlos-button" href="{% url 'home:my_athlos' %}#athlos-route">
+                View challenges
             </a>
-                        {% if unread_reply %}
+
+            {% if unread_reply %}
                 <form class="mt-3" method="post"
                       action="{% url 'accounts:open_my_athlos_reply' unread_reply.pk %}">
                     {% csrf_token %}

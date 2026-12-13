@@ -1,0 +1,108 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}About | ATHLOS{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'home/css/about.css' %}?v=about-coach-social-4">
+{% endblock %}
+
+{% block content %}
+<div class="athlos-about">
+    <section class="container about-section" aria-labelledby="about-title">
+        <h1 id="about-title">The Strong Stuff.</h1>
+        <p class="about-lead">
+            The gear you reach for every session. The fuel you keep stocked.
+            And the training kit that lives in your gym bag.
+            That’s ATHLOS.
+        </p>
+
+        <div class="about-shop">
+            <a class="about-card" href="{% url 'shop:product_list' %}?category=sports-nutrition">
+                <img src="{% static 'home/images/dymatize-iso100-gourmet-chocolate-5lb.webp' %}" alt="">
+                <h2>Sports Nutrition</h2>
+                <p>Protein, creatine and hydration for the way you train.</p>
+            </a>
+
+            <a class="about-card" href="{% url 'shop:product_list' %}?category=training-equipment">
+                <img src="{% static 'home/images/pull_up.png' %}" alt="">
+                <h2>Training Equipment</h2>
+                <p>From your first resistance band to a pull-up bar of your own.</p>
+            </a>
+
+            <a class="about-card" href="{% url 'shop:product_list' %}?category=athlos-originals">
+                <img src="{% static 'home/images/athlos-duffel-football.webp' %}" alt="">
+                <h2>ATHLOS Originals</h2>
+                <p>Our own training apparel, bags and everyday essentials.</p>
+            </a>
+        </div>
+    </section>
+
+    <section class="about-experience" aria-labelledby="about-experience-title">
+        <div class="container about-section">
+            <h2 id="about-experience-title">Yes, we sell protein. But…</h2>
+
+            <p class="about-experience__question">The scoop won’t do the hard part.</p>
+            <p class="about-lead">
+                My ATHLOS puts your strength, endurance and mental stamina to the test
+                across 12 challenges. Our approved ATHLOS coaches are with you along the way,
+                with training plans, gear recommendations and answers when you get stuck.
+                Pick a challenge and track your progress from the Foothills to the Summit.
+            </p>
+
+            <ol class="about-trail">
+                <li>The Foothills</li>
+                <li>The Ascent</li>
+                <li>The Summit</li>
+            </ol>
+
+            <a class="athlos-button about-experience__button" href="{% url 'home:my_athlos' %}">
+                Challenge accepted.
+            </a>
+        </div>
+    </section>
+
+    <section class="container about-section" aria-labelledby="about-coaches-title">
+        <h2 id="about-coaches-title">Meet the Coaches</h2>
+
+        <div class="about-coaches">
+            <article class="about-card about-coach">
+                <img class="about-coach__portrait"
+                     src="{% static 'home/images/coach-dimitris.webp' %}"
+                     alt="Pencil sketch of Coach Dimitris wearing sunglasses"
+                     width="700" height="600" loading="lazy">
+
+                <div class="about-coach__copy">
+                    <h3>Coach Dimitris</h3>
+                    <p class="about-coach__role">Strength Coach</p>
+                    <p>I like confidence. I trust control. Show me what you’ve got when nobody’s watching.</p>
+                    <a class="about-coach__instagram"
+                       href="https://www.instagram.com/dimitrisgatsios11/"
+                       aria-label="Coach Dimitris on Instagram">
+                        <img src="{% static 'images/footer/instagram.svg' %}" width="22" height="22" alt="">
+                    </a>
+                </div>
+            </article>
+
+            <article class="about-card about-coach">
+                <img class="about-coach__portrait"
+                     src="{% static 'home/images/coach-el-professor.webp' %}"
+                     alt="Pencil sketch of Coach El Professor wearing glasses"
+                     width="700" height="600" loading="lazy">
+
+                <div class="about-coach__copy">
+                    <h3>Coach El Professor</h3>
+                    <p class="about-coach__role">Speed &amp; Endurance Coach</p>
+                    <p>You went out fast. Bold opening statement. Now let’s see if you can defend it.</p>
+                    <a class="about-coach__instagram"
+                       href="https://www.instagram.com/lmageiros/"
+                       aria-label="Coach El Professor on Instagram">
+                        <img src="{% static 'images/footer/instagram.svg' %}" width="22" height="22" alt="">
+                    </a>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>
+{% endblock %}

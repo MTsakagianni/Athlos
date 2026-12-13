@@ -15,12 +15,32 @@
      height="114"
      alt="">
 </header>
-<div class="admin-cards">
-    {% include "accounts/includes/administration_card.html" with link="accounts:manage_products" title="Products" description="Manage the catalogue, prices and stock." %}
-    {% include "accounts/includes/administration_card.html" with link="accounts:manage_categories" title="Categories" description="Organise products into categories and subcategories." %}
-    {% include "accounts/includes/administration_card.html" with link="accounts:manage_brands" title="Brands" description="Manage the brands in the catalogue." %}
-    {% include "accounts/includes/administration_card.html" with link="accounts:manage_variant_types" title="Variant Types" description="Define option types such as Material." %}
-    {% if show_user_management %}
-    {% include "accounts/includes/administration_card.html" with link="accounts:manage_users" title="Users" description="Manage accounts and assign ATHLOS roles." %}
+{% if show_order_management or show_analytics or show_user_management %}
+    <section class="mb-4" aria-labelledby="admin-business-heading">
+        <h2 class="h5 mb-3" id="admin-business-heading">Business</h2>
+
+        <div class="admin-cards">
+            {% if show_order_management %}
+                {% include "accounts/includes/administration_card.html" with link="accounts:manage_orders" title="Orders" description="View orders and their items." %}
+            {% endif %}
+            {% if show_analytics %}
+                {% include "accounts/includes/administration_card.html" with link="accounts:analytics" title="Analytics" description="View sales and catalogue performance." %}
+            {% endif %}
+            {% if show_user_management %}
+                {% include "accounts/includes/administration_card.html" with link="accounts:manage_users" title="Users" description="Manage accounts and assign ATHLOS roles." %}
+            {% endif %}
+        </div>
+    </section>
 {% endif %}
+
+<section aria-labelledby="admin-catalogue-heading">
+    <h2 class="h5 mb-3" id="admin-catalogue-heading">Catalogue</h2>
+
+    <div class="admin-cards">
+        {% include "accounts/includes/administration_card.html" with link="accounts:manage_products" title="Products" description="Manage the catalogue, prices and stock." %}
+        {% include "accounts/includes/administration_card.html" with link="accounts:manage_categories" title="Categories" description="Organise products into categories and subcategories." %}
+        {% include "accounts/includes/administration_card.html" with link="accounts:manage_brands" title="Brands" description="Manage the brands in the catalogue." %}
+        {% include "accounts/includes/administration_card.html" with link="accounts:manage_variant_types" title="Variant Types" description="Define option types such as Material." %}
+    </div>
+</section>
 {% endblock %}

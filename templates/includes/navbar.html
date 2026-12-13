@@ -80,10 +80,17 @@
                     </li>
 
                     <li class="nav-item">
-                        <span class="nav-link disabled" aria-disabled="true">
-                            About
-                        </span>
+                        <a class="nav-link" href="{% url 'home:about' %}"
+   {% if request.resolver_match.view_name == "home:about" %}aria-current="page"{% endif %}>
+    About
+</a>
                     </li>
+                    <li class="nav-item">
+    <a class="nav-link" href="{% url 'home:contact' %}"
+       {% if request.resolver_match.view_name == "home:contact" %}aria-current="page"{% endif %}>
+        Contact
+    </a>
+</li>
                 </ul>
             </div>
 
@@ -181,6 +188,7 @@
                   <a class="nav-link site-navigation__icon"
    href="{% url 'cart:detail' %}"
    aria-label="Shopping cart"
+   aria-describedby="cart-count-description"
    {% if request.resolver_match.view_name == "cart:detail" %}
        aria-current="page"
    {% elif request.resolver_match.view_name != "cart:checkout" and request.resolver_match.view_name != "cart:card_payment" %}
@@ -194,7 +202,7 @@
         <path d="M5 7h14l1 14H4L5 7z"></path>
         <path d="M8 8V6a4 4 0 0 1 8 0v2"></path>
     </svg>
-    <span class="cart-badge" data-cart-badge>
+    <span class="cart-badge" id="cart-count-description" data-cart-badge>
         {% if cart_quantity %}
         <span class="cart-badge__number" aria-hidden="true">
             {{ cart_quantity }}

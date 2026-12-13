@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Contact | ATHLOS{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'home/css/contact.css' %}">
+    <script src="{% static 'home/js/contact.js' %}?v=local-scope-1" defer></script>
+{% endblock %}
+
+{% block content %}
+<section class="container athlos-contact" aria-labelledby="contact-title">
+    <h1 id="contact-title">Let’s talk ATHLOS.</h1>
+    <p class="contact-intro">
+        Questions about gear, orders or your next challenge? We’re here to help.
+    </p>
+
+    <div class="contact-grid">
+        <section class="contact-panel" aria-labelledby="contact-form-title">
+            <h2 id="contact-form-title">Send us a message</h2>
+            <p id="contact-demo-note">Demo form · Shows a confirmation on this page.</p>
+
+            {% if submitted %}
+                <dialog class="contact-confirmation" id="contact-confirmation"
+                        aria-labelledby="contact-confirmation-title">
+                    <h2 id="contact-confirmation-title">Your message details</h2>
+                    <p>Demo submission complete.</p>
+
+                    <dl>
+                        <dt>Name</dt>
+                        <dd>{{ submitted_details.name }}</dd>
+
+                        <dt>Email</dt>
+                        <dd>{{ submitted_details.email }}</dd>
+
+                        <dt>Subject</dt>
+                        <dd>{{ submitted_details.subject }}</dd>
+
+                        <dt>Message</dt>
+                        <dd>{{ submitted_details.message|linebreaksbr }}</dd>
+                    </dl>
+
+                    <form method="dialog">
+                        <button type="submit" class="athlos-button" autofocus>OK</button>
+                    </form>
+                </dialog>
+            {% endif %}
+
+            <form method="post" class="contact-form" aria-describedby="contact-demo-note">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="contact-field{% if field.name == 'subject' or field.name == 'message' %} contact-field--wide{% endif %}">
+                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+
+                <div class="contact-field--wide">
+                    <button class="athlos-button" type="submit">Send message</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="contact-panel contact-panel--map" aria-labelledby="contact-map-title">
+            <h2 id="contact-map-title">Find us by the river</h2>
+            <p>Acheron Springs · Glyki, Epirus</p>
+
+            <iframe
+                class="contact-map"
+                title="Map of Acheron Springs near Glyki, Epirus"
+                src="https://maps.google.com/maps?q=Acheron%20Springs%2C%20Glyki%2C%20Epirus&amp;z=15&amp;output=embed"
+                loading="lazy"
+                allowfullscreen>
+            </iframe>
+
+            <a class="athlos-button athlos-button--outline d-inline-flex align-items-center gap-2"
+               href="https://www.instagram.com/acheronsprings/"
+               target="_blank" rel="noopener noreferrer">
+                <img class="contact-instagram-icon"
+                     src="{% static 'images/footer/instagram.svg' %}"
+                     width="20" height="20" alt="">
+                Acheron Springs on Instagram
+            </a>
+        </section>
+    </div>
+</section>
+{% endblock %}

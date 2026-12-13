@@ -6,7 +6,7 @@
 {% block extra_css %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=timeline-1">
-<script src="{% static 'home/js/my-athlos.js' %}?v=coach-reply-1" defer></script>
+<script src="{% static 'home/js/my-athlos.js' %}?v=final-fixes-1" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -111,7 +111,7 @@
             </ul>
         </section>
         {% endif %}
-        
+
         {% if user.is_authenticated %}
 <form method="post"
       action="{% url 'home:ask_coach' forloop.counter %}"

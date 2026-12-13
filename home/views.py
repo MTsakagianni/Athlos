@@ -22,6 +22,8 @@ from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import ContactForm
+
 # Curated coursework selection: preserve the chosen products and display order.
 SPORTS_BEST_SELLERS = (
     ("optimum-nutrition-gold-standard-100-whey", "ON-GSW-CHO-900", "Gold Standard 100% Whey", "whey"),
@@ -122,6 +124,19 @@ def originals_featured_products():
             "price": variant.effective_price if variant else product.price,
         })
     return cards
+
+def about(request):
+    return render(request, "home/about.html")
+
+def contact(request):
+    form = ContactForm(request.POST if request.method == "POST" else None)
+    submitted = form.is_valid()
+
+    return render(request, "home/contact.html", {
+        "form": ContactForm() if submitted else form,
+        "submitted": submitted,
+        "submitted_details": form.cleaned_data if submitted else None,
+    })
 
 
 def index(request):

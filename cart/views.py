@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -75,9 +76,14 @@ def cart_add(request, product_id):
                 status=400,
             )
 
+        # Reuse the Django drawer template for both full pages and AJAX adds.
         return JsonResponse({
             "ok": True,
             "cart_quantity": len(cart),
+            "mini_cart_html": render_to_string(
+                "cart/mini_cart.html",
+                request=request,
+            ),
         })
 
     if error_message:
@@ -110,8 +116,7 @@ def _place_checkout_order(request, cart, rows, details, token):
     customer = request.user if request.user.is_authenticated else None
     delivery_fee = CheckoutDeliveryForm.DELIVERY_FEES[details["delivery_method"]]
 
-
-
+    # The checkout token makes a retry reuse the same order and its line items.
     with transaction.atomic():
         order, created = Order.objects.get_or_create(
             checkout_token=token,
@@ -201,7 +206,6 @@ def _checkout_account(request, rows, cart_total):
     })
 
 
-
 @require_http_methods(["GET", "POST"])
 def checkout(request):
     cart = Cart(request)
@@ -272,7 +276,6 @@ def checkout(request):
     })
 
 
-
 @require_http_methods(["GET", "POST"])
 def card_payment(request):
     pending = request.session.get("pending_card_checkout") or {}
@@ -306,7 +309,6 @@ def card_payment(request):
         "checkout_token": token,
         "payment_total": cart.get_total(rows) + delivery_fee,
     })
-
 
 
 def _order_item_variant(item):

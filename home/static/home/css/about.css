@@ -1,0 +1,257 @@
+.about-section {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.athlos-about h1,
+.athlos-about h2,
+.athlos-about h3 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.athlos-about h1 {
+    font-size: clamp(3.25rem, 8vw, 7rem);
+    text-transform: uppercase;
+}
+
+.athlos-about h2 {
+    font-size: clamp(2.25rem, 4vw, 4rem);
+}
+
+.about-lead {
+    max-width: 62ch;
+    margin-block: 1rem 2rem;
+    font-size: 1.125rem;
+}
+
+.about-shop,
+.about-coaches {
+    display: grid;
+    gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.about-shop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.about-coaches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 1.5rem 2rem;
+}
+
+.about-card {
+    display: block;
+    padding: 1.25rem;
+    border: 1px solid var(--athlos-border);
+}
+
+.about-shop > a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.about-shop > a:hover {
+    color: var(--athlos-blue);
+    border-color: var(--athlos-blue);
+}
+
+.about-card img {
+    display: block;
+    width: 100%;
+    height: clamp(12rem, 24vw, 18rem);
+    margin-bottom: 1.25rem;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+.about-card h2,
+.about-card h3,
+.about-example h3 {
+    font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+}
+
+.about-shop p {
+    margin-bottom: 0;
+}
+
+.about-experience {
+    color: #fff;
+    background: #101013;
+}
+
+.about-experience #about-experience-title,
+.athlos-about #about-coaches-title {
+    font-size: clamp(2.75rem, 6vw, 5.5rem);
+    text-transform: uppercase;
+}
+
+.about-experience__question {
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+}
+
+.about-experience .about-lead {
+    margin-top: .5rem;
+}
+
+.about-trail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 46rem;
+    margin: 2rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-trail::before {
+    position: absolute;
+    top: .375rem;
+    inset-inline: calc(100% / 6);
+    height: 2px;
+    background: var(--athlos-pink);
+    content: "";
+}
+
+.about-trail li {
+    position: relative;
+    padding: 1.4rem .25rem 0;
+    text-align: center;
+    font-weight: 700;
+}
+
+.about-trail li::before {
+    position: absolute;
+    top: .0625rem;
+    left: 50%;
+    width: .75rem;
+    height: .75rem;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--athlos-pink);
+    content: "";
+}
+
+.about-experience__button {
+    border-color: var(--athlos-pink);
+    background-color: var(--athlos-pink);
+    color: #101013;
+    text-transform: uppercase;
+}
+
+.about-experience__button:hover {
+    border-color: #ff75a9;
+    background-color: #ff75a9;
+    color: #101013;
+}
+
+.about-experience__actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.about-experience .about-experience__button {
+    display: block;
+    width: fit-content;
+    margin-inline-start: auto;
+}
+
+.about-coaches .about-card {
+    padding: 0;
+}
+
+.about-coach-portrait {
+    aspect-ratio: 7 / 6;
+    background-image: url("../images/athlos-coach-sketches.png");
+    background-repeat: no-repeat;
+    background-size: 219.43% auto;
+}
+
+.about-coach-portrait--strength {
+    background-position: 6.46% 45.75%;
+}
+
+.about-coach-portrait--endurance {
+    background-position: 93.78% 45.75%;
+}
+
+.about-coach-copy {
+    padding: 1.25rem;
+}
+
+.about-coach-copy p {
+    margin-bottom: 0;
+}
+
+.athlos-about #about-coaches-title {
+    font-size: clamp(2.75rem, 6vw, 5.5rem);
+    text-transform: uppercase;
+}
+
+.about-coaches .about-coach {
+    padding: 0;
+}
+
+.about-coach .about-coach__portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    mix-blend-mode: normal;
+}
+
+.about-coach__copy {
+    padding: 1.25rem;
+}
+
+.about-coach__copy p {
+    margin-bottom: 0;
+}
+
+.about-coach__instagram {
+    display: inline-block;
+    margin-top: .75rem;
+    color: var(--athlos-blue);
+}
+
+.about-coaches {
+    max-width: 58rem;
+}
+
+.about-coach__instagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-top: .5rem;
+    margin-inline-start: auto;
+    border: 1px solid var(--athlos-pink);
+    border-radius: 50%;
+}
+
+.about-coach__instagram img {
+    display: none;
+}
+
+.about-coach__instagram::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background-color: var(--athlos-pink);
+    mask: url("../../images/footer/instagram.svg") center / contain no-repeat;
+}
+
+.about-coach__instagram:hover,
+.about-coach__instagram:focus-visible {
+    border-color: var(--athlos-blue);
+}
+
+.about-coach__copy .about-coach__role {
+    margin: 0 0 .65rem;
+    color: #a32058;
+    font-size: .875rem;
+    font-weight: 700;
+}

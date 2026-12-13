@@ -1184,6 +1184,7 @@
     color: #111318;
 }
 
+.shop-categories > a[aria-current="page"],
 .shop-categories .shop-categories__parent-active {
     color: #244bff;
 }

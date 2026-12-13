@@ -1,69 +1,126 @@
 {% extends "layout.html" %}
-
 {% load static %}
 
 {% block title %}Challenge recommendations | ATHLOS{% endblock %}
 
 {% block extra_css %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=2">
-    <script src="{% static 'accounts/js/coach-recommendations.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=coach-recommendations-4">
+    <script src="{% static 'accounts/js/coach-recommendations.js' %}?v=6" defer></script>
 {% endblock %}
 
 {% block content %}
-<section class="container py-5" aria-labelledby="coach-recommendations-title">
-    <h1 id="coach-recommendations-title">Challenge recommendations</h1>
-        {% include "includes/coach_nav.html" %}
+<section class="container account-page" aria-labelledby="coach-title">
+    <div class="w-100">
+        {% include "includes/coach_header.html" with coach_header_image="accounts/images/challenge-recommendations-sled.webp" %}
 
-    {% for message in messages %}
-        <p class="mt-3" role="status">{{ message }}</p>
-    {% endfor %}
+        <div class="coach-workspace__body coach-workspace__body--recommendations">
+            {% for message in messages %}
+                <p class="mb-3" role="status">{{ message }}</p>
+            {% endfor %}
 
-        <form class="mt-4 d-flex flex-wrap align-items-end gap-2" method="get">
-        <div>
-            <label class="form-label" for="recommendation-challenge">Challenge</label>
-            <select class="form-select" id="recommendation-challenge" name="stop">
-                {% for number, title in challenge_choices %}
-                    <option value="{{ number }}" {% if number == selected_stop %}selected{% endif %}>
-                        {{ title }}
-                    </option>
-                {% endfor %}
-            </select>
-        </div>
-        <button class="btn btn-outline-primary" type="submit">Open challenge</button>
-    </form>
+            <div class="account-overview__card">
+                <form class="d-flex flex-wrap align-items-end gap-2 pb-3 border-bottom" method="get">
+                    <div>
+                        <label class="form-label coach-section-title" for="recommendation-challenge">Challenge</label>
+                        <select class="form-select" id="recommendation-challenge" name="stop">
+                            {% for number, title in challenge_choices %}
+                                <option value="{{ number }}" {% if number == selected_stop %}selected{% endif %}>
+                                    {{ title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-outline-primary" type="submit">Open challenge</button>
+                </form>
 
-    <form class="mt-4" method="post">
-        {% csrf_token %}
-        {{ form.stop_number.as_hidden }}
-        {{ form.stop_number.errors }}
+                                <form class="coach-recommendation-editor mt-3" method="post">
+                    {% csrf_token %}
+                    {{ form.stop_number.as_hidden }}
+                    {{ form.stop_number.errors }}
 
-                <fieldset class="mb-3">
-            <legend class="h5">Products</legend>
-            <label class="form-label" for="coach-product-search">Search products</label>
-            <input class="form-control mb-2" id="coach-product-search"
-                   type="search" autocomplete="off">
+                    <div class="coach-recommendation-editor__columns">
+                        <fieldset class="coach-recommendation-editor__search">
+                            <legend class="coach-section-title">Find products</legend>
 
-            <p class="small mb-2" id="coach-product-count" aria-live="polite">
-                Choose up to 3 products.
-            </p>
+                            <div class="row g-2 mb-2">
+                                <div class="col-sm-7">
+                                    <label class="form-label fw-semibold" for="coach-product-search">
+                                        Search products
+                                    </label>
+                                    <input class="form-control" id="coach-product-search"
+                                           type="search" autocomplete="off"
+                                           placeholder="Search by product name">
+                                </div>
+                                <div class="col-sm-5">
+                                    <label class="form-label fw-semibold" for="coach-product-category">
+                                        Category
+                                    </label>
+                                    <select class="form-select" id="coach-product-category">
+                                        <option value="">All categories</option>
+                                        {% for category_id, name in product_categories %}
+                                            <option value="{{ category_id }}">{{ name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
 
-            <div class="border rounded p-3 overflow-auto" style="max-height: 15rem;">
-                {% for option in form.products %}
-                    <div class="py-1" data-coach-product>{{ option }}</div>
-                {% endfor %}
+                            <button class="btn btn-outline-primary btn-sm mt-2 mb-3"
+        id="coach-apply-filters" type="button">
+    Apply filters
+</button>
+
+<button class="btn btn-link btn-sm mt-2 mb-3"
+        id="coach-clear-filters" type="button">
+    Clear filters
+</button>
+
+                            <p class="small mb-2" id="coach-product-results-status"
+                               role="status" hidden></p>
+
+                            <div class="coach-product-list" id="coach-product-results">
+                                {% for option in form.products %}
+                                    <div class="coach-product-row" data-coach-product>
+                                        <span class="coach-product-option">{{ option }}</span>
+                                        <button class="btn btn-sm" type="button"
+                                                data-product-action hidden></button>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+
+                        <section class="coach-recommendation-editor__selection"
+                                 aria-labelledby="coach-selected-title">
+                            <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
+                                <h2 class="coach-section-title mb-0" id="coach-selected-title">
+                                    Selected products
+                                </h2>
+                                <span class="small" id="coach-product-count" aria-live="polite"></span>
+                            </div>
+
+                            <p class="small mb-2" id="coach-product-limit" hidden>
+                                Remove a product to add another.
+                            </p>
+
+                            <div class="coach-product-list" id="coach-selected-products"></div>
+                            {{ form.products.errors }}
+
+                            <div class="mt-3 mb-3">
+                                {{ form.note.label_tag }}
+                                {{ form.note }}
+                                {{ form.note.errors }}
+                            </div>
+
+                            <button class="athlos-button" type="submit">
+                                Publish recommendations
+                            </button>
+                        </section>
+                    </div>
+                </form>
             </div>
-
-            {{ form.products.errors }}
-        </fieldset>
-
-        <div class="mb-3">
-            {{ form.note.label_tag }}
-            {{ form.note }}
-            {{ form.note.errors }}
         </div>
 
-        <button class="athlos-button" type="submit">Publish recommendations</button>
-    </form>
+        {{ product_details|json_script:"coach-product-details" }}
+    </div>
 </section>
 {% endblock %}

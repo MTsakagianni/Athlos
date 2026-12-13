@@ -7,7 +7,8 @@
     const dots = [...route.querySelectorAll(".athlos-stop__dot")];
     if (!checks.length) return;
 
-        const storageKey = "athlos-demo-completed";
+    // Guest progress stays on this browser; members save progress to their account.
+    const storageKey = "athlos-demo-completed";
     const progressUrl = route.dataset.progressUrl;
 
     if (!progressUrl) {
@@ -136,24 +137,28 @@ if (progressCount) {
         window.setTimeout(() => burst.remove(), 1400);
     }
 
-        route.addEventListener("click", (event) => {
+    route.addEventListener("click", (event) => {
         const button = event.target.closest("[data-athlos-guide-toggle]");
         if (!button) return;
 
-        const guide = document.getElementById(button.getAttribute("aria-controls"));
+        const guideId = button.getAttribute("aria-controls");
+        if (!guideId) return;
+
+        const guide = route.querySelector(`#${CSS.escape(guideId)}`);
+        if (!guide) return;
         const isOpening = guide.hidden;
 
         guide.hidden = !isOpening;
         button.setAttribute("aria-expanded", String(isOpening));
 
-                if (isOpening && progressUrl) {
+        if (isOpening && progressUrl) {
             const check = button.closest(".athlos-stop").querySelector("[data-athlos-stop]");
             saveProgress(check.dataset.athlosStop, "opened").catch(() => {
                 status.textContent = "Could not remember the last challenge you opened.";
             });
         }
 
-                if (isOpening && button.closest(".athlos-stop--summit")) {
+        if (isOpening && button.closest(".athlos-stop--summit")) {
             celebrateSummit(button);
         }
         updateRoute();
@@ -163,7 +168,7 @@ if (progressCount) {
         const targetId = window.location.hash.slice(1);
         if (!/^(athlos-guide|coach-question)-\d+$/.test(targetId)) return;
 
-        const target = document.getElementById(targetId);
+        const target = route.querySelector(`#${CSS.escape(targetId)}`);
         const guide = target?.closest(".athlos-stop__guide");
         if (!guide) return;
 
@@ -175,4 +180,10 @@ if (progressCount) {
         updateRoute();
         target.scrollIntoView({ block: "center" });
     }
+
+    window.addEventListener("hashchange", openLinkedGuide);
+    new ResizeObserver(updateRoute).observe(route);
+
+    updateRoute();
+    openLinkedGuide();
 })();

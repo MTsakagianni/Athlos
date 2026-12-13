@@ -30,12 +30,11 @@
     <script src="{% static 'js/navigation.js' %}" defer></script>
 </head>
 
-{% include "cart/mini_cart.html" %}
-
 <body>
     <a class="visually-hidden-focusable" href="#main-content">Skip to content</a>
     {% include "includes/navbar.html" %}
-    <main id="main-content">
+    {% include "cart/mini_cart.html" %}
+    <main id="main-content" tabindex="-1">
         {% block content %}
         {% endblock %}
     </main>

@@ -70,7 +70,7 @@ def account_overview(request):
     recent_views = (
         ProductView.objects.filter(user=request.user, product__is_active=True)
         .select_related("product")
-            .prefetch_related(
+        .prefetch_related(
             Prefetch(
                 "product__images",
                 queryset=ProductImage.objects.filter(variant__isnull=True).exclude(image=""),
@@ -87,47 +87,50 @@ def account_overview(request):
         .order_by("-viewed_at", "-pk")[:4]
     )
 
-   
 
     return render(request, "accounts/overview.html", {
         "recent_orders": recent_orders,
         "recent_views": recent_views,
-       
     })
 
 @login_required
 def account_my_athlos(request):
-    total = len(ATHLOS_CHALLENGES)
-    progress = ChallengeProgress.objects.filter(
-        user=request.user,
-        stop_number__range=(1, total),
-    )
-    completed_count = progress.filter(is_completed=True).count()
-    last_stop = (
-        progress.filter(last_opened_at__isnull=False)
-        .order_by("-last_opened_at", "-pk")
-        .values_list("stop_number", flat=True)
-        .first()
-    ) or 1
+    challenge_titles = [title for title, _ in ATHLOS_CHALLENGES]
+    total = len(challenge_titles)
 
+    completed_stops = set(
+        ChallengeProgress.objects.filter(
+            user=request.user,
+            is_completed=True,
+            stop_number__range=(1, total),
+        ).values_list("stop_number", flat=True)
+    )
+    challenge_groups = []
+    for number, (title, section) in enumerate(ATHLOS_CHALLENGES, start=1):
+        if section:
+            challenge_groups.append({"title": section, "markers": []})
+
+        challenge_groups[-1]["markers"].append({
+            "title": title,
+            "completed": number in completed_stops,
+        })
 
     unread_reply = (
         CoachQuestion.objects.filter(
             member=request.user,
             replied_at__isnull=False,
             reply_read_at__isnull=True,
-            challenge_title__in=[title for title, _ in ATHLOS_CHALLENGES],
+            challenge_title__in=challenge_titles,
         )
         .order_by("-replied_at", "-pk")
         .first()
     )
 
     return render(request, "accounts/my_athlos.html", {
-        "completed_count": completed_count,
-        "unread_reply": unread_reply,
+        "completed_count": len(completed_stops),
         "challenge_count": total,
-        "last_challenge_title": ATHLOS_CHALLENGES[last_stop - 1][0],
-        "continue_url": f"{reverse('home:my_athlos')}#athlos-guide-{last_stop}",
+        "challenge_groups": challenge_groups,
+        "unread_reply": unread_reply,
     })
 
 @login_required
@@ -852,6 +855,7 @@ def reply_to_coach_question(request, question_id):
         messages.error(request, "Write a reply of up to 1,000 characters.")
         return redirect("accounts:coach_dashboard")
 
+    # Reject a second reply if two requests arrive for the same question.
     updated = CoachQuestion.objects.filter(
         pk=question.pk,
         replied_at__isnull=True,
@@ -891,6 +895,7 @@ def coach_recommendations(request):
 
     if request.method == "POST" and form.is_valid():
         selected_stop = form.cleaned_data["stop_number"]
+        # Publish the note and its product selection together.
         with transaction.atomic():
             recommendation, _ = ChallengeRecommendation.objects.update_or_create(
                 stop_number=selected_stop,
@@ -904,8 +909,43 @@ def coach_recommendations(request):
         messages.success(request, "Recommendations published.")
         return redirect(f"{reverse('accounts:coach_recommendations')}?stop={selected_stop}")
 
+    product_details = {}
+    product_categories = {}
+
+    products = form.fields["products"].queryset.select_related(
+        "category__parent",
+    ).prefetch_related("images", "variants")
+
+    for product in products:
+        category = product.category
+        group = category.parent or category
+        product_categories[group.pk] = group.name
+
+        photo = next(
+            (image.image for image in product.images.all()
+             if image.variant_id is None and image.image),
+            None,
+        )
+        if photo is None:
+            photo = next(
+                (variant.image for variant in product.variants.all()
+                 if variant.is_active and variant.image),
+                None,
+            )
+
+        product_details[str(product.pk)] = {
+            "category_id": str(group.pk),
+            "image_url": photo.url if photo else "",
+            "name": product.name,
+        }
+
     return render(request, "accounts/coach_recommendations.html", {
         "form": form,
         "challenge_choices": challenge_choices,
         "selected_stop": selected_stop,
+        "product_details": product_details,
+        "product_categories": sorted(
+            product_categories.items(),
+            key=lambda category: category[1].casefold(),
+        ),
     })

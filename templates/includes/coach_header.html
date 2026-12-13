@@ -1,0 +1,16 @@
+{% load static %}
+
+<header class="account-panel__header account-panel__header--illustrated">
+    <div>
+        <h1 id="coach-title">Coach Workspace</h1>
+        <p>Your expertise. Their next ATHLOS.</p>
+    </div>
+
+    {% with image_path=coach_header_image|default:"accounts/images/coach-workspace-sketch.webp" %}
+        <img class="account-header-art"
+             src="{% static image_path %}"
+             width="480" height="320" alt="">
+    {% endwith %}
+</header>
+
+{% include "includes/coach_nav.html" %}

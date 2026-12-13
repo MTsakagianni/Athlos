@@ -4,10 +4,10 @@
 {% block title %}{% if selected_category %}{{ selected_category.name }}{% else %}Shop{% endif %} | ATHLOS{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=menu-fixed-3">
-<script src="{% static 'shop/js/catalogue.js' %}" defer></script>
-<script src="{% static 'shop/js/shop-actions.js' %}" defer></script>
-<script src="{% static 'shop/js/price-filter.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=category-active-1">
+<script src="{% static 'shop/js/catalogue.js' %}?v=final-fixes-1" defer></script>
+<script src="{% static 'shop/js/shop-actions.js' %}?v=final-fixes-1" defer></script>
+<script src="{% static 'shop/js/price-filter.js' %}?v=final-fixes-1" defer></script>
 {% endblock %}
 
 {% block content %}

@@ -212,6 +212,7 @@ def product_list(request):
         or max_price is not None
     )
 
+    # Recommend from recent view categories on the unfiltered catalogue only.
     if request.user.is_authenticated and valid_filters and not filters_applied:
         viewed_products = list(
             ProductView.objects.filter(user=request.user, product__is_active=True)

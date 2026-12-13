@@ -11,6 +11,10 @@ def can_manage_users(user):
         "auth.manage_athlos_users"
     )
 
+def can_view_orders(user):
+    return can_manage_users(user) or can_manage_catalogue(user)
+
+
 def is_admin(user):
     if not user.is_authenticated or not user.is_active:
         return False

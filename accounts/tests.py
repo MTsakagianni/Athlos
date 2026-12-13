@@ -5,10 +5,10 @@ from django.contrib.auth.models import Group, User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
-from shop.models import Brand, Category, Product, ProductVariant, VariantType
-
+from shop.models import Brand, Category, CategoryView, Product, ProductVariant, VariantType
 
 class AdministrationTests(TestCase):
     @classmethod
@@ -330,3 +330,29 @@ class AdministrationTests(TestCase):
         product.save()
         product.refresh_from_db()
         self.assertEqual(product.sku, "doorway-bar-2")
+
+class AnalyticsCategoryFilterTests(TestCase):
+    def test_category_views_include_selected_category_and_its_children(self):
+        owner = User.objects.create_user(username="analytics-owner")
+        owner.groups.add(Group.objects.get(name="Owner"))
+        self.client.force_login(owner)
+
+        nutrition = Category.objects.create(name="Sports Nutrition")
+        protein = Category.objects.create(name="Protein", parent=nutrition)
+        equipment = Category.objects.create(name="Training Equipment")
+
+        for category in (nutrition, protein, equipment):
+            CategoryView.objects.create(category=category)
+
+        today = timezone.localdate().isoformat()
+        response = self.client.get(
+            reverse("accounts:analytics_data"),
+            {"start": today, "end": today, "category": nutrition.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        category_ids = {
+            row["category_id"]
+            for row in response.json()["most_viewed_categories"]
+        }
+        self.assertEqual(category_ids, {nutrition.pk, protein.pk})
