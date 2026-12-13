@@ -15,9 +15,15 @@
     <link rel="icon" sizes="16x16 32x32 48x48 64x64" href="{% static 'images/athlos-favicon.ico' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    {% with font_stylesheet="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" %}
+        {% if request.resolver_match.view_name == "home:index" %}
+            <link id="athlos-home-fonts" rel="stylesheet" href="{{ font_stylesheet }}" media="print">
+            <script src="{% static 'js/home-fonts.js' %}" defer></script>
+            <noscript><link rel="stylesheet" href="{{ font_stylesheet }}"></noscript>
+        {% else %}
+            <link rel="stylesheet" href="{{ font_stylesheet }}">
+        {% endif %}
+    {% endwith %}
     <link rel="stylesheet" href="{% static 'css/bootstrap-5.3.9.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}?v=account-avatar-1">
     <link rel="stylesheet" href="{% static 'css/footer.css' %}?v=shop-footer-1">
