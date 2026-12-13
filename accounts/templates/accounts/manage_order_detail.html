@@ -1,23 +1,30 @@
 {% extends "accounts/administration_layout.html" %}
+{% load static %}
 
 {% block title %}Order #{{ order.pk }} | ATHLOS{% endblock %}
 
 {% block administration_content %}
-<header class="admin-heading">
-    <a class="d-inline-block mb-2"
-       href="{% url 'accounts:manage_orders' %}{% if list_query %}?{{ list_query }}{% endif %}">
-        Back to orders
-    </a>
-    <h1 id="administration-heading">Order #{{ order.pk }}</h1>
-    <p>
-        <time datetime="{{ order.created_at|date:'c' }}">
-            {{ order.created_at|date:"j M Y, H:i" }}
-        </time>
-        {% if show_customer_details %}
-            {% if order.user_id %} · @{{ order.user.username }}
-            {% else %} · No linked account{% endif %}
-        {% endif %}
-    </p>
+<header class="admin-heading admin-order-detail__header">
+    <div>
+        <a class="d-inline-block mb-2"
+           href="{% url 'accounts:manage_orders' %}{% if list_query %}?{{ list_query }}{% endif %}">
+            Back to orders
+        </a>
+        <h1 id="administration-heading">Order #{{ order.pk }}</h1>
+        <p>
+            <time datetime="{{ order.created_at|date:'c' }}">
+                {{ order.created_at|date:"j M Y, H:i" }}
+            </time>
+            {% if show_customer_details %}
+                {% if order.user_id %} · @{{ order.user.username }}
+                {% else %} · No linked account{% endif %}
+            {% endif %}
+        </p>
+    </div>
+
+    <img class="admin-order-detail__illustration"
+         src="{% static 'accounts/images/order-detail.webp' %}"
+         width="300" height="300" alt="">
 </header>
 
 {% if show_customer_details %}

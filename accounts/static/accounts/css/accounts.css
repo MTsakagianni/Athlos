@@ -646,3 +646,9 @@ section.account-page[aria-labelledby="coach-title"] > .w-100 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+.account-header-art--tab {
+    height: clamp(5.5rem, 17vw, 8rem);
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}

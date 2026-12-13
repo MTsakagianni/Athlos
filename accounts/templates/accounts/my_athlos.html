@@ -5,7 +5,7 @@
 
 {% block extra_css %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=my-athlos-progress-3">
+    <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=account-tab-art-1">
 {% endblock %}
 
 {% block content %}
@@ -17,9 +17,9 @@
                 <p>Your details. Your ATHLOS.</p>
             </div>
 
-            <img class="account-header-art"
-                 src="{% static 'accounts/images/my-account-athlete.webp' %}"
-                 width="480" height="320" alt="">
+            <img class="account-header-art account-header-art--tab"
+                 src="{% static 'accounts/images/account-my-athlos.webp' %}"
+                 width="600" height="300" alt="">
         </header>
 
         {% include "includes/account_nav.html" %}

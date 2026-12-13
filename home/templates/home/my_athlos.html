@@ -5,7 +5,7 @@
 
 {% block extra_css %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=timeline-1">
+<link rel="stylesheet" href="{% static 'home/css/my-athlos.css' %}?v=summit-guidelines-1">
 <script src="{% static 'home/js/my-athlos.js' %}?v=final-fixes-1" defer></script>
 {% endblock %}
 
@@ -75,9 +75,20 @@
     </div>
 
     <div class="athlos-stop__guide" id="athlos-guide-{{ forloop.counter }}" hidden>
+        {% if stop.postscript %}
+            <h3>Coach’s plan</h3>
+            <h4 class="athlos-stop__guidelines">Guidelines for Winners</h4>
+        {% endif %}
+
         <p class="athlos-stop__quote">{{ stop.quote }}</p>
-        <h3>Coach’s plan</h3>
-        <p>{{ stop.plan|linebreaksbr }}</p>
+
+        {% if stop.postscript %}
+            <div class="athlos-stop__guidelines-copy">{{ stop.plan|linebreaks }}</div>
+            <p class="athlos-stop__postscript">{{ stop.postscript }}</p>
+        {% else %}
+            <h3>Coach’s plan</h3>
+            <p>{{ stop.plan|linebreaksbr }}</p>
+        {% endif %}
 
         {% if stop.video_url %}
         <a href="{{ stop.video_url }}" target="_blank" rel="noopener noreferrer">

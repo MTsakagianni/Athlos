@@ -1,6 +1,13 @@
 {% extends "accounts/administration_table.html" %}
+{% load static %}
 
 {% block admin_page_class %}admin-orders{% endblock %}
+
+{% block heading_illustration %}
+    <img class="admin-orders__illustration"
+         src="{% static 'accounts/images/manage-orders.webp' %}"
+         width="300" height="293" alt="">
+{% endblock %}
 
 {% block columns %}
     <th scope="col">Order</th>

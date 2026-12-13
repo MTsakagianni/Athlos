@@ -4,7 +4,7 @@
 {% block title %}My Account | ATHLOS{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=profile-sketch-2">
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=account-tab-art-1">
 {% endblock %}
 
 {% block content %}
@@ -16,9 +16,9 @@
         <p>Your details. Your ATHLOS.</p>
     </div>
 
-    <img class="account-header-art"
-         src="{% static 'accounts/images/my-account-athlete.webp' %}"
-         width="480" height="320" alt="">
+    <img class="account-header-art account-header-art--tab"
+         src="{% static 'accounts/images/account-profile.webp' %}"
+         width="381" height="600" alt="">
 </header>
 
                 {% include "includes/account_nav.html" %}

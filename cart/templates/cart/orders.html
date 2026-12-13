@@ -5,7 +5,7 @@
 
 {% block extra_css %}
     {{ block.super }}
-       <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=orders-polish-1">
+       <link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}?v=account-tab-art-1">
     <script src="{% static 'cart/js/orders.js' %}?v=local-scope-1" defer></script>
 {% endblock %}
 
@@ -18,9 +18,9 @@
                 <p>Your details. Your ATHLOS.</p>
             </div>
 
-            <img class="account-header-art"
-                 src="{% static 'accounts/images/my-account-athlete.webp' %}"
-                 width="480" height="320" alt="">
+            <img class="account-header-art account-header-art--tab"
+                 src="{% static 'accounts/images/account-my-orders.webp' %}"
+                 width="391" height="600" alt="">
         </header>
 
         {% include "includes/account_nav.html" %}

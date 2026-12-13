@@ -289,22 +289,18 @@ ATHLOS_GUIDES = [
     ),
     # 12 · Pass Internet Programming
     (
-            
         "I will lose my sleep. You will lose grades.",
         "So you ran a marathon and thought you’d reached the summit? Open your "
         "Django project. I’m going to pick a line of code, and you’re going to "
-        "tell me what it does, why it’s there, and what breaks if I delete it. "
+        "tell me what it does, why it’s there, and what breaks if I delete it.\n\n"
         "While you’re here, tell me what the application, transport, and network "
         "layers each do. And what does a three-way handshake do? What about a "
         "four-way handshake? You remember those from Operating Systems and "
-        "Cybersecurity Fundamentals, right? No? Go back and do them again. "
+        "Cybersecurity Fundamentals, right? No? Go back and do them again.\n\n"
         "And yes, use AI, but don’t use AI. I’ll ask the questions and we’ll see "
         "how that went. One last thing: good coding manners. ZERO code repetition. "
         "I will lose my sleep. You will lose grades. Still standing after the Q&A? "
-        "Fine! Go and drink responsibly now."
-        "\n\n"
-        "P.S. Air and water signs have already failed. "
-        "If you need extra guidance, pray to Astronio.",
+        "Fine! Go and drink responsibly now.",
         "https://www.youtube.com/watch?v=KXw8CRapg7k&list=RDKXw8CRapg7k&start_radio=1",
     ),
 ]
@@ -337,6 +333,10 @@ def my_athlos(request):
         for (title, section), (quote, plan, video_url)
         in zip(ATHLOS_CHALLENGES, ATHLOS_GUIDES, strict=True)
     ]
+    stops[-1]["postscript"] = (
+        "P.S. Air and water signs have already failed. "
+        "If you need extra guidance, pray to Astronio."
+    )
 
     recommendations = ChallengeRecommendation.objects.prefetch_related(
         Prefetch(
