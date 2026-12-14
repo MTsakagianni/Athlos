@@ -6,6 +6,8 @@ __pycache__/
 # Local database
 db.sqlite3
 db.sqlite3-journal
+db.render-copy.sqlite3
+db.render-copy.sqlite3-*
 
 # Secrets
 .env
