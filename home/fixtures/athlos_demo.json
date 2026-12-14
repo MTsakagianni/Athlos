@@ -741,16 +741,6 @@
     }
   },
   {
-    "model": "shop.category",
-    "pk": 21,
-    "fields": {
-      "slug": "maria",
-      "name": "maria",
-      "description": "",
-      "parent": 2
-    }
-  },
-  {
     "model": "shop.brand",
     "pk": 1,
     "fields": {
@@ -919,15 +909,6 @@
       "slug": "powerblock",
       "name": "PowerBlock",
       "description": "PowerBlock designs adjustable dumbbells that combine multiple weight settings in a compact, space-saving system for strength training at home."
-    }
-  },
-  {
-    "model": "shop.brand",
-    "pk": 22,
-    "fields": {
-      "slug": "maria",
-      "name": "maria",
-      "description": "my name is maria"
     }
   },
   {
