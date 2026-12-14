@@ -175,7 +175,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "home:index"
-ATHLOS_COACH_USERNAME = os.environ.get("ATHLOS_COACH_USERNAME", "role_test")
+ATHLOS_COACH_USERNAME = os.environ.get("ATHLOS_COACH_USERNAME", "athlos_coach")
 
 if DEBUG:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
